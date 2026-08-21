@@ -1,99 +1,54 @@
 # City Forge ↔ Market Forge Integration Contract
 
-## Status in City Forge 0.3.0
+## Status in City Forge 0.4.0
 
-City Forge does **not** depend on Market Forge and does not create Market Forge profiles. It owns settlement data and exposes a neutral, read-only `SettlementEconomyContext`.
+City Forge exposes a first-class live market-source contract. It still has **no dependency on Market Forge**.
 
-The supplied Market Forge build reviewed for this release is **PF2E Market Forge 0.1.0**.
+Recommended companion build:
 
-## Why the City Forge contract is not a MarketProfile
+- City Forge 0.4.0
+- Market Forge 0.2.0
 
-Market Forge 0.1.0 currently stores a `MarketProfile` with:
+## Source discovery
 
-- one global level-limit policy
-- boolean rarity switches
-- source compendia
-- global buy/sell multipliers
-- scroll/wand switches
+```js
+const city = game.modules.get("pf2e-city-forge")?.api;
 
-City Forge 0.3.0 can express finer-grained rules:
+const sources = await city.economy.getSources();
+```
 
-- weapon-, armor-, and category-specific effective levels
-- trait-specific access
-- tradition-specific spell access
-- exact UUID rules
-- ordered availability overrides
-- per-entry price multipliers for future consumers
-
-Flattening this into a Market Forge 0.1.0 profile would lose information. City Forge therefore exposes a richer neutral contract rather than pretending the two schemas are identical.
-
-## Current Market Forge compatibility
-
-Market Forge 0.1.0 item catalog entries already expose the important fields used by the City Forge subject contract:
+Each source contains:
 
 ```js
 {
-  uuid,
-  itemType,
-  category,
-  level,
-  rarity,
-  traits,
-  slug,
-  sourcePack
+  id,
+  settlementId,
+  marketId,
+  settlementName,
+  settlementLevel,
+  settlementType,
+  marketName,
+  marketLabel,
+  virtual,
+  revision,
+  label
 }
 ```
 
-Its spell catalog exposes:
+The virtual default market is always available. Enabled special markets are returned automatically.
+
+## Context retrieval
 
 ```js
-{
-  uuid,
-  baseRank,
-  rarity,
-  traditions,
-  traits,
-  slug,
-  sourcePack
-}
+const context = await city.economy.getContextForSource(sourceId);
 ```
 
-A future provider can map these to the City Forge subject shape without loading full PF2e documents.
+The returned object remains the read-only `SettlementEconomyContext` v1.
 
-## Recommended 0.4.0 integration direction
-
-The integration should live in **Market Forge**, for example:
-
-`pf2e-market-forge/scripts/integrations/city-forge-provider.js`
-
-The provider should:
-
-1. detect City Forge API and capabilities
-2. list available settlements
-3. request one City Forge economy context
-4. map Market Forge catalog and spell entries to City Forge market subjects
-5. evaluate the context for each entry
-6. merge the result into Market Forge availability display and checkout validation
-
-## Critical Market Forge invariant
-
-Market Forge 0.1.0 requires catalog visibility and checkout availability to use the same availability contract. The City Forge overlay must therefore be applied in both:
-
-- catalog/search visibility
-- authoritative GM-side checkout revalidation
-
-It must **not** be implemented as a UI-only filter.
-
-The clean direction is to extend Market Forge's availability/product-resolution path with an optional provider overlay instead of converting City Forge data into a static profile snapshot.
-
-## Public API
+Consumers evaluate their own catalog-shaped subject:
 
 ```js
-const cityForge = game.modules.get("pf2e-city-forge")?.api;
-
-const context = await cityForge.economy.getContext(settlementId);
-
-const result = cityForge.economy.evaluateContext(context, {
+const result = city.economy.evaluateContext(context, {
   sourceKind: "item",
   uuid: entry.uuid,
   itemType: entry.itemType,
@@ -105,10 +60,10 @@ const result = cityForge.economy.evaluateContext(context, {
 });
 ```
 
-For spells:
+For spell-backed scrolls/wands:
 
 ```js
-const result = cityForge.economy.evaluateContext(context, {
+const result = city.economy.evaluateContext(context, {
   sourceKind: "spell",
   uuid: spell.uuid,
   level: generatedItemLevel,
@@ -119,26 +74,56 @@ const result = cityForge.economy.evaluateContext(context, {
 });
 ```
 
-## Ownership
+## Ownership boundary
 
 City Forge owns:
+
 - settlement definition
 - baseline economy
 - settlement features
 - access rules
 - dynamic settlement modifiers
+- market-source identity
+- derived economy context
 
 Market Forge owns:
-- concrete market profiles
-- source compendia
-- current catalog
-- prices and transaction mechanics
-- carts, inventory mutation, receipts, locks, and GM-authoritative checkout
+
+- compendium sources
+- market profile names
+- catalog indexing
+- display mode for unavailable entries
+- concrete buy/sell multipliers
+- carts
+- transactions
+- permissions
+- inventory/currency mutation
+- receipts
 
 Neither module writes into the other's persistent data.
 
-## Broad type vs. PF2e category
+## Live-link behavior
 
-The PF2e settlement feature usually translated as Artisan City / Stadt der Kunsthandwerker refers to broad item families such as weapons or armor. Market Forge 0.1.0 exposes those as `itemType` (`weapon`, `armor`), while its `category` field is the underlying PF2e system category (for example a weapon proficiency category).
+A consumer should store the City Forge `sourceId`, not a copied context.
 
-City Forge therefore compiles that feature against `selector.itemTypes`, not against `selector.categories`. Manual City Forge rules can still target the more granular `category` field when desired.
+When the consumer needs availability, it requests a fresh context from City Forge.
+
+Consumers can invalidate cached state when City Forge emits the following hooks. City Forge 0.4.0 relays settlement Journal changes to remote clients as the same public events:
+
+- `pf2eCityForge.ready`
+- `pf2eCityForge.settlementCreated`
+- `pf2eCityForge.settlementUpdated`
+- `pf2eCityForge.settlementDeleted`
+
+## Market Forge 0.2.0 implementation
+
+Market Forge 0.2.0 follows the contract as a live provider:
+
+- manual or City Forge availability per profile
+- fail-closed when the linked source cannot be resolved
+- City Forge level/rarity/access rules replace manual Market Forge availability gates
+- Market Forge compendium-source restrictions remain active
+- City Forge buy-price multipliers compose with the Market Forge buy multiplier
+- authoritative GM checkout requests a fresh City Forge context before product revalidation
+- no player-supplied provider result is trusted
+
+This preserves the core invariant that visible catalog availability and checkout availability share the same rules source.

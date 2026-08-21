@@ -4,6 +4,7 @@ import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
 import { SettlementBrowser } from "../ui/settlement-browser.js";
 import { SettlementEditor } from "../ui/settlement-editor.js";
+import { MarketSourceService } from "../services/market-source-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -14,6 +15,8 @@ export function createPublicAPI() {
       economyRules: true,
       accessRules: true,
       features: true,
+      marketProvider: true,
+      marketSources: true,
       locations: false,
       state: true,
       embeddedEditor: false
@@ -46,6 +49,16 @@ export function createPublicAPI() {
       },
       evaluateContext(context, subject) {
         return EconomyService.evaluateContext(context, subject);
+      },
+      async getSources() {
+        return structuredClone(await MarketSourceService.listSources());
+      },
+      async getSource(sourceId) {
+        const source = await MarketSourceService.getSource(sourceId);
+        return source ? structuredClone(source) : null;
+      },
+      async getContextForSource(sourceId) {
+        return MarketSourceService.getContext(sourceId);
       }
     }),
     validation: Object.freeze({

@@ -1,367 +1,383 @@
-PF2e City Forge 0.3.7 – Test Results
-Generated: 2026-08-21T10:52:07
+PF2e City Forge 0.4.0 – Test Results
+Generated: 2026-08-21T11:10:55
 
-Automated Node suite:
+Automated Node tests: 59/59 passed
+JavaScript syntax checks: 18/18 passed
+JSON parse checks: PASS
+Cross-package City Forge -> Market Forge smoke test: PASS
 
-> pf2e-city-forge@0.3.7 test
+
+> pf2e-city-forge@0.4.0 test
 > node --test tests/*.test.js
 
 TAP version 13
 # Subtest: settlement browser uses structured identity cards
 ok 1 - settlement browser uses structured identity cards
   ---
-  duration_ms: 0.715613
+  duration_ms: 1.063359
   type: 'test'
   ...
 # Subtest: market consumers receive a derived frozen copy rather than mutable settlement data
 ok 2 - market consumers receive a derived frozen copy rather than mutable settlement data
   ---
-  duration_ms: 5.038173
+  duration_ms: 6.047051
   type: 'test'
   ...
 # Subtest: debug logging is opt-in and uses a stable console prefix
 ok 3 - debug logging is opt-in and uses a stable console prefix
   ---
-  duration_ms: 0.660612
+  duration_ms: 0.845837
   type: 'test'
   ...
 # Subtest: economy context uses settlement level by default
 ok 4 - economy context uses settlement level by default
   ---
-  duration_ms: 4.727942
+  duration_ms: 8.503545
   type: 'test'
   ...
 # Subtest: fixed economy level overrides settlement level
 ok 5 - fixed economy level overrides settlement level
   ---
-  duration_ms: 0.434746
+  duration_ms: 0.441175
   type: 'test'
   ...
 # Subtest: feature-derived rules are merged without persisting duplicate rule data
 ok 6 - feature-derived rules are merged without persisting duplicate rule data
   ---
-  duration_ms: 0.778526
+  duration_ms: 0.976481
   type: 'test'
   ...
 # Subtest: economy service can evaluate a catalog-like subject
 ok 7 - economy service can evaluate a catalog-like subject
   ---
-  duration_ms: 1.284377
+  duration_ms: 0.98982
   type: 'test'
   ...
 # Subtest: virtual default market exists without stored market entry
 ok 8 - virtual default market exists without stored market entry
   ---
-  duration_ms: 1.074155
+  duration_ms: 0.967157
   type: 'test'
   ...
 # Subtest: spell rank derivation follows settlement-level progression
 ok 9 - spell rank derivation follows settlement-level progression
   ---
-  duration_ms: 0.299996
+  duration_ms: 0.102271
   type: 'test'
   ...
 # Subtest: full settlement editor provides seven compact tabs
 ok 10 - full settlement editor provides seven compact tabs
   ---
-  duration_ms: 0.771727
+  duration_ms: 0.835862
   type: 'test'
   ...
 # Subtest: population and threats use structured repeatable editors
 ok 11 - population and threats use structured repeatable editors
   ---
-  duration_ms: 0.237032
+  duration_ms: 0.229671
   type: 'test'
   ...
 # Subtest: ancestry controls are isolated from FormDataExtended and captured before submit
 ok 12 - ancestry controls are isolated from FormDataExtended and captured before submit
   ---
-  duration_ms: 0.253126
+  duration_ms: 1.05709
   type: 'test'
   ...
 # Subtest: ancestry save path uses the pre-submit edit buffer instead of submit-time form reads
 ok 13 - ancestry save path uses the pre-submit edit buffer instead of submit-time form reads
   ---
-  duration_ms: 0.166887
+  duration_ms: 0.127019
   type: 'test'
   ...
 # Subtest: rerender event listeners are rebound through AbortController
 ok 14 - rerender event listeners are rebound through AbortController
   ---
-  duration_ms: 0.10085
+  duration_ms: 0.097265
   type: 'test'
   ...
 # Subtest: ancestry diagnostics cover the complete persistence path
 ok 15 - ancestry diagnostics cover the complete persistence path
   ---
-  duration_ms: 0.109462
+  duration_ms: 0.108572
   type: 'test'
   ...
 # Subtest: ancestry percentage template avoids the global Handlebars percentage helper name
 ok 16 - ancestry percentage template avoids the global Handlebars percentage helper name
   ---
-  duration_ms: 0.086188
+  duration_ms: 0.093058
   type: 'test'
   ...
 # Subtest: render diagnostics expose the actual post-template ancestry input values
 ok 17 - render diagnostics expose the actual post-template ancestry input values
   ---
-  duration_ms: 0.073088
+  duration_ms: 0.710015
   type: 'test'
   ...
 # Subtest: economy editor exposes market rules and access rules
 ok 18 - economy editor exposes market rules and access rules
   ---
-  duration_ms: 0.367045
+  duration_ms: 0.529066
   type: 'test'
   ...
 # Subtest: features editor exposes PF2e presets and parameter fields
 ok 19 - features editor exposes PF2e presets and parameter fields
   ---
-  duration_ms: 0.360355
+  duration_ms: 1.994132
   type: 'test'
   ...
 # Subtest: editor exposes geography, authorities, imports exports and spellcasting services
 ok 20 - editor exposes geography, authorities, imports exports and spellcasting services
   ---
-  duration_ms: 0.173988
+  duration_ms: 0.190823
   type: 'test'
   ...
 # Subtest: Artisan City compiles to a +4 category level rule
 ok 21 - Artisan City compiles to a +4 category level rule
   ---
-  duration_ms: 2.608996
+  duration_ms: 3.262456
   type: 'test'
   ...
 # Subtest: Magical Academy only grants uncommon access when GM option is enabled
 ok 22 - Magical Academy only grants uncommon access when GM option is enabled
   ---
-  duration_ms: 0.312894
+  duration_ms: 0.35001
   type: 'test'
   ...
 # Subtest: non-market feature presets remain descriptive
 ok 23 - non-market feature presets remain descriptive
   ---
-  duration_ms: 0.220748
+  duration_ms: 0.235309
   type: 'test'
   ...
 # Subtest: current Market Forge item catalog shape maps directly to the subject contract
 ok 24 - current Market Forge item catalog shape maps directly to the subject contract
   ---
-  duration_ms: 2.562887
+  duration_ms: 3.552747
   type: 'test'
   ...
 # Subtest: current Market Forge spell catalog shape maps traditions without full documents
 ok 25 - current Market Forge spell catalog shape maps traditions without full documents
   ---
-  duration_ms: 0.362698
+  duration_ms: 0.364902
   type: 'test'
   ...
 # Subtest: category level modifier raises the effective maximum
 ok 26 - category level modifier raises the effective maximum
   ---
-  duration_ms: 2.895301
+  duration_ms: 3.216788
   type: 'test'
   ...
 # Subtest: selectors combine populated dimensions with AND semantics
 ok 27 - selectors combine populated dimensions with AND semantics
   ---
-  duration_ms: 0.389259
+  duration_ms: 0.416789
   type: 'test'
   ...
 # Subtest: access rules are evaluated after ordinary availability rules
 ok 28 - access rules are evaluated after ordinary availability rules
   ---
-  duration_ms: 0.391752
+  duration_ms: 0.40414
   type: 'test'
   ...
 # Subtest: price multipliers compose without mutating the context
 ok 29 - price multipliers compose without mutating the context
   ---
-  duration_ms: 2.26889
+  duration_ms: 1.277638
+  type: 'test'
+  ...
+# Subtest: market source ids round-trip settlement and market ids
+ok 30 - market source ids round-trip settlement and market ids
+  ---
+  duration_ms: 1.650061
+  type: 'test'
+  ...
+# Subtest: market source parser rejects malformed values
+ok 31 - market source parser rejects malformed values
+  ---
+  duration_ms: 0.217684
   type: 'test'
   ...
 # Subtest: migration upgrades v1 settlements to schema v3 without losing core values
-ok 30 - migration upgrades v1 settlements to schema v3 without losing core values
+ok 32 - migration upgrades v1 settlements to schema v3 without losing core values
   ---
-  duration_ms: 3.194935
+  duration_ms: 4.192587
   type: 'test'
   ...
 # Subtest: migration upgrades v2 raw economy rules into canonical v3 selectors
-ok 31 - migration upgrades v2 raw economy rules into canonical v3 selectors
+ok 33 - migration upgrades v2 raw economy rules into canonical v3 selectors
   ---
-  duration_ms: 0.806928
+  duration_ms: 0.527954
   type: 'test'
   ...
 # Subtest: migration rejects future schemas
-ok 32 - migration rejects future schemas
+ok 34 - migration rejects future schemas
   ---
-  duration_ms: 0.319945
+  duration_ms: 0.404591
   type: 'test'
   ...
-# Subtest: module manifest exposes 0.3.7 Foundry 13 PF2e package
-ok 33 - module manifest exposes 0.3.7 Foundry 13 PF2e package
+# Subtest: module manifest exposes 0.4.0 Foundry 13 PF2e package
+ok 35 - module manifest exposes 0.4.0 Foundry 13 PF2e package
   ---
-  duration_ms: 0.884153
+  duration_ms: 0.705007
   type: 'test'
   ...
 # Subtest: both localizations contain economy rule and feature navigation
-ok 34 - both localizations contain economy rule and feature navigation
+ok 36 - both localizations contain economy rule and feature navigation
   ---
-  duration_ms: 1.283766
+  duration_ms: 1.5551
   type: 'test'
   ...
 # Subtest: templates do not depend on project-specific handlebars helpers
-ok 35 - templates do not depend on project-specific handlebars helpers
+ok 37 - templates do not depend on project-specific handlebars helpers
   ---
-  duration_ms: 0.223893
+  duration_ms: 0.2153
   type: 'test'
   ...
 # Subtest: population percentage parser accepts German and JSON decimals
-ok 36 - population percentage parser accepts German and JSON decimals
+ok 38 - population percentage parser accepts German and JSON decimals
   ---
-  duration_ms: 0.715193
+  duration_ms: 0.74053
   type: 'test'
   ...
 # Subtest: population percentage parser never returns NaN
-ok 37 - population percentage parser never returns NaN
+ok 39 - population percentage parser never returns NaN
   ---
-  duration_ms: 0.163973
+  duration_ms: 0.178856
   type: 'test'
   ...
 # Subtest: population percentage parser clamps to zero through one hundred
-ok 38 - population percentage parser clamps to zero through one hundred
+ok 40 - population percentage parser clamps to zero through one hundred
   ---
-  duration_ms: 1.042138
+  duration_ms: 0.857944
   type: 'test'
   ...
 # Subtest: population percentage formatter renders invalid legacy data blank
-ok 39 - population percentage formatter renders invalid legacy data blank
+ok 41 - population percentage formatter renders invalid legacy data blank
   ---
-  duration_ms: 0.183593
+  duration_ms: 0.192676
   type: 'test'
   ...
 # Subtest: ancestry edit draft preserves row alignment until persistence
-ok 40 - ancestry edit draft preserves row alignment until persistence
+ok 42 - ancestry edit draft preserves row alignment until persistence
   ---
-  duration_ms: 0.811826
+  duration_ms: 0.647672
   type: 'test'
   ...
 # Subtest: ancestry draft renders invalid legacy percentages blank before editing
-ok 41 - ancestry draft renders invalid legacy percentages blank before editing
+ok 43 - ancestry draft renders invalid legacy percentages blank before editing
   ---
-  duration_ms: 0.26962
+  duration_ms: 0.229561
+  type: 'test'
+  ...
+# Subtest: public API advertises and exposes live market sources
+ok 44 - public API advertises and exposes live market sources
+  ---
+  duration_ms: 1.136147
+  type: 'test'
+  ...
+# Subtest: City Forge relays settlement document changes to remote consumers
+ok 45 - City Forge relays settlement document changes to remote consumers
+  ---
+  duration_ms: 2.209491
   type: 'test'
   ...
 # Subtest: default settlement uses schema v3 and separates definition/state/links
-ok 42 - default settlement uses schema v3 and separates definition/state/links
+ok 46 - default settlement uses schema v3 and separates definition/state/links
   ---
-  duration_ms: 3.02297
+  duration_ms: 5.529003
   type: 'test'
   ...
 # Subtest: normalizer clamps level and normalizes CSV-compatible arrays
-ok 43 - normalizer clamps level and normalizes CSV-compatible arrays
+ok 47 - normalizer clamps level and normalizes CSV-compatible arrays
   ---
-  duration_ms: 1.611663
+  duration_ms: 0.738006
   type: 'test'
   ...
 # Subtest: market rule selectors and effects normalize canonically
-ok 44 - market rule selectors and effects normalize canonically
+ok 48 - market rule selectors and effects normalize canonically
   ---
-  duration_ms: 0.75408
+  duration_ms: 0.836532
   type: 'test'
   ...
 # Subtest: feature parameters normalize without storing localized preset prose
-ok 45 - feature parameters normalize without storing localized preset prose
+ok 49 - feature parameters normalize without storing localized preset prose
   ---
-  duration_ms: 0.376259
+  duration_ms: 0.512491
   type: 'test'
   ...
 # Subtest: full editor demographics preserve structured ancestry and religion fields
-ok 46 - full editor demographics preserve structured ancestry and religion fields
+ok 50 - full editor demographics preserve structured ancestry and religion fields
   ---
-  duration_ms: 0.589866
+  duration_ms: 0.627893
   type: 'test'
   ...
 # Subtest: full editor geography and authority values normalize safely
-ok 47 - full editor geography and authority values normalize safely
+ok 51 - full editor geography and authority values normalize safely
   ---
-  duration_ms: 0.340015
+  duration_ms: 0.349299
   type: 'test'
   ...
 # Subtest: ancestry percentages preserve fractional values
-ok 48 - ancestry percentages preserve fractional values
+ok 52 - ancestry percentages preserve fractional values
   ---
-  duration_ms: 0.280847
+  duration_ms: 0.293667
   type: 'test'
   ...
 # Subtest: legacy NaN ancestry percentages normalize to null
-ok 49 - legacy NaN ancestry percentages normalize to null
+ok 53 - legacy NaN ancestry percentages normalize to null
   ---
-  duration_ms: 0.206336
+  duration_ms: 0.206697
   type: 'test'
   ...
 # Subtest: ancestry percentages accept German decimal comma input
-ok 50 - ancestry percentages accept German decimal comma input
+ok 54 - ancestry percentages accept German decimal comma input
   ---
-  duration_ms: 0.400074
+  duration_ms: 0.476127
   type: 'test'
   ...
 # Subtest: normalizer repairs 0.3.1 JSON-array ancestry rows
-ok 51 - normalizer repairs 0.3.1 JSON-array ancestry rows
+ok 55 - normalizer repairs 0.3.1 JSON-array ancestry rows
   ---
-  duration_ms: 0.661412
+  duration_ms: 0.6194
   type: 'test'
   ...
 # Subtest: validation warns but does not reject unusual settlement level
-ok 52 - validation warns but does not reject unusual settlement level
+ok 56 - validation warns but does not reject unusual settlement level
   ---
-  duration_ms: 0.349319
+  duration_ms: 0.422187
   type: 'test'
   ...
 # Subtest: validation warns if ancestry percentages exceed 100
-ok 53 - validation warns if ancestry percentages exceed 100
+ok 57 - validation warns if ancestry percentages exceed 100
   ---
-  duration_ms: 0.333405
+  duration_ms: 0.260126
   type: 'test'
   ...
 # Subtest: validation warns for incomplete rule-bearing feature presets
-ok 54 - validation warns for incomplete rule-bearing feature presets
+ok 58 - validation warns for incomplete rule-bearing feature presets
   ---
-  duration_ms: 0.22226
+  duration_ms: 0.222981
   type: 'test'
   ...
 # Subtest: validation requires a name
-ok 55 - validation requires a name
+ok 59 - validation requires a name
   ---
-  duration_ms: 0.139948
+  duration_ms: 0.146127
   type: 'test'
   ...
-1..55
-# tests 55
+1..59
+# tests 59
 # suites 0
-# pass 55
+# pass 59
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 240.753798
-
-Additional checks:
-- PASS: node --check on 17 JavaScript files
-- PASS: module/package/DE/EN JSON parse
-
-0.3.7 root-cause fix:
-- persisted ancestry percentages remain unchanged
-- editor view model uses `percentageValue`
-- template no longer renders the bare Handlebars identifier `percentage`
-- post-render debug output records the actual DOM value
-- duplicate render-listener protection from 0.3.6 remains active
+# duration_ms 394.222067
 
 Release contract:
-- Module version: 0.3.7
+- Module version: 0.4.0
 - Settlement schema: v3
 - Public API: v1
 - Economy context: v1
-- Market rule schema: v1
-- Market subject schema: v1
+- Market-provider source contract: enabled

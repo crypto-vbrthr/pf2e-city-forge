@@ -1,8 +1,8 @@
 {
   "id": "pf2e-city-forge",
   "title": "PF2e City Forge",
-  "description": "Define Pathfinder 2e settlements as reusable world data with structured economy rules, settlement features, access rules, and a stable read-only contract for optional integrations such as Market Forge.",
-  "version": "0.3.7",
+  "description": "Define Pathfinder 2e settlements as reusable world data with structured economy rules, settlement features, access rules, and a stable live-market provider contract for optional consumers such as Market Forge.",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "13",
     "verified": "13"

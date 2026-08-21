@@ -232,6 +232,9 @@
         "Name": "Debug-Protokollierung",
         "Hint": "Schreibt detaillierte Diagnoseinformationen für Abstammungsanteile in die Browser-Konsole. Nur zur Fehlersuche aktivieren."
       }
+    },
+    "MarketProvider": {
+      "DefaultMarket": "Allgemeiner Markt"
     }
   }
 }

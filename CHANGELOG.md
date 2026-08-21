@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+- First-class live market-source contract for optional consumer modules.
+- `api.capabilities.marketProvider`.
+- `api.capabilities.marketSources`.
+- `api.economy.getSources()`.
+- `api.economy.getSource(sourceId)`.
+- `api.economy.getContextForSource(sourceId)`.
+- Stable source descriptors combining settlement, market, revision, and display labels.
+- Virtual default market exposed automatically as a provider source.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Public API remains v1 with additive methods.
+- Economy Context remains v1.
+- City Forge still has no hard or soft runtime dependency on Market Forge.
+
 ## 0.3.7
 
 ### Fixed

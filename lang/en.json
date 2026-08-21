@@ -232,6 +232,9 @@
         "Name": "Debug Logging",
         "Hint": "Writes detailed ancestry-percentage diagnostics to the browser console. Enable only while troubleshooting."
       }
+    },
+    "MarketProvider": {
+      "DefaultMarket": "General Market"
     }
   }
 }
