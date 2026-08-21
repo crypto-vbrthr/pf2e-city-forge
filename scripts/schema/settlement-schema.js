@@ -48,21 +48,32 @@ export function createDefaultSettlement(overrides = {}) {
       },
       governance: {
         form: "",
+        legitimacy: "unknown",
+        bureaucracy: "normal",
+        succession: "",
         publicAuthority: createAuthority(),
         hiddenAuthority: createAuthority(),
+        corruption: {
+          level: "unknown",
+          notes: ""
+        },
         description: ""
       },
       law: {
         complexity: "normal",
+        documentation: "mixed",
         laws: [],
         punishments: [],
         notes: ""
       },
       security: {
-        type: "",
+        type: "other",
         watchSize: 0,
         militiaSize: 0,
         readiness: "normal",
+        competence: "ordinary",
+        commanderNpcId: null,
+        headquartersLocationId: null,
         fortifications: [],
         notes: ""
       },

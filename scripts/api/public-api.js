@@ -6,6 +6,7 @@ import { SettlementBrowser } from "../ui/settlement-browser.js";
 import { SettlementEditor } from "../ui/settlement-editor.js";
 import { MarketSourceService } from "../services/market-source-service.js";
 import { LocationService } from "../services/location-service.js";
+import { PoliticsService } from "../services/politics-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -21,6 +22,11 @@ export function createPublicAPI() {
       districts: true,
       locations: true,
       npcLinks: true,
+      government: true,
+      law: true,
+      security: true,
+      factions: true,
+      politicsContext: true,
       state: true,
       embeddedEditor: false
     }),
@@ -88,6 +94,28 @@ export function createPublicAPI() {
       async getLocation(settlementId, locationId) {
         const row = await SettlementService.get(settlementId);
         return row ? structuredClone(LocationService.getLocation(row.settlement, locationId)) : null;
+      }
+    }),
+    politics: Object.freeze({
+      async getContext(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? PoliticsService.getContext(row.settlement) : null;
+      },
+      async listFactions(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(PoliticsService.listFactions(row.settlement)) : [];
+      },
+      async getFaction(settlementId, factionId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(PoliticsService.getFaction(row.settlement, factionId)) : null;
+      },
+      async listLaws(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(PoliticsService.listLaws(row.settlement)) : [];
+      },
+      async getLaw(settlementId, lawId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(PoliticsService.getLaw(row.settlement, lawId)) : null;
       }
     }),
     validation: Object.freeze({

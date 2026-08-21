@@ -8,8 +8,11 @@ const template = fs.readFileSync(path.join(root, "templates", "settlement-editor
 const script = fs.readFileSync(path.join(root, "scripts", "ui", "settlement-editor.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles", "city-forge.css"), "utf8");
 
-test("full settlement editor provides nine compact tabs", () => {
-  for (const tab of ["overview", "geography", "population", "governance", "economy", "features", "places", "npcs", "threats"]) {
+test("full settlement editor provides eleven compact tabs", () => {
+  for (const tab of [
+    "overview", "geography", "population", "governance", "law-security",
+    "economy", "features", "places", "npcs", "factions", "threats"
+  ]) {
     assert.ok(template.includes(`data-cf-panel="${tab}"`));
   }
   assert.ok(template.includes("cf-tabs"));
@@ -130,4 +133,30 @@ test("district/location/NPC repeatables avoid FormDataExtended names", () => {
   assert.equal(template.includes('name="districtName"'), false);
   assert.equal(template.includes('name="locationName"'), false);
   assert.equal(template.includes('name="npcActorUuid"'), false);
+});
+
+
+test("government, law/security, and factions expose structured editors", () => {
+  for (const field of [
+    'name="governanceLegitimacy"',
+    'name="governanceBureaucracy"',
+    'name="governanceCorruption"',
+    'name="lawComplexity"',
+    'name="lawDocumentation"',
+    'name="securityType"',
+    'data-cf-security-commander-select',
+    'data-cf-template="punishment"',
+    'data-cf-template="law"',
+    'data-cf-template="faction"'
+  ]) assert.ok(template.includes(field));
+
+  assert.ok(script.includes("collectPunishments"));
+  assert.ok(script.includes("collectLaws"));
+  assert.ok(script.includes("collectFactions"));
+});
+
+test("political repeatables avoid FormDataExtended repeated names", () => {
+  assert.equal(template.includes('name="lawName"'), false);
+  assert.equal(template.includes('name="punishmentName"'), false);
+  assert.equal(template.includes('name="factionName"'), false);
 });

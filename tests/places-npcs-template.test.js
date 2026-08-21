@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const editorScript = fs.readFileSync(path.join(root, "scripts", "ui", "settlement-editor.js"), "utf8");
 const template = fs.readFileSync(path.join(root, "templates", "settlement-editor.hbs"), "utf8");
 
-test("0.5.2 editor uses the canonical installed template path", () => {
+test("0.6.0 editor uses the canonical installed template path", () => {
   assert.ok(editorScript.includes('templates/settlement-editor.hbs'));
   assert.equal(editorScript.includes('settlement-editor-v5.hbs'), false);
 });

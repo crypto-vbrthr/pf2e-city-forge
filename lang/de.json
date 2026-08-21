@@ -25,7 +25,9 @@
       "Threats": "Bedrohungen",
       "Features": "Merkmale",
       "Places": "Orte",
-      "Npcs": "NSCs"
+      "Npcs": "NSCs",
+      "LawSecurity": "Recht & Sicherheit",
+      "Factions": "Machtgruppen"
     },
     "Actions": {
       "New": "Neue Siedlung",
@@ -57,18 +59,22 @@
       "Threats": "Bedrohungen",
       "Features": "Ortschaftsmerkmale",
       "Places": "Stadtviertel & Orte",
-      "Npcs": "Verknüpfte NSCs"
+      "Npcs": "Verknüpfte NSCs",
+      "LawSecurity": "Gesetze & Strafverfolgung",
+      "Factions": "Organisationen & Machtgruppen"
     },
     "Help": {
       "Identity": "Die grundlegenden Werte, unter denen die Ortschaft in der Spielwelt geführt wird.",
       "Geography": "Beschreibt, wo die Siedlung liegt und welche natürliche Umgebung sie prägt.",
       "Population": "Gesamtbevölkerung sowie wichtige Abstammungen, Sprachen und Religionen.",
-      "Governance": "Die sichtbare Regierungsstruktur und, falls nötig, die tatsächlich einflussreiche Macht dahinter.",
+      "Governance": "Erfasst die offizielle Regierung, ihre Legitimität und Bürokratie sowie eine mögliche tatsächliche Macht hinter der sichtbaren Autorität.",
       "Economy": "Die wirtschaftliche Grunddefinition, aus der andere Module einen schreibgeschützten Kontext ableiten können.",
       "Threats": "Dauerhafte oder wiederkehrende Gefahren, die zum Profil der Ortschaft gehören.",
       "Features": "Regelnahe Besonderheiten der Ortschaft. Einige Merkmale erzeugen automatisch abgeleitete Wirtschafts- oder Zugangsregeln.",
       "Places": "Gliedere die Siedlung optional in Viertel und verknüpfe wichtige Orte mit Szenen oder Journaleinträgen.",
-      "Npcs": "Verknüpfe Foundry-Akteure mit ihrer örtlichen Rolle. Charakterwerte bleiben vollständig beim Actor und werden hier nicht dupliziert."
+      "Npcs": "Verknüpfe Foundry-Akteure mit ihrer örtlichen Rolle. Charakterwerte bleiben vollständig beim Actor und werden hier nicht dupliziert.",
+      "LawSecurity": "Beschreibt Gesetzesordnung, Strafen, Strafverfolgung, Wache, Miliz und Befestigungen der Ortschaft.",
+      "Factions": "Organisationen, Kirchen, Gilden und andere Machtgruppen können die Siedlung unterstützen, beeinflussen oder offen gegen ihre Regierung arbeiten."
     },
     "Fields": {
       "Name": "Name",
@@ -128,7 +134,39 @@
       "Notes": "Notizen",
       "ActorUuid": "Actor-UUID",
       "NpcRole": "Örtliche Rolle",
-      "NpcImportance": "Bedeutung"
+      "NpcImportance": "Bedeutung",
+      "GovernanceLegitimacy": "Legitimität",
+      "Bureaucracy": "Bürokratie",
+      "Corruption": "Korruption",
+      "CorruptionNotes": "Notizen zu Korruption & Patronage",
+      "Succession": "Nachfolge / Machtübergang",
+      "LawComplexity": "Komplexität der Gesetze",
+      "LawDocumentation": "Bekanntheit / Dokumentation",
+      "LawNotes": "Allgemeine Rechtsnotizen",
+      "LawName": "Gesetz / Vorschrift",
+      "LawCategory": "Kategorie",
+      "LawStatus": "Durchsetzung",
+      "Punishment": "Strafe",
+      "PunishmentSeverity": "Schwere",
+      "SecurityType": "Art der Strafverfolgung",
+      "SecurityCompetence": "Ausbildungsstand",
+      "WatchSize": "Ständige Wache",
+      "MilitiaSize": "Mobilisierbare Miliz",
+      "SecurityReadiness": "Bereitschaft",
+      "CommanderNpc": "Kommandierender NSC",
+      "SecurityHeadquarters": "Hauptquartier / Wachhaus",
+      "Fortifications": "Befestigungen",
+      "SecurityNotes": "Sicherheitsnotizen",
+      "FactionName": "Name der Machtgruppe",
+      "FactionType": "Art",
+      "FactionInfluence": "Einfluss",
+      "FactionVisibility": "Sichtbarkeit",
+      "FactionStance": "Haltung zur Regierung",
+      "FactionLeader": "Leitender NSC",
+      "FactionGoals": "Ziele",
+      "FactionMethods": "Methoden",
+      "FactionResources": "Ressourcen",
+      "FactionTerritory": "Einflussgebiet / Revier"
     },
     "Placeholders": {
       "Csv": "Mehrere Einträge durch Kommas trennen",
@@ -149,7 +187,11 @@
     "Governance": {
       "PublicAuthority": "Offizielle Autorität",
       "HiddenAuthority": "Tatsächliche / verborgene Macht",
-      "FutureNote": "Gesetze, Stadtwache, Befestigungen und Machtgruppen werden in einem späteren Ausbauschritt als eigene strukturierte Bereiche ergänzt."
+      "FutureNote": "Gesetze, Stadtwache, Befestigungen und Machtgruppen werden in einem späteren Ausbauschritt als eigene strukturierte Bereiche ergänzt.",
+      "PublicAuthorityHelp": "Die Person oder Institution, die öffentlich als rechtmäßige Regierung auftritt.",
+      "HiddenAuthorityHelp": "Optional: eine andere Person oder Macht, die die Regierung in Wahrheit kontrolliert oder ersetzt hat.",
+      "PowerTitle": "Formelle Herrschaft und tatsächliche Macht bleiben getrennt",
+      "PowerHelp": "Das entspricht der PF2e-Idee, dass eine legitime Autorität sichtbar regieren kann, während politisch mächtige Bewohner oder verborgene Wesen die Ortschaft tatsächlich beherrschen."
     },
     "Economy": {
       "ContractTitle": "Settlement Economy Contract",
@@ -314,6 +356,153 @@
       "ActorMissing": "Actor nicht gefunden",
       "NpcOwnershipTitle": "Keine Charakterdaten dupliziert",
       "NpcOwnershipHelp": "Ändert sich Name, Bild oder Statblock des Actors, bleibt die Verknüpfung gültig. Die City Forge besitzt nur den Siedlungskontext des NSCs."
+    },
+    "GovernanceLegitimacy": {
+      "accepted": "Breit anerkannt",
+      "contested": "Umstritten",
+      "fragile": "Fragil",
+      "coercive": "Vor allem durch Zwang",
+      "unknown": "Unklar"
+    },
+    "Bureaucracy": {
+      "minimal": "Minimal",
+      "light": "Gering",
+      "normal": "Durchschnittlich",
+      "heavy": "Ausgeprägt",
+      "labyrinthine": "Labyrinthisch"
+    },
+    "Corruption": {
+      "none": "Keine / vernachlässigbar",
+      "low": "Gering",
+      "moderate": "Mäßig",
+      "high": "Hoch",
+      "pervasive": "Allgegenwärtig",
+      "unknown": "Unklar"
+    },
+    "Law": {
+      "Framework": "Rechtsordnung",
+      "FrameworkHelp": "PF2e unterscheidet unter anderem zwischen einfachen und komplexen Rechtssystemen sowie gut dokumentierten und eher mündlich erlernten Regeln.",
+      "Punishments": "Strafen",
+      "PunishmentsHelp": "Wiederverwendbare Strafarten, die einzelnen Gesetzen zugeordnet werden können.",
+      "Laws": "Gesetze & Vorschriften",
+      "LawsHelp": "Gesetze können für die gesamte Siedlung oder nur für ein bestimmtes Viertel gelten.",
+      "NewLaw": "Neues Gesetz",
+      "NewPunishment": "Neue Strafe",
+      "SettlementWide": "Gesamte Siedlung",
+      "NoPunishment": "Keine feste Strafe",
+      "UnnamedPunishment": "Unbenannte Strafe"
+    },
+    "LawComplexity": {
+      "minimal": "Minimal",
+      "simple": "Einfach",
+      "normal": "Durchschnittlich",
+      "complex": "Komplex",
+      "labyrinthine": "Labyrinthisch"
+    },
+    "LawDocumentation": {
+      "well-documented": "Gut dokumentiert",
+      "mixed": "Teilweise dokumentiert",
+      "customary": "Vorwiegend Gewohnheitsrecht",
+      "obscure": "Schwer zugänglich",
+      "secret": "Teilweise geheim"
+    },
+    "LawCategories": {
+      "crime": "Allgemeine Straftaten",
+      "commerce": "Handel",
+      "weapons": "Waffen",
+      "magic": "Magie",
+      "religion": "Religion",
+      "tax": "Steuern & Abgaben",
+      "property": "Eigentum",
+      "travel": "Reise & Aufenthalt",
+      "sumptuary": "Kleidung & Standesregeln",
+      "civic": "Bürgerliche Ordnung",
+      "other": "Sonstiges"
+    },
+    "LawStatus": {
+      "enforced": "Konsequent durchgesetzt",
+      "selective": "Selektiv durchgesetzt",
+      "rarely-enforced": "Selten durchgesetzt",
+      "obsolete": "Veraltet / kaum noch angewandt",
+      "secret": "Geheime Vorschrift"
+    },
+    "PunishmentSeverity": {
+      "minor": "Gering",
+      "moderate": "Mittel",
+      "severe": "Schwer",
+      "extreme": "Extrem"
+    },
+    "Security": {
+      "Heading": "Strafverfolgung & Verteidigung",
+      "Help": "Von gegenseitiger Selbstkontrolle im Dorf bis zur professionellen Stadtwache, ergänzt um Miliz und Befestigungen."
+    },
+    "SecurityTypes": {
+      "self-policing": "Selbstkontrolle der Bewohner",
+      "volunteer-watch": "Freiwilligenwache",
+      "professional-watch": "Professionelle Stadtwache",
+      "military": "Militärisch",
+      "religious": "Religiöse Ordnungskräfte",
+      "private": "Private Sicherheitskräfte",
+      "mixed": "Gemischtes System",
+      "other": "Sonstiges"
+    },
+    "SecurityReadiness": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch",
+      "mobilized": "Mobilisiert"
+    },
+    "SecurityCompetence": {
+      "poor": "Schwach",
+      "ordinary": "Durchschnittlich",
+      "trained": "Gut ausgebildet",
+      "elite": "Elite"
+    },
+    "Factions": {
+      "Heading": "Machtgruppen",
+      "Help": "Erfasst den grundlegenden, dauerhaften Einfluss einer Organisation. Temporäre Verschiebungen gehören später in den dynamischen Siedlungszustand.",
+      "Add": "Machtgruppe hinzufügen",
+      "NewFaction": "Neue Machtgruppe",
+      "PowerTitle": "Regierung ist nicht die einzige Macht",
+      "PowerHelp": "Organisationen, Kirchen und spezialisierte Gruppen können erheblichen Einfluss ausüben und mit der Regierung oder miteinander in Konflikt stehen.",
+      "BaselineNote": "Grundstellung der Siedlungsdefinition"
+    },
+    "FactionTypes": {
+      "government": "Regierungsnah",
+      "guild": "Gilde / Berufsverband",
+      "mercantile": "Handelshaus / Kaufleute",
+      "criminal": "Kriminell",
+      "religious": "Religiös",
+      "military": "Militärisch",
+      "noble": "Adel",
+      "political": "Politisch",
+      "arcane": "Magisch / Akademisch",
+      "civic": "Bürgerlich",
+      "rebel": "Rebellen / Opposition",
+      "secret": "Geheimbund",
+      "other": "Sonstiges"
+    },
+    "FactionInfluence": {
+      "minor": "Gering",
+      "local": "Lokal",
+      "significant": "Bedeutend",
+      "major": "Groß",
+      "dominant": "Dominierend"
+    },
+    "FactionVisibility": {
+      "public": "Öffentlich",
+      "discreet": "Diskret",
+      "secret": "Geheim"
+    },
+    "FactionStances": {
+      "loyal": "Loyal",
+      "supportive": "Unterstützend",
+      "neutral": "Neutral",
+      "opposed": "Oppositionell",
+      "hostile": "Feindselig"
+    },
+    "Politics": {
+      "NoNpc": "Kein verknüpfter NSC"
     }
   }
 }

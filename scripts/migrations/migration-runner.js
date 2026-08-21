@@ -15,6 +15,7 @@ export class MigrationRunner {
     // 2 -> 3: canonical economy selectors/rules, access rules and typed
     //          settlement features. Existing v2 arrays migrate losslessly.
     // 3 -> 4: structured embedded districts, locations and NPC Actor links.
+    // 4 -> 5: structured government, law, security and faction definitions.
     return normalizeSettlement({ ...input, schemaVersion: SCHEMA_VERSION });
   }
 }

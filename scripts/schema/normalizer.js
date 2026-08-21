@@ -28,6 +28,26 @@ import {
   createLocation,
   createNpcLink
 } from "./location-schema.js";
+import {
+  BUREAUCRACY_LEVELS,
+  CORRUPTION_LEVELS,
+  FACTION_INFLUENCE,
+  FACTION_STANCES,
+  FACTION_TYPES,
+  FACTION_VISIBILITY,
+  GOVERNANCE_LEGITIMACY,
+  LAW_CATEGORIES,
+  LAW_COMPLEXITY,
+  LAW_DOCUMENTATION,
+  LAW_STATUS,
+  PUNISHMENT_SEVERITY,
+  SECURITY_COMPETENCE,
+  SECURITY_READINESS,
+  SECURITY_TYPES,
+  createFaction,
+  createLaw,
+  createPunishment
+} from "./politics-schema.js";
 
 const STATE_VALUES = new Set(["very-poor", "poor", "normal", "good", "very-good"]);
 const RARITIES = new Set(["common", "uncommon", "rare", "unique"]);
@@ -61,8 +81,12 @@ export function normalizeSettlement(input = {}) {
 
   const governance = normalized.definition.governance;
   governance.form = string(governance.form).trim();
+  governance.legitimacy = GOVERNANCE_LEGITIMACY.includes(governance.legitimacy) ? governance.legitimacy : "unknown";
+  governance.bureaucracy = BUREAUCRACY_LEVELS.includes(governance.bureaucracy) ? governance.bureaucracy : "normal";
+  governance.succession = string(governance.succession);
   governance.publicAuthority = normalizeAuthority(governance.publicAuthority);
   governance.hiddenAuthority = normalizeAuthority(governance.hiddenAuthority);
+  governance.corruption = normalizeCorruption(governance.corruption);
   governance.description = string(governance.description);
 
   normalized.definition.threats = normalizeThreats(normalized.definition.threats);
@@ -73,6 +97,21 @@ export function normalizeSettlement(input = {}) {
     normalized.definition.districts
   );
   normalized.definition.npcs = normalizeNpcLinks(
+    normalized.definition.npcs,
+    normalized.definition.districts,
+    normalized.definition.locations
+  );
+  normalized.definition.law = normalizeLaw(
+    normalized.definition.law,
+    normalized.definition.districts
+  );
+  normalized.definition.security = normalizeSecurity(
+    normalized.definition.security,
+    normalized.definition.npcs,
+    normalized.definition.locations
+  );
+  normalized.definition.factions = normalizeFactions(
+    normalized.definition.factions,
     normalized.definition.npcs,
     normalized.definition.districts,
     normalized.definition.locations
@@ -425,6 +464,131 @@ export function normalizeNpcLinks(entries, districts = [], locations = []) {
       notes: string(base.notes)
     };
   }).filter((entry) => entry.actorUuid || entry.role || entry.notes);
+}
+
+export function normalizeLaw(value = {}, districts = []) {
+  const source = value && typeof value === "object" ? value : {};
+  const districtIds = new Set(districts.map((entry) => entry.id));
+  const punishments = normalizePunishments(source.punishments);
+  const punishmentIds = new Set(punishments.map((entry) => entry.id));
+
+  return {
+    complexity: LAW_COMPLEXITY.includes(source.complexity) ? source.complexity : "normal",
+    documentation: LAW_DOCUMENTATION.includes(source.documentation) ? source.documentation : "mixed",
+    laws: normalizeLaws(source.laws, districtIds, punishmentIds),
+    punishments,
+    notes: string(source.notes)
+  };
+}
+
+export function normalizeSecurity(value = {}, npcLinks = [], locations = []) {
+  const source = value && typeof value === "object" ? value : {};
+  const npcIds = new Set(npcLinks.map((entry) => entry.id));
+  const locationIds = new Set(locations.map((entry) => entry.id));
+  const commanderNpcId = nullableString(source.commanderNpcId);
+  const headquartersLocationId = nullableString(source.headquartersLocationId);
+
+  return {
+    type: SECURITY_TYPES.includes(source.type) ? source.type : "other",
+    watchSize: Math.max(0, int(source.watchSize, 0)),
+    militiaSize: Math.max(0, int(source.militiaSize, 0)),
+    readiness: SECURITY_READINESS.includes(source.readiness) ? source.readiness : "normal",
+    competence: SECURITY_COMPETENCE.includes(source.competence) ? source.competence : "ordinary",
+    commanderNpcId: commanderNpcId && npcIds.has(commanderNpcId) ? commanderNpcId : null,
+    headquartersLocationId: headquartersLocationId && locationIds.has(headquartersLocationId)
+      ? headquartersLocationId
+      : null,
+    fortifications: cleanStringArray(source.fortifications),
+    notes: string(source.notes)
+  };
+}
+
+export function normalizeFactions(entries, npcLinks = [], districts = [], locations = []) {
+  if (!Array.isArray(entries)) return [];
+  const npcIds = new Set(npcLinks.map((entry) => entry.id));
+  const districtIds = new Set(districts.map((entry) => entry.id));
+  const locationById = new Map(locations.map((entry) => [entry.id, entry]));
+
+  return entries.map((entry) => {
+    if (typeof entry === "string") entry = { name: entry };
+    const base = createFaction(entry && typeof entry === "object" ? entry : {});
+    let locationId = nullableString(base.locationId);
+    if (locationId && !locationById.has(locationId)) locationId = null;
+
+    let districtId = nullableString(base.districtId);
+    if (locationId) districtId = locationById.get(locationId)?.districtId ?? districtId;
+    if (districtId && !districtIds.has(districtId)) districtId = null;
+
+    const leaderNpcId = nullableString(base.leaderNpcId);
+
+    return {
+      id: string(base.id).trim() || createId("faction"),
+      name: string(base.name).trim(),
+      type: FACTION_TYPES.includes(base.type) ? base.type : "other",
+      influence: FACTION_INFLUENCE.includes(base.influence) ? base.influence : "local",
+      visibility: FACTION_VISIBILITY.includes(base.visibility) ? base.visibility : "public",
+      governmentStance: FACTION_STANCES.includes(base.governmentStance) ? base.governmentStance : "neutral",
+      leaderNpcId: leaderNpcId && npcIds.has(leaderNpcId) ? leaderNpcId : null,
+      districtId,
+      locationId,
+      journalUuid: nullableString(base.journalUuid),
+      goals: string(base.goals),
+      methods: string(base.methods),
+      resources: string(base.resources),
+      territory: string(base.territory),
+      notes: string(base.notes)
+    };
+  }).filter((entry) =>
+    entry.name || entry.journalUuid || entry.goals || entry.methods || entry.notes
+  );
+}
+
+function normalizeCorruption(value) {
+  if (typeof value === "string") {
+    return {
+      level: CORRUPTION_LEVELS.includes(value) ? value : "unknown",
+      notes: ""
+    };
+  }
+  const source = value && typeof value === "object" ? value : {};
+  return {
+    level: CORRUPTION_LEVELS.includes(source.level) ? source.level : "unknown",
+    notes: string(source.notes)
+  };
+}
+
+function normalizePunishments(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    if (typeof entry === "string") entry = { name: entry };
+    const base = createPunishment(entry && typeof entry === "object" ? entry : {});
+    return {
+      id: string(base.id).trim() || createId("punishment"),
+      name: string(base.name).trim(),
+      severity: PUNISHMENT_SEVERITY.includes(base.severity) ? base.severity : "moderate",
+      description: string(base.description)
+    };
+  }).filter((entry) => entry.name || entry.description);
+}
+
+function normalizeLaws(entries, districtIds, punishmentIds) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    if (typeof entry === "string") entry = { name: entry };
+    const base = createLaw(entry && typeof entry === "object" ? entry : {});
+    const districtId = nullableString(base.districtId);
+    const punishmentId = nullableString(base.punishmentId);
+    return {
+      id: string(base.id).trim() || createId("law"),
+      name: string(base.name).trim(),
+      category: LAW_CATEGORIES.includes(base.category) ? base.category : "other",
+      status: LAW_STATUS.includes(base.status) ? base.status : "enforced",
+      districtId: districtId && districtIds.has(districtId) ? districtId : null,
+      punishmentId: punishmentId && punishmentIds.has(punishmentId) ? punishmentId : null,
+      description: string(base.description),
+      notes: string(base.notes)
+    };
+  }).filter((entry) => entry.name || entry.description || entry.notes);
 }
 
 function normalizeThreats(entries) {

@@ -25,7 +25,9 @@
       "Threats": "Threats",
       "Features": "Features",
       "Places": "Places",
-      "Npcs": "NPCs"
+      "Npcs": "NPCs",
+      "LawSecurity": "Law & Security",
+      "Factions": "Factions"
     },
     "Actions": {
       "New": "New settlement",
@@ -57,18 +59,22 @@
       "Threats": "Threats",
       "Features": "Settlement Features",
       "Places": "Districts & Locations",
-      "Npcs": "Linked NPCs"
+      "Npcs": "Linked NPCs",
+      "LawSecurity": "Law & Enforcement",
+      "Factions": "Organizations & Factions"
     },
     "Help": {
       "Identity": "The core values by which the settlement is identified in the game world.",
       "Geography": "Describes where the settlement lies and the natural environment that shapes it.",
       "Population": "Total population plus important ancestries, languages, and religions.",
-      "Governance": "The visible government and, when appropriate, the power that actually holds influence behind it.",
+      "Governance": "Records the official government, its legitimacy and bureaucracy, plus any actual power behind the visible authority.",
       "Economy": "The settlement's economic definition from which other modules can derive a read-only context.",
       "Threats": "Persistent or recurring dangers that are part of the settlement's profile.",
       "Features": "Rules-facing settlement distinctions. Some features automatically compile into derived economy or access rules.",
       "Places": "Optionally divide the settlement into districts and link important locations to Scenes or JournalEntries.",
-      "Npcs": "Link Foundry Actors to their local role. Character statistics remain entirely on the Actor and are not duplicated here."
+      "Npcs": "Link Foundry Actors to their local role. Character statistics remain entirely on the Actor and are not duplicated here.",
+      "LawSecurity": "Describes the settlement's legal code, punishments, enforcement, watch, militia, and fortifications.",
+      "Factions": "Organizations, churches, guilds, and other factions can support, influence, or openly oppose the settlement government."
     },
     "Fields": {
       "Name": "Name",
@@ -128,7 +134,39 @@
       "Notes": "Notes",
       "ActorUuid": "Actor UUID",
       "NpcRole": "Local role",
-      "NpcImportance": "Importance"
+      "NpcImportance": "Importance",
+      "GovernanceLegitimacy": "Legitimacy",
+      "Bureaucracy": "Bureaucracy",
+      "Corruption": "Corruption",
+      "CorruptionNotes": "Corruption & Patronage Notes",
+      "Succession": "Succession / Transfer of Power",
+      "LawComplexity": "Legal Complexity",
+      "LawDocumentation": "Documentation / Awareness",
+      "LawNotes": "General Law Notes",
+      "LawName": "Law / Regulation",
+      "LawCategory": "Category",
+      "LawStatus": "Enforcement",
+      "Punishment": "Punishment",
+      "PunishmentSeverity": "Severity",
+      "SecurityType": "Enforcement Type",
+      "SecurityCompetence": "Competence",
+      "WatchSize": "Standing Watch",
+      "MilitiaSize": "Mobilizable Militia",
+      "SecurityReadiness": "Readiness",
+      "CommanderNpc": "Commanding NPC",
+      "SecurityHeadquarters": "Headquarters / Watch House",
+      "Fortifications": "Fortifications",
+      "SecurityNotes": "Security Notes",
+      "FactionName": "Faction Name",
+      "FactionType": "Type",
+      "FactionInfluence": "Influence",
+      "FactionVisibility": "Visibility",
+      "FactionStance": "Stance toward Government",
+      "FactionLeader": "Leading NPC",
+      "FactionGoals": "Goals",
+      "FactionMethods": "Methods",
+      "FactionResources": "Resources",
+      "FactionTerritory": "Territory / Sphere of Influence"
     },
     "Placeholders": {
       "Csv": "Separate multiple entries with commas",
@@ -147,9 +185,13 @@
       "forbidden": "Forbidden"
     },
     "Governance": {
-      "PublicAuthority": "Official authority",
-      "HiddenAuthority": "Actual / hidden power",
-      "FutureNote": "Laws, city watch, fortifications, and factions will be added as dedicated structured sections in a later expansion."
+      "PublicAuthority": "Official Authority",
+      "HiddenAuthority": "Actual / Hidden Power",
+      "FutureNote": "Laws, city watch, fortifications, and factions will be added as dedicated structured sections in a later expansion.",
+      "PublicAuthorityHelp": "The person or institution publicly presented as the legitimate government.",
+      "HiddenAuthorityHelp": "Optional: another person or power that truly controls or has replaced the visible government.",
+      "PowerTitle": "Formal rule and actual power remain separate",
+      "PowerHelp": "This follows the PF2e idea that a legitimate authority can appear to rule while politically powerful residents or hidden beings actually control the settlement."
     },
     "Economy": {
       "ContractTitle": "Settlement Economy Contract",
@@ -314,6 +356,153 @@
       "ActorMissing": "Actor not found",
       "NpcOwnershipTitle": "No character data duplication",
       "NpcOwnershipHelp": "If the Actor name, image, or stat block changes, the link remains valid. City Forge owns only the NPC’s settlement context."
+    },
+    "GovernanceLegitimacy": {
+      "accepted": "Broadly Accepted",
+      "contested": "Contested",
+      "fragile": "Fragile",
+      "coercive": "Primarily Coercive",
+      "unknown": "Unclear"
+    },
+    "Bureaucracy": {
+      "minimal": "Minimal",
+      "light": "Light",
+      "normal": "Average",
+      "heavy": "Heavy",
+      "labyrinthine": "Labyrinthine"
+    },
+    "Corruption": {
+      "none": "None / Negligible",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "pervasive": "Pervasive",
+      "unknown": "Unknown"
+    },
+    "Law": {
+      "Framework": "Legal Framework",
+      "FrameworkHelp": "PF2e distinguishes, among other things, between simple and complex legal systems and between well-documented and orally learned rules.",
+      "Punishments": "Punishments",
+      "PunishmentsHelp": "Reusable punishment types that can be assigned to individual laws.",
+      "Laws": "Laws & Regulations",
+      "LawsHelp": "Laws can apply settlement-wide or only within a specific district.",
+      "NewLaw": "New Law",
+      "NewPunishment": "New Punishment",
+      "SettlementWide": "Entire Settlement",
+      "NoPunishment": "No Fixed Punishment",
+      "UnnamedPunishment": "Unnamed Punishment"
+    },
+    "LawComplexity": {
+      "minimal": "Minimal",
+      "simple": "Simple",
+      "normal": "Average",
+      "complex": "Complex",
+      "labyrinthine": "Labyrinthine"
+    },
+    "LawDocumentation": {
+      "well-documented": "Well Documented",
+      "mixed": "Partly Documented",
+      "customary": "Mostly Customary",
+      "obscure": "Hard to Access",
+      "secret": "Partly Secret"
+    },
+    "LawCategories": {
+      "crime": "General Crime",
+      "commerce": "Commerce",
+      "weapons": "Weapons",
+      "magic": "Magic",
+      "religion": "Religion",
+      "tax": "Taxation",
+      "property": "Property",
+      "travel": "Travel & Residence",
+      "sumptuary": "Dress & Sumptuary Rules",
+      "civic": "Civic Order",
+      "other": "Other"
+    },
+    "LawStatus": {
+      "enforced": "Consistently Enforced",
+      "selective": "Selectively Enforced",
+      "rarely-enforced": "Rarely Enforced",
+      "obsolete": "Obsolete / Seldom Applied",
+      "secret": "Secret Regulation"
+    },
+    "PunishmentSeverity": {
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "extreme": "Extreme"
+    },
+    "Security": {
+      "Heading": "Law Enforcement & Defense",
+      "Help": "Ranges from community self-policing in a village to a professional city watch, supplemented by militia and fortifications."
+    },
+    "SecurityTypes": {
+      "self-policing": "Community Self-Policing",
+      "volunteer-watch": "Volunteer Watch",
+      "professional-watch": "Professional City Watch",
+      "military": "Military",
+      "religious": "Religious Enforcers",
+      "private": "Private Security",
+      "mixed": "Mixed System",
+      "other": "Other"
+    },
+    "SecurityReadiness": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "mobilized": "Mobilized"
+    },
+    "SecurityCompetence": {
+      "poor": "Poor",
+      "ordinary": "Ordinary",
+      "trained": "Well Trained",
+      "elite": "Elite"
+    },
+    "Factions": {
+      "Heading": "Factions",
+      "Help": "Records the organization's durable baseline influence. Temporary shifts belong in the later dynamic settlement state.",
+      "Add": "Add Faction",
+      "NewFaction": "New Faction",
+      "PowerTitle": "Government is not the only source of power",
+      "PowerHelp": "Organizations, churches, and specialized groups can wield substantial influence and conflict with government or each other.",
+      "BaselineNote": "Settlement-definition baseline"
+    },
+    "FactionTypes": {
+      "government": "Government-Aligned",
+      "guild": "Guild / Professional",
+      "mercantile": "Mercantile",
+      "criminal": "Criminal",
+      "religious": "Religious",
+      "military": "Military",
+      "noble": "Noble",
+      "political": "Political",
+      "arcane": "Arcane / Academic",
+      "civic": "Civic",
+      "rebel": "Rebel / Opposition",
+      "secret": "Secret Society",
+      "other": "Other"
+    },
+    "FactionInfluence": {
+      "minor": "Minor",
+      "local": "Local",
+      "significant": "Significant",
+      "major": "Major",
+      "dominant": "Dominant"
+    },
+    "FactionVisibility": {
+      "public": "Public",
+      "discreet": "Discreet",
+      "secret": "Secret"
+    },
+    "FactionStances": {
+      "loyal": "Loyal",
+      "supportive": "Supportive",
+      "neutral": "Neutral",
+      "opposed": "Opposed",
+      "hostile": "Hostile"
+    },
+    "Politics": {
+      "NoNpc": "No Linked NPC"
     }
   }
 }

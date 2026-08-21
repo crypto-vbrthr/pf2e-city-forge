@@ -5,6 +5,23 @@ import { createId } from "../schema/settlement-schema.js";
 import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
 import { debugLog } from "../utils/debug.js";
 import { DISTRICT_TYPES, LOCATION_TYPES, NPC_IMPORTANCE } from "../schema/location-schema.js";
+import {
+  BUREAUCRACY_LEVELS,
+  CORRUPTION_LEVELS,
+  FACTION_INFLUENCE,
+  FACTION_STANCES,
+  FACTION_TYPES,
+  FACTION_VISIBILITY,
+  GOVERNANCE_LEGITIMACY,
+  LAW_CATEGORIES,
+  LAW_COMPLEXITY,
+  LAW_DOCUMENTATION,
+  LAW_STATUS,
+  PUNISHMENT_SEVERITY,
+  SECURITY_COMPETENCE,
+  SECURITY_READINESS,
+  SECURITY_TYPES
+} from "../schema/politics-schema.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -73,6 +90,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     const geography = settlement.definition.geography;
     const population = settlement.definition.population;
     const governance = settlement.definition.governance;
+    const law = settlement.definition.law;
+    const security = settlement.definition.security;
+    const factions = settlement.definition.factions;
     const economy = settlement.definition.economy;
     const validation = ValidationService.validate(settlement);
 
@@ -90,10 +110,12 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       isGeography: this.activeTab === "geography",
       isPopulation: this.activeTab === "population",
       isGovernance: this.activeTab === "governance",
+      isLawSecurity: this.activeTab === "law-security",
       isEconomy: this.activeTab === "economy",
       isFeatures: this.activeTab === "features",
       isPlaces: this.activeTab === "places",
       isNpcs: this.activeTab === "npcs",
+      isFactions: this.activeTab === "factions",
       isThreats: this.activeTab === "threats",
       types: ["hamlet", "village", "town", "metropolis"].map((value) => ({
         value,
@@ -130,9 +152,47 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       governance: {
         form: governance.form,
         description: governance.description,
+        succession: governance.succession,
         publicAuthority: governance.publicAuthority,
-        hiddenAuthority: governance.hiddenAuthority
+        hiddenAuthority: governance.hiddenAuthority,
+        legitimacyOptions: enumOptions(GOVERNANCE_LEGITIMACY, governance.legitimacy, "GovernanceLegitimacy"),
+        bureaucracyOptions: enumOptions(BUREAUCRACY_LEVELS, governance.bureaucracy, "Bureaucracy"),
+        corruptionOptions: enumOptions(CORRUPTION_LEVELS, governance.corruption.level, "Corruption"),
+        corruptionNotes: governance.corruption.notes
       },
+      law: {
+        complexityOptions: enumOptions(LAW_COMPLEXITY, law.complexity, "LawComplexity"),
+        documentationOptions: enumOptions(LAW_DOCUMENTATION, law.documentation, "LawDocumentation"),
+        laws: law.laws.map((entry) => prepareLaw(entry, settlement.definition.districts, law.punishments)),
+        punishments: law.punishments.map(preparePunishment),
+        notes: law.notes
+      },
+      security: {
+        ...security,
+        fortificationsText: security.fortifications.join(", "),
+        typeOptions: enumOptions(SECURITY_TYPES, security.type, "SecurityTypes"),
+        readinessOptions: enumOptions(SECURITY_READINESS, security.readiness, "SecurityReadiness"),
+        competenceOptions: enumOptions(SECURITY_COMPETENCE, security.competence, "SecurityCompetence"),
+        commanderOptions: npcReferenceOptions(settlement.definition.npcs, security.commanderNpcId),
+        headquartersOptions: locationReferenceOptions(
+          settlement.definition.locations,
+          settlement.definition.districts,
+          security.headquartersLocationId
+        )
+      },
+      factions: factions.map((entry) => prepareFaction(
+        entry,
+        settlement.definition.npcs,
+        settlement.definition.districts,
+        settlement.definition.locations
+      )),
+      lawCategoryOptions: enumOptions(LAW_CATEGORIES, "civic", "LawCategories"),
+      lawStatusOptions: enumOptions(LAW_STATUS, "enforced", "LawStatus"),
+      punishmentSeverityOptions: enumOptions(PUNISHMENT_SEVERITY, "moderate", "PunishmentSeverity"),
+      factionTypeOptions: enumOptions(FACTION_TYPES, "other", "FactionTypes"),
+      factionInfluenceOptions: enumOptions(FACTION_INFLUENCE, "local", "FactionInfluence"),
+      factionVisibilityOptions: enumOptions(FACTION_VISIBILITY, "public", "FactionVisibility"),
+      factionStanceOptions: enumOptions(FACTION_STANCES, "neutral", "FactionStances"),
       districts: settlement.definition.districts.map((entry) => prepareDistrict(entry)),
       locations: settlement.definition.locations.map((entry) => prepareLocation(
         entry,
@@ -197,7 +257,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._renderSequence += 1;
 
-    const requiredPanels = ["places", "npcs"];
+    const requiredPanels = ["law-security", "places", "npcs", "factions"];
     const missingPanels = requiredPanels.filter((id) => !root.querySelector(`[data-cf-panel="${id}"]`));
     if (missingPanels.length) {
       console.error("PF2e City Forge | Settlement editor template is incomplete or stale.", {
@@ -273,7 +333,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (remove) {
         event.preventDefault();
         const removedAncestry = Boolean(remove.closest(".cf-ancestry-row"));
-        const removedReference = Boolean(remove.closest(".cf-district-row, .cf-location-row, .cf-npc-row"));
+        const removedReference = Boolean(remove.closest(
+          ".cf-district-row, .cf-location-row, .cf-npc-row, .cf-punishment-row, .cf-faction-row"
+        ));
         remove.closest(".cf-repeat-row, .cf-rule-card, .cf-feature-card, .cf-entity-card")?.remove();
         if (removedAncestry) this._syncAncestryDraftFromDOM("remove-row");
         if (removedReference) this._refreshReferenceOptions();
@@ -284,7 +346,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
         this._syncAncestryDraftFromDOM("input");
       }
-      if (event.target.closest("[data-cf-district-name], [data-cf-location-name]")) {
+      if (event.target.closest(
+        "[data-cf-district-name], [data-cf-location-name], [data-cf-npc-role], [data-cf-punishment-name], [data-cf-faction-name]"
+      )) {
         this._refreshReferenceOptions();
       }
     }, { signal });
@@ -307,6 +371,14 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         const row = npcLocation.closest(".cf-npc-row");
         const location = this._collectLocationReferences().find((entry) => entry.id === npcLocation.value);
         const district = row?.querySelector("[data-cf-npc-district-select]");
+        if (district && location?.districtId) district.value = location.districtId;
+      }
+
+      const factionLocation = event.target.closest("[data-cf-faction-location-select]");
+      if (factionLocation) {
+        const row = factionLocation.closest(".cf-faction-row");
+        const location = this._collectLocationReferences().find((entry) => entry.id === factionLocation.value);
+        const district = row?.querySelector("[data-cf-faction-district-select]");
         if (district && location?.districtId) district.value = location.districtId;
       }
 
@@ -409,6 +481,21 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (id) id.value = createId("npc");
       this._refreshReferenceOptions();
     }
+    if (kind === "law") {
+      const id = row?.querySelector("[data-cf-law-id]");
+      if (id) id.value = createId("law");
+      this._refreshReferenceOptions();
+    }
+    if (kind === "punishment") {
+      const id = row?.querySelector("[data-cf-punishment-id]");
+      if (id) id.value = createId("punishment");
+      this._refreshReferenceOptions();
+    }
+    if (kind === "faction") {
+      const id = row?.querySelector("[data-cf-faction-id]");
+      if (id) id.value = createId("faction");
+      this._refreshReferenceOptions();
+    }
 
     row?.querySelector("input, textarea, select")?.focus();
     return row;
@@ -493,39 +580,87 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     })).filter((entry) => entry.id);
   }
 
+  _collectNpcReferences() {
+    return [...this.element.querySelectorAll(".cf-npc-row")].map((row) => {
+      const id = row.querySelector("[data-cf-npc-id]")?.value ?? "";
+      const actorName = row.querySelector("[data-cf-npc-actor-name]")?.textContent?.trim() ?? "";
+      const role = row.querySelector("[data-cf-npc-role]")?.value?.trim() ?? "";
+      const label = [actorName, role].filter(Boolean).join(" · ")
+        || game.i18n.localize("CITYFORGE.Locations.UnlinkedNpc");
+      return { id, label };
+    }).filter((entry) => entry.id);
+  }
+
+  _collectPunishmentReferences() {
+    return [...this.element.querySelectorAll(".cf-punishment-row")].map((row) => ({
+      id: row.querySelector("[data-cf-punishment-id]")?.value ?? "",
+      name: row.querySelector("[data-cf-punishment-name]")?.value?.trim()
+        || game.i18n.localize("CITYFORGE.Law.UnnamedPunishment")
+    })).filter((entry) => entry.id);
+  }
+
   _refreshReferenceOptions() {
     const root = this.element;
     if (!root) return;
+
     const districts = this._collectDistrictReferences();
     const districtChoices = [
       { value: "", label: game.i18n.localize("CITYFORGE.Locations.NoDistrict") },
       ...districts.map((entry) => ({ value: entry.id, label: entry.name }))
     ];
 
-    // First repair location -> district references. This ensures a deleted
-    // district is removed from the live location graph immediately.
-    for (const select of root.querySelectorAll("[data-cf-location-district-select]")) {
+    for (const select of root.querySelectorAll(
+      "[data-cf-location-district-select], [data-cf-npc-district-select], [data-cf-faction-district-select]"
+    )) {
       replaceSelectOptions(select, districtChoices, select.value);
+    }
+
+    const lawDistrictChoices = [
+      { value: "", label: game.i18n.localize("CITYFORGE.Law.SettlementWide") },
+      ...districts.map((entry) => ({ value: entry.id, label: entry.name }))
+    ];
+    for (const select of root.querySelectorAll("[data-cf-law-district-select]")) {
+      replaceSelectOptions(select, lawDistrictChoices, select.value);
     }
 
     const locations = this._collectLocationReferences();
     const districtNames = new Map(districts.map((entry) => [entry.id, entry.name]));
+    const locationChoices = [
+      { value: "", label: game.i18n.localize("CITYFORGE.Locations.NoLocation") },
+      ...locations.map((entry) => ({
+        value: entry.id,
+        label: entry.districtId
+          ? `${districtNames.get(entry.districtId) ?? game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict")} › ${entry.name}`
+          : entry.name
+      }))
+    ];
 
-    for (const select of root.querySelectorAll("[data-cf-npc-district-select]")) {
-      replaceSelectOptions(select, districtChoices, select.value);
+    for (const select of root.querySelectorAll(
+      "[data-cf-npc-location-select], [data-cf-security-headquarters-select], [data-cf-faction-location-select]"
+    )) {
+      replaceSelectOptions(select, locationChoices, select.value);
     }
 
-    for (const select of root.querySelectorAll("[data-cf-npc-location-select]")) {
-      const previous = select.value;
-      replaceSelectOptions(select, [
-        { value: "", label: game.i18n.localize("CITYFORGE.Locations.NoLocation") },
-        ...locations.map((entry) => ({
-          value: entry.id,
-          label: entry.districtId
-            ? `${districtNames.get(entry.districtId) ?? game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict")} › ${entry.name}`
-            : entry.name
-        }))
-      ], previous);
+    const npcs = this._collectNpcReferences();
+    const npcChoices = [
+      { value: "", label: game.i18n.localize("CITYFORGE.Politics.NoNpc") },
+      ...npcs.map((entry) => ({ value: entry.id, label: entry.label }))
+    ];
+
+    for (const select of root.querySelectorAll(
+      "[data-cf-security-commander-select], [data-cf-faction-leader-select]"
+    )) {
+      replaceSelectOptions(select, npcChoices, select.value);
+    }
+
+    const punishments = this._collectPunishmentReferences();
+    const punishmentChoices = [
+      { value: "", label: game.i18n.localize("CITYFORGE.Law.NoPunishment") },
+      ...punishments.map((entry) => ({ value: entry.id, label: entry.name }))
+    ];
+
+    for (const select of root.querySelectorAll("[data-cf-law-punishment-select]")) {
+      replaceSelectOptions(select, punishmentChoices, select.value);
     }
   }
 
@@ -610,21 +745,51 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.population.religions = collectReligions(this.element);
 
     next.definition.governance.form = raw.governanceForm ?? "";
+    next.definition.governance.legitimacy = raw.governanceLegitimacy ?? "unknown";
+    next.definition.governance.bureaucracy = raw.governanceBureaucracy ?? "normal";
+    next.definition.governance.succession = raw.governanceSuccession ?? "";
     next.definition.governance.publicAuthority = {
       ...(next.definition.governance.publicAuthority ?? {}),
       name: raw.publicAuthorityName ?? "",
-      title: raw.publicAuthorityTitle ?? ""
+      title: raw.publicAuthorityTitle ?? "",
+      uuid: raw.publicAuthorityUuid || null
     };
     next.definition.governance.hiddenAuthority = {
       ...(next.definition.governance.hiddenAuthority ?? {}),
       name: raw.hiddenAuthorityName ?? "",
-      title: raw.hiddenAuthorityTitle ?? ""
+      title: raw.hiddenAuthorityTitle ?? "",
+      uuid: raw.hiddenAuthorityUuid || null
+    };
+    next.definition.governance.corruption = {
+      level: raw.governanceCorruption ?? "unknown",
+      notes: raw.governanceCorruptionNotes ?? ""
     };
     next.definition.governance.description = raw.governanceDescription ?? "";
 
     next.definition.districts = collectDistricts(this.element);
     next.definition.locations = collectLocations(this.element);
     next.definition.npcs = collectNpcLinks(this.element);
+
+    next.definition.law = {
+      complexity: raw.lawComplexity ?? "normal",
+      documentation: raw.lawDocumentation ?? "mixed",
+      laws: collectLaws(this.element),
+      punishments: collectPunishments(this.element),
+      notes: raw.lawNotes ?? ""
+    };
+    next.definition.security = {
+      type: raw.securityType ?? "other",
+      watchSize: Number(raw.securityWatchSize ?? 0),
+      militiaSize: Number(raw.securityMilitiaSize ?? 0),
+      readiness: raw.securityReadiness ?? "normal",
+      competence: raw.securityCompetence ?? "ordinary",
+      commanderNpcId: this.element.querySelector("[data-cf-security-commander-select]")?.value || null,
+      headquartersLocationId: this.element.querySelector("[data-cf-security-headquarters-select]")?.value || null,
+      fortifications: splitCsv(raw.securityFortifications),
+      notes: raw.securityNotes ?? ""
+    };
+    next.definition.factions = collectFactions(this.element);
+
     next.definition.threats = collectThreats(this.element);
     next.definition.features = collectFeatures(this.element);
 
@@ -683,10 +848,12 @@ function makeTabs(activeTab) {
     ["geography", "fa-solid fa-map-location-dot", "CITYFORGE.Tabs.Geography"],
     ["population", "fa-solid fa-people-group", "CITYFORGE.Tabs.Population"],
     ["governance", "fa-solid fa-landmark", "CITYFORGE.Tabs.Governance"],
+    ["law-security", "fa-solid fa-scale-balanced", "CITYFORGE.Tabs.LawSecurity"],
     ["economy", "fa-solid fa-coins", "CITYFORGE.Tabs.Economy"],
     ["features", "fa-solid fa-sparkles", "CITYFORGE.Tabs.Features"],
     ["places", "fa-solid fa-map-pin", "CITYFORGE.Tabs.Places"],
     ["npcs", "fa-solid fa-user-group", "CITYFORGE.Tabs.Npcs"],
+    ["factions", "fa-solid fa-chess-rook", "CITYFORGE.Tabs.Factions"],
     ["threats", "fa-solid fa-triangle-exclamation", "CITYFORGE.Tabs.Threats"]
   ].map(([id, icon, key]) => ({
     id,
@@ -772,6 +939,57 @@ async function prepareNpcLink(entry, districts, locations) {
     districtOptions: referenceOptions(districts, entry.districtId),
     locationOptions: locationReferenceOptions(locations, districts, entry.locationId)
   };
+}
+
+function prepareLaw(entry, districts, punishments) {
+  return {
+    ...entry,
+    categoryOptions: enumOptions(LAW_CATEGORIES, entry.category, "LawCategories"),
+    statusOptions: enumOptions(LAW_STATUS, entry.status, "LawStatus"),
+    districtOptions: referenceOptions(districts, entry.districtId),
+    punishmentOptions: punishments.map((punishment) => ({
+      value: punishment.id,
+      label: punishment.name || game.i18n.localize("CITYFORGE.Law.UnnamedPunishment"),
+      selected: punishment.id === entry.punishmentId
+    }))
+  };
+}
+
+function preparePunishment(entry) {
+  return {
+    ...entry,
+    severityOptions: enumOptions(PUNISHMENT_SEVERITY, entry.severity, "PunishmentSeverity")
+  };
+}
+
+function prepareFaction(entry, npcLinks, districts, locations) {
+  return {
+    ...entry,
+    typeOptions: enumOptions(FACTION_TYPES, entry.type, "FactionTypes"),
+    influenceOptions: enumOptions(FACTION_INFLUENCE, entry.influence, "FactionInfluence"),
+    visibilityOptions: enumOptions(FACTION_VISIBILITY, entry.visibility, "FactionVisibility"),
+    stanceOptions: enumOptions(FACTION_STANCES, entry.governmentStance, "FactionStances"),
+    leaderOptions: npcReferenceOptions(npcLinks, entry.leaderNpcId),
+    districtOptions: referenceOptions(districts, entry.districtId),
+    locationOptions: locationReferenceOptions(locations, districts, entry.locationId)
+  };
+}
+
+function enumOptions(values, selectedValue, namespace) {
+  return values.map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.${namespace}.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function npcReferenceOptions(entries, selectedId) {
+  return entries.map((entry) => ({
+    value: entry.id,
+    label: [entry.role, entry.actorUuid].filter(Boolean).join(" · ")
+      || game.i18n.localize("CITYFORGE.Locations.UnlinkedNpc"),
+    selected: entry.id === selectedId
+  }));
 }
 
 function districtTypeOptions(selectedValue) {
@@ -916,6 +1134,48 @@ function collectNpcLinks(root) {
     districtId: row.querySelector("[data-cf-npc-district-select]")?.value || null,
     locationId: row.querySelector("[data-cf-npc-location-select]")?.value || null,
     notes: row.querySelector("[data-cf-npc-notes]")?.value ?? ""
+  }));
+}
+
+function collectPunishments(root) {
+  return [...root.querySelectorAll(".cf-punishment-row")].map((row) => ({
+    id: row.querySelector("[data-cf-punishment-id]")?.value || createId("punishment"),
+    name: row.querySelector("[data-cf-punishment-name]")?.value ?? "",
+    severity: row.querySelector("[data-cf-punishment-severity]")?.value ?? "moderate",
+    description: row.querySelector("[data-cf-punishment-description]")?.value ?? ""
+  }));
+}
+
+function collectLaws(root) {
+  return [...root.querySelectorAll(".cf-law-row")].map((row) => ({
+    id: row.querySelector("[data-cf-law-id]")?.value || createId("law"),
+    name: row.querySelector("[data-cf-law-name]")?.value ?? "",
+    category: row.querySelector("[data-cf-law-category]")?.value ?? "other",
+    status: row.querySelector("[data-cf-law-status]")?.value ?? "enforced",
+    districtId: row.querySelector("[data-cf-law-district-select]")?.value || null,
+    punishmentId: row.querySelector("[data-cf-law-punishment-select]")?.value || null,
+    description: row.querySelector("[data-cf-law-description]")?.value ?? "",
+    notes: row.querySelector("[data-cf-law-notes]")?.value ?? ""
+  }));
+}
+
+function collectFactions(root) {
+  return [...root.querySelectorAll(".cf-faction-row")].map((row) => ({
+    id: row.querySelector("[data-cf-faction-id]")?.value || createId("faction"),
+    name: row.querySelector("[data-cf-faction-name]")?.value ?? "",
+    type: row.querySelector("[data-cf-faction-type]")?.value ?? "other",
+    influence: row.querySelector("[data-cf-faction-influence]")?.value ?? "local",
+    visibility: row.querySelector("[data-cf-faction-visibility]")?.value ?? "public",
+    governmentStance: row.querySelector("[data-cf-faction-stance]")?.value ?? "neutral",
+    leaderNpcId: row.querySelector("[data-cf-faction-leader-select]")?.value || null,
+    districtId: row.querySelector("[data-cf-faction-district-select]")?.value || null,
+    locationId: row.querySelector("[data-cf-faction-location-select]")?.value || null,
+    journalUuid: row.querySelector("[data-cf-faction-journal]")?.value || null,
+    goals: row.querySelector("[data-cf-faction-goals]")?.value ?? "",
+    methods: row.querySelector("[data-cf-faction-methods]")?.value ?? "",
+    resources: row.querySelector("[data-cf-faction-resources]")?.value ?? "",
+    territory: row.querySelector("[data-cf-faction-territory]")?.value ?? "",
+    notes: row.querySelector("[data-cf-faction-notes]")?.value ?? ""
   }));
 }
 

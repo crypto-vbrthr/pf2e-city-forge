@@ -1,113 +1,93 @@
-# PF2e City Forge 0.5.0
+# PF2e City Forge 0.6.0
 
-City Forge stores Pathfinder 2e settlements as structured world data in Foundry VTT.
+City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable read-only contracts to other Forge modules.
 
-## 0.5.0: Districts, Locations & NPC Links
+## 0.6.0: Government, Law, Security & Factions
 
-This release adds the settlement's spatial and social structure without turning City Forge into a map editor or duplicating Foundry documents.
+This release completes the settlement's baseline civic and political definition.
 
-### Districts
+### Government
 
-Districts are embedded settlement records and remain optional. A small village can have no districts at all.
+The Government tab now records:
 
-Each district can store:
+- government form
+- legitimacy
+- bureaucracy
+- succession / transfer of power
+- official authority
+- optional hidden / actual authority
+- Actor UUID links for both authorities
+- corruption level and notes
+- general description of the power structure
 
-- stable City Forge id
-- name
-- district type
-- traits
-- description and notes
-- optional Foundry Scene UUID
-- optional Foundry JournalEntry UUID
+Formal authority and actual control deliberately remain separate.
 
-### Locations
+### Law & Security
 
-Locations are also embedded records. They can exist with or without a district.
+The new Law & Security tab records:
 
-Each location can store:
+- legal complexity
+- how well the rules are documented or known
+- structured laws
+- optional district-specific jurisdiction
+- reusable punishment definitions
+- enforcement status per law
+- type of law-enforcement system
+- standing watch and militia sizes
+- readiness and competence
+- linked commanding NPC
+- linked headquarters / watch-house location
+- fortifications
+- security notes
 
-- stable City Forge id
-- name
-- location type
-- optional district assignment
-- traits
-- description and notes
-- optional Scene UUID
-- optional JournalEntry UUID
+Deleting a referenced district, location, NPC link, or punishment clears the broken reference rather than deleting the dependent record.
 
-Scene and Journal links can be typed as UUIDs or filled by dragging the corresponding Foundry document onto the field.
+### Factions
 
-### NPC links
+The new Factions tab supports embedded settlement factions with:
 
-City Forge does not copy NPC statistics.
-
-An NPC link stores only settlement-specific context:
-
-- stable link id
-- Foundry Actor UUID
-- local role
-- importance
-- optional district
-- optional location
+- name and type
+- baseline influence
+- public / discreet / secret visibility
+- baseline stance toward the official government
+- linked leader NPC
+- headquarters district and location
+- optional JournalEntry link
+- goals
+- methods
+- resources
+- territory / sphere of influence
 - notes
 
-The editor resolves Actor name and image live from Foundry. Actors can be linked by dragging them from the sidebar onto the NPC drop zone.
+This is the settlement-definition baseline. Temporary political swings are intentionally deferred to Dynamic Settlement State.
 
-If the Actor's name, portrait, or statistics change later, City Forge still points to the same Actor.
-
-### Referential integrity
-
-During normalization:
-
-- missing district references are cleared
-- missing location references are cleared
-- when an NPC is assigned to a location inside a district, its district is aligned with that location
-- deleting a district does not delete its locations; they become district-less on the next save
-- deleting a location does not delete linked NPCs; the missing location reference is cleared
-
-### Public location graph
-
-API v1 now advertises:
+## Politics Context v1
 
 ```js
-api.capabilities.districts === true;
-api.capabilities.locations === true;
-api.capabilities.npcLinks === true;
-```
-
-Consumers can request a derived read-only graph:
-
-```js
-const graph = await game.modules
+const context = await game.modules
   .get("pf2e-city-forge")
-  .api.locations.getGraph(settlementId);
+  .api.politics.getContext(settlementId);
 ```
 
-The graph contains districts, locations, NPC links, and derived relationship ids. It is intended for later Campaign Forge, Atmosphere Forge, Encounter Forge, and similar integrations.
+See `POLITICS-CONTRACT.md` for the full read-only contract.
 
-Additional methods:
+## Existing contracts
 
-```js
-await api.locations.listDistricts(settlementId);
-await api.locations.listLocations(settlementId, { districtId });
-await api.locations.listNpcLinks(settlementId, { districtId, locationId });
-await api.locations.getDistrict(settlementId, districtId);
-await api.locations.getLocation(settlementId, locationId);
-```
+- Settlement schema: v5
+- Public API: v1
+- Economy Context: v1
+- Market Provider contract: compatible with Market Forge 0.2.0
+- Location Graph: v1
+- Politics Context: v1
 
-## Compatibility
+## Migration
 
-- Foundry VTT: minimum/verified 13
-- PF2e system: minimum 8.0.0
-- City Forge API: 1
-- Settlement schema: 4
-- Location graph: 1
-- Economy context: 1
-- Market Forge 0.2.0 integration remains compatible
+Existing schema v4 settlements migrate automatically.
 
+The migration preserves old text/array placeholders where possible:
 
-## 0.5.2 installation note
-
-For the 0.5.2 hotfix, remove the existing `Data/modules/pf2e-city-forge` folder and replace it with the `pf2e-city-forge` folder from this archive.
-
-Do not overlay only JavaScript files. The settlement editor depends on its matching Handlebars template and localization files.
+- simple law strings become structured law records
+- punishment strings become structured punishment records
+- old security sizes/readiness/fortifications are preserved
+- existing faction strings become faction records
+- newly introduced political classifications use neutral defaults rather than assuming facts that were not stored previously

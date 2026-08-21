@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- Expanded structured government definition with legitimacy, bureaucracy, succession, corruption, and Actor links for public/hidden authorities.
+- New Law & Security editor tab.
+- Structured laws with categories, enforcement status, optional district scope, descriptions, and notes.
+- Reusable structured punishments with severity.
+- Structured settlement security with enforcement type, watch/militia sizes, readiness, competence, commander NPC link, headquarters location, fortifications, and notes.
+- New Factions editor tab.
+- Structured factions with type, influence, visibility, government stance, leader NPC, district/location headquarters, Journal link, goals, methods, resources, territory, and notes.
+- Read-only Politics Context v1.
+- Public `api.politics` methods and government/law/security/faction capabilities.
+
+### Changed
+- Settlement schema upgraded from v4 to v5.
+- Government, law, security, and faction references are normalized against existing City Forge locations/NPC links.
+- Deleting referenced civic records clears broken references instead of cascading deletion.
+- Political migration defaults are deliberately neutral where older schemas did not contain the information.
+
+### Compatibility
+- Public API remains v1 with additive capabilities.
+- Economy Context remains v1.
+- Location Graph remains v1.
+- Market Forge 0.2.0 provider integration remains compatible and requires no update.
+
 ## 0.5.2
 
 ### Fixed
