@@ -40,7 +40,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     id: "pf2e-city-forge-editor",
     classes: ["pf2e-city-forge", "city-forge-editor"],
     tag: "form",
-    position: { width: 1040, height: 860 },
+    position: { width: 1200, height: 880 },
     window: {
       title: "CITYFORGE.Editor.Title",
       icon: "fa-solid fa-landmark",
@@ -106,6 +106,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       typeLabel: game.i18n.localize(`CITYFORGE.Types.${identity.type}`),
       populationTotal: population.total,
       tabs: makeTabs(this.activeTab),
+      tabRows: makeTabRows(this.activeTab),
       isOverview: this.activeTab === "overview",
       isGeography: this.activeTab === "geography",
       isPopulation: this.activeTab === "population",
@@ -861,6 +862,14 @@ function makeTabs(activeTab) {
     label: game.i18n.localize(key),
     active: id === activeTab
   }));
+}
+
+function makeTabRows(activeTab) {
+  const tabs = makeTabs(activeTab);
+  return [
+    { id: "structure", tabs: tabs.slice(0, 6) },
+    { id: "content", tabs: tabs.slice(6) }
+  ];
 }
 
 function prepareMarketRule(entry) {

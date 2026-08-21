@@ -24,10 +24,14 @@
   {{/if}}
 
   <nav class="cf-tabs" aria-label="{{localize "CITYFORGE.Editor.Navigation"}}">
-    {{#each tabs}}
-    <button type="button" class="cf-tab-button {{#if active}}is-active{{/if}}" data-cf-tab="{{id}}" aria-selected="{{#if active}}true{{else}}false{{/if}}">
-      <i class="{{icon}}"></i><span>{{label}}</span>
-    </button>
+    {{#each tabRows}}
+    <div class="cf-tab-row" data-cf-tab-row="{{id}}">
+      {{#each tabs}}
+      <button type="button" class="cf-tab-button {{#if active}}is-active{{/if}}" data-cf-tab="{{id}}" aria-selected="{{#if active}}true{{else}}false{{/if}}">
+        <i class="{{icon}}"></i><span>{{label}}</span>
+      </button>
+      {{/each}}
+    </div>
     {{/each}}
   </nav>
 

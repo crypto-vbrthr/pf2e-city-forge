@@ -1,4 +1,4 @@
-# PF2e City Forge 0.6.0
+# PF2e City Forge 0.6.1
 
 City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable read-only contracts to other Forge modules.
 
@@ -91,3 +91,16 @@ The migration preserves old text/array placeholders where possible:
 - old security sizes/readiness/fortifications are preserved
 - existing faction strings become faction records
 - newly introduced political classifications use neutral defaults rather than assuming facts that were not stored previously
+
+
+## 0.6.1 navigation polish
+
+The settlement editor now opens at 1200×880 and groups its navigation into two rows.
+
+Structure:
+`Overview · Geography · Population · Government · Law & Security · Economy`
+
+Content:
+`Features · Places · NPCs · Factions · Threats`
+
+Horizontal tab scrolling has been removed. Both rows can wrap again on narrower windows.

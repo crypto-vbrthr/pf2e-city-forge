@@ -2,7 +2,7 @@
   "id": "pf2e-city-forge",
   "title": "PF2e City Forge",
   "description": "Define Pathfinder 2e settlements as reusable world data with economy, districts, locations, NPC links, government, law, security, factions, and stable read-only integration contexts.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "compatibility": {
     "minimum": "13",
     "verified": "13"

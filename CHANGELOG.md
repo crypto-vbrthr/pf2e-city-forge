@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.1
+
+### UI Polish
+- Settlement editor widened from 1040×860 to 1200×880.
+- Replaced the horizontally scrolling 11-tab strip with two semantic navigation rows.
+- Row 1: Overview, Geography, Population, Government, Law & Security, Economy.
+- Row 2: Features, Places, NPCs, Factions, Threats.
+- Each row can wrap further on narrower windows.
+- Removed horizontal tab scrolling.
+- Reduced tab padding slightly while keeping icon and label.
+- Active tabs now use a complete rounded selection suited to multi-row navigation.
+- Very narrow displays retain the existing icon-only treatment.
+
+### Compatibility
+- Settlement schema remains v5.
+- Public API remains v1.
+- Economy Context, Location Graph, Politics Context, and Market Forge contracts are unchanged.
+
 ## 0.6.0
 
 ### Added
