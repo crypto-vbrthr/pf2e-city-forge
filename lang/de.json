@@ -23,7 +23,9 @@
       "Governance": "Regierung",
       "Economy": "Wirtschaft",
       "Threats": "Bedrohungen",
-      "Features": "Merkmale"
+      "Features": "Merkmale",
+      "Places": "Orte",
+      "Npcs": "NSCs"
     },
     "Actions": {
       "New": "Neue Siedlung",
@@ -33,7 +35,8 @@
       "Delete": "Löschen",
       "Save": "Speichern",
       "Add": "Hinzufügen",
-      "Remove": "Entfernen"
+      "Remove": "Entfernen",
+      "OpenLink": "Verknüpfung öffnen"
     },
     "Labels": {
       "Level": "Stufe",
@@ -52,7 +55,9 @@
       "Governance": "Regierung & Macht",
       "Economy": "Wirtschaft",
       "Threats": "Bedrohungen",
-      "Features": "Ortschaftsmerkmale"
+      "Features": "Ortschaftsmerkmale",
+      "Places": "Stadtviertel & Orte",
+      "Npcs": "Verknüpfte NSCs"
     },
     "Help": {
       "Identity": "Die grundlegenden Werte, unter denen die Ortschaft in der Spielwelt geführt wird.",
@@ -61,7 +66,9 @@
       "Governance": "Die sichtbare Regierungsstruktur und, falls nötig, die tatsächlich einflussreiche Macht dahinter.",
       "Economy": "Die wirtschaftliche Grunddefinition, aus der andere Module einen schreibgeschützten Kontext ableiten können.",
       "Threats": "Dauerhafte oder wiederkehrende Gefahren, die zum Profil der Ortschaft gehören.",
-      "Features": "Regelnahe Besonderheiten der Ortschaft. Einige Merkmale erzeugen automatisch abgeleitete Wirtschafts- oder Zugangsregeln."
+      "Features": "Regelnahe Besonderheiten der Ortschaft. Einige Merkmale erzeugen automatisch abgeleitete Wirtschafts- oder Zugangsregeln.",
+      "Places": "Gliedere die Siedlung optional in Viertel und verknüpfe wichtige Orte mit Szenen oder Journaleinträgen.",
+      "Npcs": "Verknüpfe Foundry-Akteure mit ihrer örtlichen Rolle. Charakterwerte bleiben vollständig beim Actor und werden hier nicht dupliziert."
     },
     "Fields": {
       "Name": "Name",
@@ -109,7 +116,19 @@
       "FeatureTraditions": "Magische Traditionen",
       "FeatureReligion": "Religion / Gottheit",
       "FeatureGrantUncommonAccess": "Ungewöhnliche Zauber und Rituale als verfügbar behandeln",
-      "FeatureItemTypes": "Gegenstandstypen"
+      "FeatureItemTypes": "Gegenstandstypen",
+      "DistrictName": "Name des Viertels",
+      "DistrictType": "Viertelart",
+      "LocationName": "Name des Ortes",
+      "LocationType": "Ortsart",
+      "District": "Viertel",
+      "Location": "Ort",
+      "SceneLink": "Szenen-UUID",
+      "JournalLink": "Journal-UUID",
+      "Notes": "Notizen",
+      "ActorUuid": "Actor-UUID",
+      "NpcRole": "Örtliche Rolle",
+      "NpcImportance": "Bedeutung"
     },
     "Placeholders": {
       "Csv": "Mehrere Einträge durch Kommas trennen",
@@ -192,7 +211,8 @@
       "GMOnly": "Nur die Spielleitung kann City-Forge-Siedlungen verändern.",
       "InvalidSettlement": "Die Siedlungsdaten sind ungültig.",
       "NotFound": "Die Siedlung wurde nicht gefunden.",
-      "InvalidImport": "Die Datei ist kein gültiger City-Forge-Import."
+      "InvalidImport": "Die Datei ist kein gültiger City-Forge-Import.",
+      "StaleEditorTemplate": "Die installierte City-Forge-Editorvorlage ist unvollständig. Bitte den Modulordner vollständig durch die aktuelle Version ersetzen."
     },
     "RuleEffects": {
       "levelModifier": "Stufenmodifikator",
@@ -235,6 +255,65 @@
     },
     "MarketProvider": {
       "DefaultMarket": "Allgemeiner Markt"
+    },
+    "DistrictTypes": {
+      "mixed": "Gemischt",
+      "residential": "Wohnviertel",
+      "commercial": "Geschäftsviertel",
+      "market": "Marktviertel",
+      "government": "Regierungsviertel",
+      "religious": "Tempelviertel",
+      "industrial": "Handwerk & Industrie",
+      "docks": "Hafenviertel",
+      "entertainment": "Vergnügungsviertel",
+      "slums": "Armenviertel",
+      "military": "Militärviertel",
+      "other": "Sonstiges"
+    },
+    "LocationTypes": {
+      "landmark": "Wahrzeichen",
+      "shop": "Geschäft",
+      "tavern": "Taverne",
+      "inn": "Gasthaus",
+      "temple": "Tempel",
+      "government": "Behörde",
+      "guild": "Gilde",
+      "workshop": "Werkstatt",
+      "residence": "Wohnsitz",
+      "warehouse": "Lagerhaus",
+      "gate": "Tor",
+      "plaza": "Platz",
+      "other": "Sonstiges"
+    },
+    "NpcImportance": {
+      "minor": "Nebenfigur",
+      "supporting": "Wichtig",
+      "notable": "Bedeutend",
+      "leader": "Führungsperson"
+    },
+    "Locations": {
+      "DistrictsHeading": "Stadtviertel",
+      "DistrictsHelp": "Viertel sind eingebettete Strukturdaten der Siedlung. Kleine Orte benötigen keine Viertel.",
+      "LocationsHeading": "Wichtige Orte",
+      "LocationsHelp": "Orte können einem Viertel zugeordnet und optional mit einer Foundry-Szene oder einem Journaleintrag verbunden werden.",
+      "AddDistrict": "Viertel hinzufügen",
+      "AddLocation": "Ort hinzufügen",
+      "NoDistrict": "Kein Viertel",
+      "NoLocation": "Kein Ort",
+      "UnnamedDistrict": "Unbenanntes Viertel",
+      "UnnamedLocation": "Unbenannter Ort",
+      "LinkTitle": "Foundry-Verknüpfungen",
+      "LinkHelp": "Eine Szene oder einen Journaleintrag kannst du per UUID eintragen oder direkt auf das jeweilige Feld ziehen. Die City Forge speichert nur die Verknüpfung.",
+      "LinkNotFound": "Das verknüpfte Foundry-Dokument wurde nicht gefunden.",
+      "NpcDropTitle": "Actor hierher ziehen",
+      "NpcDropHelp": "Ziehe einen NSC-Actor aus der Seitenleiste hierher, um ihn mit der Siedlung zu verknüpfen.",
+      "NpcsHeading": "NSC-Verknüpfungen",
+      "NpcsHelp": "Gespeichert werden Actor-UUID, örtliche Rolle, Bedeutung und Ortszuordnung. Werte und Charakterdaten bleiben beim Actor.",
+      "AddNpc": "NSC hinzufügen",
+      "UnlinkedNpc": "Noch kein Actor verknüpft",
+      "ActorMissing": "Actor nicht gefunden",
+      "NpcOwnershipTitle": "Keine Charakterdaten dupliziert",
+      "NpcOwnershipHelp": "Ändert sich Name, Bild oder Statblock des Actors, bleibt die Verknüpfung gültig. Die City Forge besitzt nur den Siedlungskontext des NSCs."
     }
   }
 }

@@ -8,8 +8,8 @@ const template = fs.readFileSync(path.join(root, "templates", "settlement-editor
 const script = fs.readFileSync(path.join(root, "scripts", "ui", "settlement-editor.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles", "city-forge.css"), "utf8");
 
-test("full settlement editor provides seven compact tabs", () => {
-  for (const tab of ["overview", "geography", "population", "governance", "economy", "features", "threats"]) {
+test("full settlement editor provides nine compact tabs", () => {
+  for (const tab of ["overview", "geography", "population", "governance", "economy", "features", "places", "npcs", "threats"]) {
     assert.ok(template.includes(`data-cf-panel="${tab}"`));
   }
   assert.ok(template.includes("cf-tabs"));
@@ -99,4 +99,35 @@ test("editor exposes geography, authorities, imports exports and spellcasting se
     'name="publicAuthorityName"', 'name="hiddenAuthorityName"',
     'name="imports"', 'name="exports"', 'name="spellcastingEnabled"'
   ]) assert.ok(template.includes(field));
+});
+
+test("places editor exposes embedded districts and locations with Foundry links", () => {
+  assert.ok(template.includes('data-cf-template="district"'));
+  assert.ok(template.includes('data-cf-template="location"'));
+  assert.ok(template.includes('data-cf-district-name'));
+  assert.ok(template.includes('data-cf-location-district-select'));
+  assert.ok(template.includes('data-cf-drop-kind="Scene"'));
+  assert.ok(template.includes('data-cf-drop-kind="JournalEntry"'));
+  assert.ok(script.includes("collectDistricts"));
+  assert.ok(script.includes("collectLocations"));
+  assert.ok(script.includes("_refreshReferenceOptions"));
+});
+
+test("NPC link editor stores Actor UUID and settlement context without Actor stats", () => {
+  assert.ok(template.includes('data-cf-template="npc"'));
+  assert.ok(template.includes('data-cf-npc-dropzone'));
+  assert.ok(template.includes('data-cf-npc-actor-uuid'));
+  assert.ok(template.includes('data-cf-npc-role'));
+  assert.ok(template.includes('data-cf-npc-importance'));
+  assert.ok(template.includes('data-cf-npc-location-select'));
+  assert.ok(script.includes("collectNpcLinks"));
+  assert.ok(script.includes("_hydrateNpcRow"));
+  assert.equal(template.includes('data-cf-npc-hp='), false);
+  assert.equal(template.includes('data-cf-npc-ac='), false);
+});
+
+test("district/location/NPC repeatables avoid FormDataExtended names", () => {
+  assert.equal(template.includes('name="districtName"'), false);
+  assert.equal(template.includes('name="locationName"'), false);
+  assert.equal(template.includes('name="npcActorUuid"'), false);
 });

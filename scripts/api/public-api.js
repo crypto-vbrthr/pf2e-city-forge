@@ -5,6 +5,7 @@ import { ValidationService } from "../services/validation-service.js";
 import { SettlementBrowser } from "../ui/settlement-browser.js";
 import { SettlementEditor } from "../ui/settlement-editor.js";
 import { MarketSourceService } from "../services/market-source-service.js";
+import { LocationService } from "../services/location-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -17,7 +18,9 @@ export function createPublicAPI() {
       features: true,
       marketProvider: true,
       marketSources: true,
-      locations: false,
+      districts: true,
+      locations: true,
+      npcLinks: true,
       state: true,
       embeddedEditor: false
     }),
@@ -59,6 +62,32 @@ export function createPublicAPI() {
       },
       async getContextForSource(sourceId) {
         return MarketSourceService.getContext(sourceId);
+      }
+    }),
+    locations: Object.freeze({
+      async getGraph(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? LocationService.getGraph(row.settlement) : null;
+      },
+      async listDistricts(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(LocationService.listDistricts(row.settlement)) : [];
+      },
+      async listLocations(settlementId, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(LocationService.listLocations(row.settlement, options)) : [];
+      },
+      async listNpcLinks(settlementId, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(LocationService.listNpcLinks(row.settlement, options)) : [];
+      },
+      async getDistrict(settlementId, districtId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(LocationService.getDistrict(row.settlement, districtId)) : null;
+      },
+      async getLocation(settlementId, locationId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(LocationService.getLocation(row.settlement, locationId)) : null;
       }
     }),
     validation: Object.freeze({

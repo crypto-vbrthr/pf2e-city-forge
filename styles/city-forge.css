@@ -344,3 +344,143 @@
     flex: 1 1 auto;
   }
 }
+
+/* 0.5.0: Districts, locations, and NPC links */
+.cf-entity-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.cf-entity-card {
+  border: 1px solid color-mix(in srgb, var(--cf-border) 82%, transparent);
+  border-radius: 10px;
+  padding: 0.8rem;
+  background: color-mix(in srgb, var(--cf-soft) 45%, transparent);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.cf-entity-heading-grid,
+.cf-location-heading-grid {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.4fr) minmax(10rem, 0.8fr) minmax(12rem, 1fr) 2.15rem;
+  gap: 0.6rem;
+  align-items: end;
+}
+
+.cf-entity-heading-grid label,
+.cf-location-heading-grid label,
+.cf-link-grid label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.cf-linked-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.15rem;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.cf-linked-field input[data-cf-drop-kind] {
+  border-style: dashed;
+}
+
+.cf-linked-field input[data-cf-drop-kind]:focus {
+  border-style: solid;
+}
+
+.cf-linked-field button {
+  width: 2.15rem;
+  min-width: 2.15rem;
+  padding: 0;
+}
+
+.cf-npc-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1px dashed color-mix(in srgb, var(--cf-accent) 70%, var(--cf-border));
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.8rem;
+  background: color-mix(in srgb, var(--cf-accent) 8%, transparent);
+}
+
+.cf-npc-dropzone i {
+  font-size: 1.25rem;
+  color: var(--cf-accent);
+}
+
+.cf-npc-dropzone span {
+  opacity: 0.75;
+}
+
+.cf-npc-header {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 2.15rem 2.15rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cf-npc-header img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--cf-border);
+}
+
+.cf-npc-identity {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cf-npc-identity strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-link-missing {
+  color: var(--color-level-error, #b43a3a);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 880px) {
+  .cf-entity-heading-grid,
+  .cf-location-heading-grid {
+    grid-template-columns: minmax(10rem, 1fr) minmax(9rem, 0.8fr) 2.15rem;
+  }
+
+  .cf-entity-heading-grid > label:nth-of-type(3),
+  .cf-location-heading-grid > label:nth-of-type(3) {
+    grid-column: 1 / 3;
+  }
+}
+
+@media (max-width: 680px) {
+  .cf-entity-heading-grid,
+  .cf-location-heading-grid {
+    grid-template-columns: 1fr 2.15rem;
+  }
+
+  .cf-entity-heading-grid > label,
+  .cf-location-heading-grid > label {
+    grid-column: 1;
+  }
+
+  .cf-entity-heading-grid > .cf-icon-button,
+  .cf-location-heading-grid > .cf-icon-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cf-link-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.5.2
+
+### Fixed
+- Restored the canonical `templates/settlement-editor.hbs` path so the editor no longer depends on a newly added template filename.
+- The canonical template itself contains the full Places and NPC panels.
+- Removed the auxiliary `settlement-editor-v5.hbs` file.
+- Runtime diagnostics now describe an incomplete installed module instead of assuming a Foundry template-cache problem.
+
+### Installation hardening
+- 0.5.2 is packaged in a canonical `pf2e-city-forge/` module folder instead of a version-suffixed folder.
+- For this hotfix, replace the existing `Data/modules/pf2e-city-forge` directory completely instead of copying only selected files over it.
+- This ensures template, JavaScript, localization, and styles all come from the same build.
+
+### Compatibility
+- Settlement schema remains v4.
+- Public API remains v1.
+- Location Graph remains v1.
+- Market Forge integration remains unchanged.
+
+## 0.5.1
+
+### Fixed
+- Places and NPC tabs no longer depend on the previously cached `settlement-editor.hbs` template path.
+- The 0.5.x editor now uses a versioned template path (`settlement-editor-v5.hbs`), forcing Foundry to load the template that actually contains the new Places and NPC panels.
+- Added a defensive runtime check that reports a stale/incomplete editor template instead of silently presenting an empty tab.
+
+### Cause
+- The editor navigation is generated dynamically from JavaScript.
+- City Forge 0.4.0 used the same template path but did not yet contain Places or NPC panels.
+- If Foundry retained the old compiled template in its session cache while loading the 0.5.0 JavaScript, the new tab buttons appeared, but clicking them had no matching panel to display.
+
+### Compatibility
+- Settlement schema remains v4.
+- Public API remains v1.
+- Location Graph remains v1.
+- Market Forge integration is unchanged.
+
+## 0.5.0
+
+### Added
+- Embedded structured districts with stable ids, types, traits, notes, and optional Scene/Journal links.
+- Embedded structured locations with optional district assignment and Scene/Journal links.
+- Foundry Actor-based NPC links with local role, importance, district/location assignment, and notes.
+- Drag-and-drop Actor linking from the Foundry sidebar.
+- Drag-and-drop Scene and JournalEntry UUID linking.
+- Open-link buttons for linked Foundry documents.
+- New **Places** and **NPCs** editor tabs.
+- `LocationService` and read-only Location Graph v1.
+- Public API namespace `api.locations`.
+- Public capabilities `districts`, `locations`, and `npcLinks`.
+- Automatic graph cleanup for invalid district/location references.
+
+### Changed
+- Settlement schema upgraded from v3 to v4.
+- Existing 0.4.x and earlier settlements migrate automatically.
+- District, location, and NPC repeatable controls avoid Foundry FormDataExtended field aggregation and are collected directly from their own rows.
+
+### Data ownership
+- Districts and locations are City Forge embedded records, not separate Foundry documents.
+- NPC statistics are never copied into settlement data; City Forge stores only the Actor UUID plus settlement-specific metadata.
+- Scene and Journal documents remain Foundry-owned and are referenced only by UUID.
+
+### Compatibility
+- Public API remains v1 with additive location methods.
+- Economy Context remains v1.
+- Market Forge 0.2.0 provider integration is unchanged and compatible.
+
 ## 0.4.0
 
 ### Added

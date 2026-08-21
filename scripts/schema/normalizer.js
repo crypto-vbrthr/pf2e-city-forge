@@ -20,6 +20,14 @@ import {
 } from "./economy-rules.js";
 import { SCHEMA_VERSION } from "../constants.js";
 import { parsePopulationPercentage } from "./population-utils.js";
+import {
+  DISTRICT_TYPES,
+  LOCATION_TYPES,
+  NPC_IMPORTANCE,
+  createDistrict,
+  createLocation,
+  createNpcLink
+} from "./location-schema.js";
 
 const STATE_VALUES = new Set(["very-poor", "poor", "normal", "good", "very-good"]);
 const RARITIES = new Set(["common", "uncommon", "rare", "unique"]);
@@ -59,6 +67,16 @@ export function normalizeSettlement(input = {}) {
 
   normalized.definition.threats = normalizeThreats(normalized.definition.threats);
   normalized.definition.features = normalizeFeatures(normalized.definition.features);
+  normalized.definition.districts = normalizeDistricts(normalized.definition.districts);
+  normalized.definition.locations = normalizeLocations(
+    normalized.definition.locations,
+    normalized.definition.districts
+  );
+  normalized.definition.npcs = normalizeNpcLinks(
+    normalized.definition.npcs,
+    normalized.definition.districts,
+    normalized.definition.locations
+  );
 
   const economy = normalized.definition.economy;
   economy.baseLevel.mode = economy.baseLevel.mode === "fixed" ? "fixed" : "settlement";
@@ -349,6 +367,66 @@ function normalizeReligions(entries) {
   }).filter((entry) => entry.id || entry.name);
 }
 
+export function normalizeDistricts(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createDistrict(entry && typeof entry === "object" ? entry : {});
+    return {
+      id: string(base.id).trim() || createId("district"),
+      name: string(base.name).trim(),
+      type: DISTRICT_TYPES.includes(base.type) ? base.type : "other",
+      traits: cleanStringArray(base.traits),
+      description: string(base.description),
+      sceneUuid: nullableString(base.sceneUuid),
+      journalUuid: nullableString(base.journalUuid),
+      notes: string(base.notes)
+    };
+  }).filter((entry) => entry.name || entry.description || entry.sceneUuid || entry.journalUuid);
+}
+
+export function normalizeLocations(entries, districts = []) {
+  if (!Array.isArray(entries)) return [];
+  const districtIds = new Set(districts.map((entry) => entry.id));
+  return entries.map((entry) => {
+    const base = createLocation(entry && typeof entry === "object" ? entry : {});
+    const districtId = nullableString(base.districtId);
+    return {
+      id: string(base.id).trim() || createId("location"),
+      name: string(base.name).trim(),
+      type: LOCATION_TYPES.includes(base.type) ? base.type : "other",
+      districtId: districtId && districtIds.has(districtId) ? districtId : null,
+      traits: cleanStringArray(base.traits),
+      description: string(base.description),
+      sceneUuid: nullableString(base.sceneUuid),
+      journalUuid: nullableString(base.journalUuid),
+      notes: string(base.notes)
+    };
+  }).filter((entry) => entry.name || entry.description || entry.sceneUuid || entry.journalUuid);
+}
+
+export function normalizeNpcLinks(entries, districts = [], locations = []) {
+  if (!Array.isArray(entries)) return [];
+  const districtIds = new Set(districts.map((entry) => entry.id));
+  const locationById = new Map(locations.map((entry) => [entry.id, entry]));
+  return entries.map((entry) => {
+    const base = createNpcLink(entry && typeof entry === "object" ? entry : {});
+    let locationId = nullableString(base.locationId);
+    if (locationId && !locationById.has(locationId)) locationId = null;
+    let districtId = nullableString(base.districtId);
+    if (locationId) districtId = locationById.get(locationId)?.districtId ?? districtId;
+    if (districtId && !districtIds.has(districtId)) districtId = null;
+    return {
+      id: string(base.id).trim() || createId("npc"),
+      actorUuid: nullableString(base.actorUuid),
+      role: string(base.role).trim(),
+      importance: NPC_IMPORTANCE.includes(base.importance) ? base.importance : "supporting",
+      districtId,
+      locationId,
+      notes: string(base.notes)
+    };
+  }).filter((entry) => entry.actorUuid || entry.role || entry.notes);
+}
+
 function normalizeThreats(entries) {
   if (!Array.isArray(entries)) return [];
   return entries.map((entry) => {
@@ -374,6 +452,11 @@ function slugOrId(value, prefix) {
 function cleanStringArray(value) {
   const list = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
   return [...new Set(list.map((item) => string(item).trim()).filter(Boolean))];
+}
+
+function nullableString(value) {
+  const result = string(value).trim();
+  return result || null;
 }
 
 function string(value) {

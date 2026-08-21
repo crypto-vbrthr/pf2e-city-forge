@@ -1,6 +1,6 @@
 export const MODULE_ID = "pf2e-city-forge";
 export const MODULE_TITLE = "PF2e City Forge";
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const API_VERSION = 1;
 export const ECONOMY_CONTEXT_VERSION = 1;
 export const MARKET_RULE_SCHEMA_VERSION = 1;

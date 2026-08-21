@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MigrationRunner } from "../scripts/migrations/migration-runner.js";
 
-test("migration upgrades v1 settlements to schema v3 without losing core values", () => {
+test("migration upgrades v1 settlements to schema v4 without losing core values", () => {
   const migrated = MigrationRunner.migrate({
     schemaVersion: 1,
     id: "legacy",
@@ -13,7 +13,7 @@ test("migration upgrades v1 settlements to schema v3 without losing core values"
       governance: { publicAuthority: null }
     }
   });
-  assert.equal(migrated.schemaVersion, 3);
+  assert.equal(migrated.schemaVersion, 4);
   assert.equal(migrated.id, "legacy");
   assert.equal(migrated.revision, 4);
   assert.equal(migrated.definition.identity.name, "Legacy Town");
@@ -43,4 +43,19 @@ test("migration upgrades v2 raw economy rules into canonical v3 selectors", () =
 
 test("migration rejects future schemas", () => {
   assert.throws(() => MigrationRunner.migrate({ schemaVersion: 999 }), /newer than supported schema/);
+});
+
+test("migration upgrades schema v3 settlements with embedded place arrays to v4", () => {
+  const migrated = MigrationRunner.migrate({
+    schemaVersion: 3,
+    definition: {
+      identity: { name: "Harbor Town", level: 5, type: "town" },
+      districts: [{ id: "docks", name: "Docks", type: "docks" }],
+      locations: [{ id: "warehouse", name: "Warehouse", districtId: "docks" }],
+      npcs: [{ actorUuid: "Actor.harbor", role: "Harbormaster", locationId: "warehouse" }]
+    }
+  });
+  assert.equal(migrated.schemaVersion, 4);
+  assert.equal(migrated.definition.locations[0].districtId, "docks");
+  assert.equal(migrated.definition.npcs[0].districtId, "docks");
 });

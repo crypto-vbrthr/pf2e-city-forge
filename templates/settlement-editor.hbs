@@ -450,6 +450,175 @@
   </div>
 </section>
 
+
+<section class="cf-tab-panel {{#if isPlaces}}is-active{{/if}}" data-cf-panel="places">
+  <div class="cf-section-heading">
+    <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Places"}}</span><h3>{{localize "CITYFORGE.Sections.Places"}}</h3></div>
+    <p>{{localize "CITYFORGE.Help.Places"}}</p>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div><h4>{{localize "CITYFORGE.Locations.DistrictsHeading"}}</h4><p>{{localize "CITYFORGE.Locations.DistrictsHelp"}}</p></div>
+      <button type="button" class="cf-small-button" data-cf-add-row="district"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Locations.AddDistrict"}}</button>
+    </div>
+    <div class="cf-entity-list" data-cf-list="district">
+      {{#each districts}}
+      <article class="cf-entity-card cf-district-row">
+        <input type="hidden" data-cf-district-id value="{{id}}">
+        <div class="cf-entity-heading-grid">
+          <label>{{localize "CITYFORGE.Fields.DistrictName"}}<input data-cf-district-name type="text" value="{{name}}"></label>
+          <label>{{localize "CITYFORGE.Fields.DistrictType"}}<select data-cf-district-type>{{#each typeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.Traits"}}<input data-cf-district-traits type="text" value="{{traitsText}}" placeholder="{{localize "CITYFORGE.Placeholders.Traits"}}"></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Description"}}<textarea data-cf-district-description rows="3">{{description}}</textarea></label>
+        <div class="cf-grid cf-grid-2 cf-link-grid">
+          <label>{{localize "CITYFORGE.Fields.SceneLink"}}
+            <span class="cf-linked-field"><input data-cf-district-scene data-cf-drop-kind="Scene" type="text" value="{{sceneUuid}}" placeholder="Scene.…"><button type="button" data-cf-open-link-input title="{{localize "CITYFORGE.Actions.OpenLink"}}"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span>
+          </label>
+          <label>{{localize "CITYFORGE.Fields.JournalLink"}}
+            <span class="cf-linked-field"><input data-cf-district-journal data-cf-drop-kind="JournalEntry" type="text" value="{{journalUuid}}" placeholder="JournalEntry.…"><button type="button" data-cf-open-link-input title="{{localize "CITYFORGE.Actions.OpenLink"}}"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span>
+          </label>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-district-notes rows="2">{{notes}}</textarea></label>
+      </article>
+      {{/each}}
+    </div>
+    <template data-cf-template="district">
+      <article class="cf-entity-card cf-district-row">
+        <input type="hidden" data-cf-district-id value="">
+        <div class="cf-entity-heading-grid">
+          <label>{{localize "CITYFORGE.Fields.DistrictName"}}<input data-cf-district-name type="text" value=""></label>
+          <label>{{localize "CITYFORGE.Fields.DistrictType"}}<select data-cf-district-type>{{#each districtTypeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.Traits"}}<input data-cf-district-traits type="text" value="" placeholder="{{localize "CITYFORGE.Placeholders.Traits"}}"></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Description"}}<textarea data-cf-district-description rows="3"></textarea></label>
+        <div class="cf-grid cf-grid-2 cf-link-grid">
+          <label>{{localize "CITYFORGE.Fields.SceneLink"}}<span class="cf-linked-field"><input data-cf-district-scene data-cf-drop-kind="Scene" type="text" value="" placeholder="Scene.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+          <label>{{localize "CITYFORGE.Fields.JournalLink"}}<span class="cf-linked-field"><input data-cf-district-journal data-cf-drop-kind="JournalEntry" type="text" value="" placeholder="JournalEntry.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-district-notes rows="2"></textarea></label>
+      </article>
+    </template>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div><h4>{{localize "CITYFORGE.Locations.LocationsHeading"}}</h4><p>{{localize "CITYFORGE.Locations.LocationsHelp"}}</p></div>
+      <button type="button" class="cf-small-button" data-cf-add-row="location"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Locations.AddLocation"}}</button>
+    </div>
+    <div class="cf-entity-list" data-cf-list="location">
+      {{#each locations}}
+      <article class="cf-entity-card cf-location-row">
+        <input type="hidden" data-cf-location-id value="{{id}}">
+        <div class="cf-location-heading-grid">
+          <label>{{localize "CITYFORGE.Fields.LocationName"}}<input data-cf-location-name type="text" value="{{name}}"></label>
+          <label>{{localize "CITYFORGE.Fields.LocationType"}}<select data-cf-location-type>{{#each typeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.District"}}<select data-cf-location-district-select><option value="">{{localize "CITYFORGE.Locations.NoDistrict"}}</option>{{#each districtOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <label>{{localize "CITYFORGE.Fields.Traits"}}<input data-cf-location-traits type="text" value="{{traitsText}}" placeholder="{{localize "CITYFORGE.Placeholders.Traits"}}"></label>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Description"}}<textarea data-cf-location-description rows="3">{{description}}</textarea></label>
+        <div class="cf-grid cf-grid-2 cf-link-grid">
+          <label>{{localize "CITYFORGE.Fields.SceneLink"}}<span class="cf-linked-field"><input data-cf-location-scene data-cf-drop-kind="Scene" type="text" value="{{sceneUuid}}" placeholder="Scene.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+          <label>{{localize "CITYFORGE.Fields.JournalLink"}}<span class="cf-linked-field"><input data-cf-location-journal data-cf-drop-kind="JournalEntry" type="text" value="{{journalUuid}}" placeholder="JournalEntry.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-location-notes rows="2">{{notes}}</textarea></label>
+      </article>
+      {{/each}}
+    </div>
+    <template data-cf-template="location">
+      <article class="cf-entity-card cf-location-row">
+        <input type="hidden" data-cf-location-id value="">
+        <div class="cf-location-heading-grid">
+          <label>{{localize "CITYFORGE.Fields.LocationName"}}<input data-cf-location-name type="text" value=""></label>
+          <label>{{localize "CITYFORGE.Fields.LocationType"}}<select data-cf-location-type>{{#each locationTypeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.District"}}<select data-cf-location-district-select><option value="">{{localize "CITYFORGE.Locations.NoDistrict"}}</option>{{#each districtReferenceOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <label>{{localize "CITYFORGE.Fields.Traits"}}<input data-cf-location-traits type="text" value="" placeholder="{{localize "CITYFORGE.Placeholders.Traits"}}"></label>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Description"}}<textarea data-cf-location-description rows="3"></textarea></label>
+        <div class="cf-grid cf-grid-2 cf-link-grid">
+          <label>{{localize "CITYFORGE.Fields.SceneLink"}}<span class="cf-linked-field"><input data-cf-location-scene data-cf-drop-kind="Scene" type="text" value="" placeholder="Scene.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+          <label>{{localize "CITYFORGE.Fields.JournalLink"}}<span class="cf-linked-field"><input data-cf-location-journal data-cf-drop-kind="JournalEntry" type="text" value="" placeholder="JournalEntry.…"><button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button></span></label>
+        </div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-location-notes rows="2"></textarea></label>
+      </article>
+    </template>
+  </div>
+
+  <div class="cf-market-callout">
+    <i class="fa-solid fa-link"></i>
+    <div><strong>{{localize "CITYFORGE.Locations.LinkTitle"}}</strong><br>{{localize "CITYFORGE.Locations.LinkHelp"}}</div>
+  </div>
+</section>
+
+<section class="cf-tab-panel {{#if isNpcs}}is-active{{/if}}" data-cf-panel="npcs">
+  <div class="cf-section-heading">
+    <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Npcs"}}</span><h3>{{localize "CITYFORGE.Sections.Npcs"}}</h3></div>
+    <p>{{localize "CITYFORGE.Help.Npcs"}}</p>
+  </div>
+
+  <div class="cf-npc-dropzone" data-cf-npc-dropzone>
+    <i class="fa-solid fa-user-plus"></i>
+    <div><strong>{{localize "CITYFORGE.Locations.NpcDropTitle"}}</strong><br><span>{{localize "CITYFORGE.Locations.NpcDropHelp"}}</span></div>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div><h4>{{localize "CITYFORGE.Locations.NpcsHeading"}}</h4><p>{{localize "CITYFORGE.Locations.NpcsHelp"}}</p></div>
+      <button type="button" class="cf-small-button" data-cf-add-row="npc"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Locations.AddNpc"}}</button>
+    </div>
+    <div class="cf-entity-list" data-cf-list="npc">
+      {{#each npcLinks}}
+      <article class="cf-entity-card cf-npc-row">
+        <input type="hidden" data-cf-npc-id value="{{id}}">
+        <div class="cf-npc-header">
+          <img data-cf-npc-actor-img src="{{actorImg}}" alt="">
+          <div class="cf-npc-identity"><strong data-cf-npc-actor-name>{{actorName}}</strong>{{#if actorMissing}}<span class="cf-link-missing">{{localize "CITYFORGE.Locations.ActorMissing"}}</span>{{/if}}</div>
+          <button type="button" class="cf-icon-button" data-cf-open-actor title="{{localize "CITYFORGE.Actions.OpenLink"}}"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="cf-grid cf-grid-2">
+          <label class="span-2">{{localize "CITYFORGE.Fields.ActorUuid"}}<input data-cf-npc-actor-uuid data-cf-drop-kind="Actor" type="text" value="{{actorUuid}}" placeholder="Actor.…"></label>
+          <label>{{localize "CITYFORGE.Fields.NpcRole"}}<input data-cf-npc-role type="text" value="{{role}}"></label>
+          <label>{{localize "CITYFORGE.Fields.NpcImportance"}}<select data-cf-npc-importance>{{#each importanceOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.District"}}<select data-cf-npc-district-select><option value="">{{localize "CITYFORGE.Locations.NoDistrict"}}</option>{{#each districtOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.Location"}}<select data-cf-npc-location-select><option value="">{{localize "CITYFORGE.Locations.NoLocation"}}</option>{{#each locationOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="span-2">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-npc-notes rows="3">{{notes}}</textarea></label>
+        </div>
+      </article>
+      {{/each}}
+    </div>
+    <template data-cf-template="npc">
+      <article class="cf-entity-card cf-npc-row">
+        <input type="hidden" data-cf-npc-id value="">
+        <div class="cf-npc-header">
+          <img data-cf-npc-actor-img src="icons/svg/mystery-man.svg" alt="">
+          <div class="cf-npc-identity"><strong data-cf-npc-actor-name>{{localize "CITYFORGE.Locations.UnlinkedNpc"}}</strong></div>
+          <button type="button" class="cf-icon-button" data-cf-open-actor><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="cf-grid cf-grid-2">
+          <label class="span-2">{{localize "CITYFORGE.Fields.ActorUuid"}}<input data-cf-npc-actor-uuid data-cf-drop-kind="Actor" type="text" value="" placeholder="Actor.…"></label>
+          <label>{{localize "CITYFORGE.Fields.NpcRole"}}<input data-cf-npc-role type="text" value=""></label>
+          <label>{{localize "CITYFORGE.Fields.NpcImportance"}}<select data-cf-npc-importance>{{#each npcImportanceOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.District"}}<select data-cf-npc-district-select><option value="">{{localize "CITYFORGE.Locations.NoDistrict"}}</option>{{#each districtReferenceOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "CITYFORGE.Fields.Location"}}<select data-cf-npc-location-select><option value="">{{localize "CITYFORGE.Locations.NoLocation"}}</option>{{#each locationReferenceOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+          <label class="span-2">{{localize "CITYFORGE.Fields.Notes"}}<textarea data-cf-npc-notes rows="3"></textarea></label>
+        </div>
+      </article>
+    </template>
+  </div>
+
+  <div class="cf-market-callout">
+    <i class="fa-solid fa-circle-info"></i>
+    <div><strong>{{localize "CITYFORGE.Locations.NpcOwnershipTitle"}}</strong><br>{{localize "CITYFORGE.Locations.NpcOwnershipHelp"}}</div>
+  </div>
+</section>
+
     <section class="cf-tab-panel {{#if isThreats}}is-active{{/if}}" data-cf-panel="threats">
       <div class="cf-section-heading">
         <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Threats"}}</span><h3>{{localize "CITYFORGE.Sections.Threats"}}</h3></div>

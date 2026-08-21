@@ -4,6 +4,7 @@ import { ValidationService } from "../services/validation-service.js";
 import { createId } from "../schema/settlement-schema.js";
 import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
 import { debugLog } from "../utils/debug.js";
+import { DISTRICT_TYPES, LOCATION_TYPES, NPC_IMPORTANCE } from "../schema/location-schema.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -91,6 +92,8 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       isGovernance: this.activeTab === "governance",
       isEconomy: this.activeTab === "economy",
       isFeatures: this.activeTab === "features",
+      isPlaces: this.activeTab === "places",
+      isNpcs: this.activeTab === "npcs",
       isThreats: this.activeTab === "threats",
       types: ["hamlet", "village", "town", "metropolis"].map((value) => ({
         value,
@@ -130,6 +133,21 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         publicAuthority: governance.publicAuthority,
         hiddenAuthority: governance.hiddenAuthority
       },
+      districts: settlement.definition.districts.map((entry) => prepareDistrict(entry)),
+      locations: settlement.definition.locations.map((entry) => prepareLocation(
+        entry,
+        settlement.definition.districts
+      )),
+      npcLinks: await Promise.all(settlement.definition.npcs.map((entry) => prepareNpcLink(
+        entry,
+        settlement.definition.districts,
+        settlement.definition.locations
+      ))),
+      districtTypeOptions: districtTypeOptions("mixed"),
+      locationTypeOptions: locationTypeOptions("landmark"),
+      npcImportanceOptions: npcImportanceOptions("supporting"),
+      districtReferenceOptions: referenceOptions(settlement.definition.districts, null),
+      locationReferenceOptions: locationReferenceOptions(settlement.definition.locations, settlement.definition.districts, null),
       threats: settlement.definition.threats.map((entry) => ({
         id: entry.id,
         name: entry.name,
@@ -179,6 +197,17 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._renderSequence += 1;
 
+    const requiredPanels = ["places", "npcs"];
+    const missingPanels = requiredPanels.filter((id) => !root.querySelector(`[data-cf-panel="${id}"]`));
+    if (missingPanels.length) {
+      console.error("PF2e City Forge | Settlement editor template is incomplete or stale.", {
+        missingPanels,
+        template: this.constructor.PARTS.main.template,
+        version: "0.5.2"
+      });
+      ui.notifications.error(game.i18n.localize("CITYFORGE.Errors.StaleEditorTemplate"));
+    }
+
     // ApplicationV2 can reuse the same root element between renders.
     // Abort previous listeners before binding new ones, otherwise one click
     // is handled once per prior render.
@@ -197,7 +226,23 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       }))
     });
 
-    root.addEventListener("click", (event) => {
+    root.addEventListener("click", async (event) => {
+      const openLink = event.target.closest("[data-cf-open-link-input]");
+      if (openLink) {
+        event.preventDefault();
+        const field = openLink.closest(".cf-linked-field")?.querySelector("input");
+        await this._openUuid(field?.value);
+        return;
+      }
+
+      const openActor = event.target.closest("[data-cf-open-actor]");
+      if (openActor) {
+        event.preventDefault();
+        const row = openActor.closest(".cf-npc-row");
+        await this._openUuid(row?.querySelector("[data-cf-npc-actor-uuid]")?.value);
+        return;
+      }
+
       const tab = event.target.closest("[data-cf-tab]");
       if (tab) {
         event.preventDefault();
@@ -228,10 +273,10 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (remove) {
         event.preventDefault();
         const removedAncestry = Boolean(remove.closest(".cf-ancestry-row"));
-        remove.closest(".cf-repeat-row, .cf-rule-card, .cf-feature-card")?.remove();
-        if (removedAncestry) {
-          this._syncAncestryDraftFromDOM("remove-row");
-        }
+        const removedReference = Boolean(remove.closest(".cf-district-row, .cf-location-row, .cf-npc-row"));
+        remove.closest(".cf-repeat-row, .cf-rule-card, .cf-feature-card, .cf-entity-card")?.remove();
+        if (removedAncestry) this._syncAncestryDraftFromDOM("remove-row");
+        if (removedReference) this._refreshReferenceOptions();
       }
     }, { signal });
 
@@ -239,9 +284,12 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
         this._syncAncestryDraftFromDOM("input");
       }
+      if (event.target.closest("[data-cf-district-name], [data-cf-location-name]")) {
+        this._refreshReferenceOptions();
+      }
     }, { signal });
 
-    root.addEventListener("change", (event) => {
+    root.addEventListener("change", async (event) => {
       if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
         this._syncAncestryDraftFromDOM("change");
       }
@@ -251,12 +299,51 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
       const featureType = event.target.closest("[name='featureType']");
       if (featureType) this._syncFeatureRow(featureType.closest(".cf-feature-row"));
+
+      if (event.target.closest("[data-cf-location-district-select]")) this._refreshReferenceOptions();
+
+      const npcLocation = event.target.closest("[data-cf-npc-location-select]");
+      if (npcLocation) {
+        const row = npcLocation.closest(".cf-npc-row");
+        const location = this._collectLocationReferences().find((entry) => entry.id === npcLocation.value);
+        const district = row?.querySelector("[data-cf-npc-district-select]");
+        if (district && location?.districtId) district.value = location.districtId;
+      }
+
+      const npcActorUuid = event.target.closest("[data-cf-npc-actor-uuid]");
+      if (npcActorUuid) await this._hydrateNpcRow(npcActorUuid.closest(".cf-npc-row"), npcActorUuid.value);
     }, { signal });
 
     for (const selector of ["[name='name']", "[name='level']", "[name='type']", "[name='populationTotal']"]) {
       root.querySelector(selector)?.addEventListener("input", () => this._syncHeaderPreview(), { signal });
       root.querySelector(selector)?.addEventListener("change", () => this._syncHeaderPreview(), { signal });
     }
+
+    root.addEventListener("dragover", (event) => {
+      if (event.target.closest("[data-cf-drop-kind], [data-cf-npc-dropzone]")) event.preventDefault();
+    }, { signal });
+
+    root.addEventListener("drop", async (event) => {
+      const target = event.target.closest("[data-cf-drop-kind], [data-cf-npc-dropzone]");
+      if (!target) return;
+      event.preventDefault();
+      const data = readDropData(event.dataTransfer);
+      if (!data?.uuid) return;
+
+      if (target.matches("[data-cf-npc-dropzone]")) {
+        if (!isUuidKind(data, "Actor")) return;
+        const row = this._appendRow("npc");
+        const input = row?.querySelector("[data-cf-npc-actor-uuid]");
+        if (input) input.value = data.uuid;
+        await this._hydrateNpcRow(row, data.uuid);
+        return;
+      }
+
+      const expected = target.dataset.cfDropKind;
+      if (!isUuidKind(data, expected)) return;
+      target.value = data.uuid;
+      if (expected === "Actor") await this._hydrateNpcRow(target.closest(".cf-npc-row"), data.uuid);
+    }, { signal });
 
     root.querySelector("[name='economyBaseMode']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
     root.querySelector("[name='spellcastingEnabled']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
@@ -265,6 +352,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     this._syncConditionalFields();
     for (const row of root.querySelectorAll(".cf-market-rule-row")) this._syncMarketRuleRow(row);
     for (const row of root.querySelectorAll(".cf-feature-row")) this._syncFeatureRow(row);
+    this._refreshReferenceOptions();
   }
 
   _activateTab(tabId) {
@@ -306,8 +394,24 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         draft: this._ancestryDraft
       });
     }
+    if (kind === "district") {
+      const id = row?.querySelector("[data-cf-district-id]");
+      if (id) id.value = createId("district");
+      this._refreshReferenceOptions();
+    }
+    if (kind === "location") {
+      const id = row?.querySelector("[data-cf-location-id]");
+      if (id) id.value = createId("location");
+      this._refreshReferenceOptions();
+    }
+    if (kind === "npc") {
+      const id = row?.querySelector("[data-cf-npc-id]");
+      if (id) id.value = createId("npc");
+      this._refreshReferenceOptions();
+    }
 
     row?.querySelector("input, textarea, select")?.focus();
+    return row;
   }
 
   _appendFeature() {
@@ -343,6 +447,86 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       domRows,
       draft: this._ancestryDraft
     });
+  }
+
+  async _openUuid(uuid) {
+    const value = String(uuid ?? "").trim();
+    if (!value) return;
+    try {
+      const document = await foundry.utils.fromUuid(value);
+      if (!document) {
+        ui.notifications.warn(game.i18n.localize("CITYFORGE.Locations.LinkNotFound"));
+        return;
+      }
+      document.sheet?.render(true);
+    } catch (error) {
+      console.warn("PF2e City Forge | Could not open linked document", value, error);
+      ui.notifications.warn(game.i18n.localize("CITYFORGE.Locations.LinkNotFound"));
+    }
+  }
+
+  async _hydrateNpcRow(row, actorUuid) {
+    if (!row || !actorUuid) return;
+    const name = row.querySelector("[data-cf-npc-actor-name]");
+    const image = row.querySelector("[data-cf-npc-actor-img]");
+    try {
+      const actor = await foundry.utils.fromUuid(actorUuid);
+      if (name) name.textContent = actor?.name ?? actorUuid;
+      if (image && actor?.img) image.src = actor.img;
+    } catch {
+      if (name) name.textContent = actorUuid;
+    }
+  }
+
+  _collectDistrictReferences() {
+    return [...this.element.querySelectorAll(".cf-district-row")].map((row) => ({
+      id: row.querySelector("[data-cf-district-id]")?.value ?? "",
+      name: row.querySelector("[data-cf-district-name]")?.value?.trim() || game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict")
+    })).filter((entry) => entry.id);
+  }
+
+  _collectLocationReferences() {
+    return [...this.element.querySelectorAll(".cf-location-row")].map((row) => ({
+      id: row.querySelector("[data-cf-location-id]")?.value ?? "",
+      name: row.querySelector("[data-cf-location-name]")?.value?.trim() || game.i18n.localize("CITYFORGE.Locations.UnnamedLocation"),
+      districtId: row.querySelector("[data-cf-location-district-select]")?.value || null
+    })).filter((entry) => entry.id);
+  }
+
+  _refreshReferenceOptions() {
+    const root = this.element;
+    if (!root) return;
+    const districts = this._collectDistrictReferences();
+    const districtChoices = [
+      { value: "", label: game.i18n.localize("CITYFORGE.Locations.NoDistrict") },
+      ...districts.map((entry) => ({ value: entry.id, label: entry.name }))
+    ];
+
+    // First repair location -> district references. This ensures a deleted
+    // district is removed from the live location graph immediately.
+    for (const select of root.querySelectorAll("[data-cf-location-district-select]")) {
+      replaceSelectOptions(select, districtChoices, select.value);
+    }
+
+    const locations = this._collectLocationReferences();
+    const districtNames = new Map(districts.map((entry) => [entry.id, entry.name]));
+
+    for (const select of root.querySelectorAll("[data-cf-npc-district-select]")) {
+      replaceSelectOptions(select, districtChoices, select.value);
+    }
+
+    for (const select of root.querySelectorAll("[data-cf-npc-location-select]")) {
+      const previous = select.value;
+      replaceSelectOptions(select, [
+        { value: "", label: game.i18n.localize("CITYFORGE.Locations.NoLocation") },
+        ...locations.map((entry) => ({
+          value: entry.id,
+          label: entry.districtId
+            ? `${districtNames.get(entry.districtId) ?? game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict")} › ${entry.name}`
+            : entry.name
+        }))
+      ], previous);
+    }
   }
 
   _syncHeaderPreview() {
@@ -438,6 +622,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     };
     next.definition.governance.description = raw.governanceDescription ?? "";
 
+    next.definition.districts = collectDistricts(this.element);
+    next.definition.locations = collectLocations(this.element);
+    next.definition.npcs = collectNpcLinks(this.element);
     next.definition.threats = collectThreats(this.element);
     next.definition.features = collectFeatures(this.element);
 
@@ -498,6 +685,8 @@ function makeTabs(activeTab) {
     ["governance", "fa-solid fa-landmark", "CITYFORGE.Tabs.Governance"],
     ["economy", "fa-solid fa-coins", "CITYFORGE.Tabs.Economy"],
     ["features", "fa-solid fa-sparkles", "CITYFORGE.Tabs.Features"],
+    ["places", "fa-solid fa-map-pin", "CITYFORGE.Tabs.Places"],
+    ["npcs", "fa-solid fa-user-group", "CITYFORGE.Tabs.Npcs"],
     ["threats", "fa-solid fa-triangle-exclamation", "CITYFORGE.Tabs.Threats"]
   ].map(([id, icon, key]) => ({
     id,
@@ -550,6 +739,85 @@ function prepareFeature(feature) {
     religion: feature.parameters.religion,
     grantUncommonAccess: feature.parameters.grantUncommonAccess
   };
+}
+
+function prepareDistrict(entry) {
+  return {
+    ...entry,
+    traitsText: entry.traits.join(", "),
+    typeOptions: districtTypeOptions(entry.type)
+  };
+}
+
+function prepareLocation(entry, districts) {
+  return {
+    ...entry,
+    traitsText: entry.traits.join(", "),
+    typeOptions: locationTypeOptions(entry.type),
+    districtOptions: referenceOptions(districts, entry.districtId)
+  };
+}
+
+async function prepareNpcLink(entry, districts, locations) {
+  let actor = null;
+  if (entry.actorUuid) {
+    try { actor = await foundry.utils.fromUuid(entry.actorUuid); } catch { actor = null; }
+  }
+  return {
+    ...entry,
+    actorName: actor?.name ?? entry.actorUuid ?? game.i18n.localize("CITYFORGE.Locations.UnlinkedNpc"),
+    actorImg: actor?.img ?? "icons/svg/mystery-man.svg",
+    actorMissing: Boolean(entry.actorUuid && !actor),
+    importanceOptions: npcImportanceOptions(entry.importance),
+    districtOptions: referenceOptions(districts, entry.districtId),
+    locationOptions: locationReferenceOptions(locations, districts, entry.locationId)
+  };
+}
+
+function districtTypeOptions(selectedValue) {
+  return DISTRICT_TYPES.map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.DistrictTypes.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function locationTypeOptions(selectedValue) {
+  return LOCATION_TYPES.map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.LocationTypes.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function npcImportanceOptions(selectedValue) {
+  return NPC_IMPORTANCE.map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.NpcImportance.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function referenceOptions(entries, selectedId) {
+  return entries.map((entry) => ({
+    value: entry.id,
+    label: entry.name || game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict"),
+    selected: entry.id === selectedId
+  }));
+}
+
+function locationReferenceOptions(locations, districts, selectedId) {
+  const districtNames = new Map(districts.map((entry) => [entry.id, entry.name]));
+  return locations.map((entry) => {
+    const locationName = entry.name || game.i18n.localize("CITYFORGE.Locations.UnnamedLocation");
+    return {
+      value: entry.id,
+      label: entry.districtId
+        ? `${districtNames.get(entry.districtId) || game.i18n.localize("CITYFORGE.Locations.UnnamedDistrict")} › ${locationName}`
+        : locationName,
+      selected: entry.id === selectedId
+    };
+  });
 }
 
 function religionStatusOptions(selectedValue = "common") {
@@ -610,6 +878,45 @@ function collectReligions(root) {
     name: row.querySelector("[name='religionName']")?.value ?? "",
     status: row.querySelector("[name='religionStatus']")?.value ?? "common"
   })).filter((entry) => entry.name.trim());
+}
+
+function collectDistricts(root) {
+  return [...root.querySelectorAll(".cf-district-row")].map((row) => ({
+    id: row.querySelector("[data-cf-district-id]")?.value || createId("district"),
+    name: row.querySelector("[data-cf-district-name]")?.value ?? "",
+    type: row.querySelector("[data-cf-district-type]")?.value ?? "mixed",
+    traits: splitCsv(row.querySelector("[data-cf-district-traits]")?.value),
+    description: row.querySelector("[data-cf-district-description]")?.value ?? "",
+    sceneUuid: row.querySelector("[data-cf-district-scene]")?.value ?? "",
+    journalUuid: row.querySelector("[data-cf-district-journal]")?.value ?? "",
+    notes: row.querySelector("[data-cf-district-notes]")?.value ?? ""
+  }));
+}
+
+function collectLocations(root) {
+  return [...root.querySelectorAll(".cf-location-row")].map((row) => ({
+    id: row.querySelector("[data-cf-location-id]")?.value || createId("location"),
+    name: row.querySelector("[data-cf-location-name]")?.value ?? "",
+    type: row.querySelector("[data-cf-location-type]")?.value ?? "landmark",
+    districtId: row.querySelector("[data-cf-location-district-select]")?.value || null,
+    traits: splitCsv(row.querySelector("[data-cf-location-traits]")?.value),
+    description: row.querySelector("[data-cf-location-description]")?.value ?? "",
+    sceneUuid: row.querySelector("[data-cf-location-scene]")?.value ?? "",
+    journalUuid: row.querySelector("[data-cf-location-journal]")?.value ?? "",
+    notes: row.querySelector("[data-cf-location-notes]")?.value ?? ""
+  }));
+}
+
+function collectNpcLinks(root) {
+  return [...root.querySelectorAll(".cf-npc-row")].map((row) => ({
+    id: row.querySelector("[data-cf-npc-id]")?.value || createId("npc"),
+    actorUuid: row.querySelector("[data-cf-npc-actor-uuid]")?.value || null,
+    role: row.querySelector("[data-cf-npc-role]")?.value ?? "",
+    importance: row.querySelector("[data-cf-npc-importance]")?.value ?? "supporting",
+    districtId: row.querySelector("[data-cf-npc-district-select]")?.value || null,
+    locationId: row.querySelector("[data-cf-npc-location-select]")?.value || null,
+    notes: row.querySelector("[data-cf-npc-notes]")?.value ?? ""
+  }));
 }
 
 function collectThreats(root) {
@@ -692,6 +999,34 @@ function makeRarityField(name, rarity, selectedValue) {
       selected: value === selectedValue
     }))
   };
+}
+
+function replaceSelectOptions(select, options, selectedValue) {
+  select.replaceChildren(...options.map(({ value, label }) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    option.selected = value === selectedValue;
+    return option;
+  }));
+  if (![...select.options].some((option) => option.value === selectedValue)) select.value = "";
+}
+
+function readDropData(dataTransfer) {
+  const raw = dataTransfer?.getData("text/plain") || dataTransfer?.getData("application/json") || "";
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    const uuid = parsed.uuid || parsed.documentUuid || null;
+    return uuid ? { ...parsed, uuid } : null;
+  } catch {
+    return /^[A-Za-z]+\./.test(raw.trim()) ? { uuid: raw.trim(), type: raw.trim().split(".")[0] } : null;
+  }
+}
+
+function isUuidKind(data, expected) {
+  if (!data?.uuid || !expected) return false;
+  return data.type === expected || data.uuid.startsWith(`${expected}.`);
 }
 
 function localizeWarning(warning) {

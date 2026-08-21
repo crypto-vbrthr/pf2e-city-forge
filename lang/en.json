@@ -23,7 +23,9 @@
       "Governance": "Government",
       "Economy": "Economy",
       "Threats": "Threats",
-      "Features": "Features"
+      "Features": "Features",
+      "Places": "Places",
+      "Npcs": "NPCs"
     },
     "Actions": {
       "New": "New settlement",
@@ -33,7 +35,8 @@
       "Delete": "Delete",
       "Save": "Save",
       "Add": "Add",
-      "Remove": "Remove"
+      "Remove": "Remove",
+      "OpenLink": "Open link"
     },
     "Labels": {
       "Level": "Level",
@@ -52,7 +55,9 @@
       "Governance": "Government & power",
       "Economy": "Economy",
       "Threats": "Threats",
-      "Features": "Settlement Features"
+      "Features": "Settlement Features",
+      "Places": "Districts & Locations",
+      "Npcs": "Linked NPCs"
     },
     "Help": {
       "Identity": "The core values by which the settlement is identified in the game world.",
@@ -61,7 +66,9 @@
       "Governance": "The visible government and, when appropriate, the power that actually holds influence behind it.",
       "Economy": "The settlement's economic definition from which other modules can derive a read-only context.",
       "Threats": "Persistent or recurring dangers that are part of the settlement's profile.",
-      "Features": "Rules-facing settlement distinctions. Some features automatically compile into derived economy or access rules."
+      "Features": "Rules-facing settlement distinctions. Some features automatically compile into derived economy or access rules.",
+      "Places": "Optionally divide the settlement into districts and link important locations to Scenes or JournalEntries.",
+      "Npcs": "Link Foundry Actors to their local role. Character statistics remain entirely on the Actor and are not duplicated here."
     },
     "Fields": {
       "Name": "Name",
@@ -109,7 +116,19 @@
       "FeatureTraditions": "Magical Traditions",
       "FeatureReligion": "Religion / Deity",
       "FeatureGrantUncommonAccess": "Treat uncommon spells and rituals as available",
-      "FeatureItemTypes": "Item Types"
+      "FeatureItemTypes": "Item Types",
+      "DistrictName": "District name",
+      "DistrictType": "District type",
+      "LocationName": "Location name",
+      "LocationType": "Location type",
+      "District": "District",
+      "Location": "Location",
+      "SceneLink": "Scene UUID",
+      "JournalLink": "Journal UUID",
+      "Notes": "Notes",
+      "ActorUuid": "Actor UUID",
+      "NpcRole": "Local role",
+      "NpcImportance": "Importance"
     },
     "Placeholders": {
       "Csv": "Separate multiple entries with commas",
@@ -192,7 +211,8 @@
       "GMOnly": "Only the Game Master can modify City Forge settlements.",
       "InvalidSettlement": "The settlement data are invalid.",
       "NotFound": "The settlement could not be found.",
-      "InvalidImport": "The file is not a valid City Forge import."
+      "InvalidImport": "The file is not a valid City Forge import.",
+      "StaleEditorTemplate": "The installed City Forge editor template is incomplete. Please replace the entire module folder with the current version."
     },
     "RuleEffects": {
       "levelModifier": "Level Modifier",
@@ -235,6 +255,65 @@
     },
     "MarketProvider": {
       "DefaultMarket": "General Market"
+    },
+    "DistrictTypes": {
+      "mixed": "Mixed",
+      "residential": "Residential",
+      "commercial": "Commercial",
+      "market": "Market",
+      "government": "Government",
+      "religious": "Religious",
+      "industrial": "Industrial",
+      "docks": "Docks",
+      "entertainment": "Entertainment",
+      "slums": "Slums",
+      "military": "Military",
+      "other": "Other"
+    },
+    "LocationTypes": {
+      "landmark": "Landmark",
+      "shop": "Shop",
+      "tavern": "Tavern",
+      "inn": "Inn",
+      "temple": "Temple",
+      "government": "Government",
+      "guild": "Guild",
+      "workshop": "Workshop",
+      "residence": "Residence",
+      "warehouse": "Warehouse",
+      "gate": "Gate",
+      "plaza": "Plaza",
+      "other": "Other"
+    },
+    "NpcImportance": {
+      "minor": "Minor",
+      "supporting": "Supporting",
+      "notable": "Notable",
+      "leader": "Leader"
+    },
+    "Locations": {
+      "DistrictsHeading": "Districts",
+      "DistrictsHelp": "Districts are embedded settlement structure. Small settlements do not need districts.",
+      "LocationsHeading": "Important Locations",
+      "LocationsHelp": "Locations can belong to a district and optionally link to a Foundry Scene or JournalEntry.",
+      "AddDistrict": "Add district",
+      "AddLocation": "Add location",
+      "NoDistrict": "No district",
+      "NoLocation": "No location",
+      "UnnamedDistrict": "Unnamed district",
+      "UnnamedLocation": "Unnamed location",
+      "LinkTitle": "Foundry links",
+      "LinkHelp": "Enter a Scene or JournalEntry UUID, or drag the document directly onto the corresponding field. City Forge stores only the link.",
+      "LinkNotFound": "The linked Foundry document could not be found.",
+      "NpcDropTitle": "Drop an Actor here",
+      "NpcDropHelp": "Drag an NPC Actor from the sidebar here to link it to the settlement.",
+      "NpcsHeading": "NPC links",
+      "NpcsHelp": "Stores Actor UUID, local role, importance, and place assignment. Statistics and character data remain on the Actor.",
+      "AddNpc": "Add NPC",
+      "UnlinkedNpc": "No Actor linked yet",
+      "ActorMissing": "Actor not found",
+      "NpcOwnershipTitle": "No character data duplication",
+      "NpcOwnershipHelp": "If the Actor name, image, or stat block changes, the link remains valid. City Forge owns only the NPC’s settlement context."
     }
   }
 }

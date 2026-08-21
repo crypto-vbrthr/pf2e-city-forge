@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createDefaultSettlement } from "../scripts/schema/settlement-schema.js";
 import { normalizeSettlement, validateSettlement } from "../scripts/schema/normalizer.js";
 
-test("default settlement uses schema v3 and separates definition/state/links", () => {
+test("default settlement uses schema v4 and separates definition/state/links", () => {
   const settlement = createDefaultSettlement();
-  assert.equal(settlement.schemaVersion, 3);
+  assert.equal(settlement.schemaVersion, 4);
   assert.ok(settlement.definition);
   assert.ok(settlement.state);
   assert.ok(settlement.links);
@@ -175,6 +175,74 @@ test("normalizer repairs 0.3.1 JSON-array ancestry rows", () => {
     settlement.definition.population.ancestries.map((entry) => entry.percentage),
     [50, 30, 20]
   );
+});
+
+
+test("districts and locations normalize as embedded structured records", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      districts: [{ id: "old-town", name: " Old Town ", type: "commercial", traits: "busy, old" }],
+      locations: [{
+        id: "red-lion",
+        name: " Red Lion ",
+        type: "tavern",
+        districtId: "old-town",
+        traits: ["social"],
+        sceneUuid: "Scene.abc",
+        journalUuid: "JournalEntry.def"
+      }]
+    }
+  });
+
+  assert.equal(settlement.definition.districts[0].name, "Old Town");
+  assert.deepEqual(settlement.definition.districts[0].traits, ["busy", "old"]);
+  assert.equal(settlement.definition.locations[0].districtId, "old-town");
+  assert.equal(settlement.definition.locations[0].sceneUuid, "Scene.abc");
+});
+
+test("invalid district references are cleared and NPC location assignment keeps graph consistency", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      districts: [{ id: "harbor", name: "Harbor", type: "docks" }],
+      locations: [
+        { id: "inn", name: "Dockside Inn", districtId: "harbor" },
+        { id: "orphan", name: "Outside", districtId: "missing" }
+      ],
+      npcs: [
+        { actorUuid: "Actor.one", districtId: "missing", locationId: "inn", role: "Innkeeper" },
+        { actorUuid: "Actor.two", districtId: "missing", locationId: "missing", role: "Traveler" }
+      ]
+    }
+  });
+
+  assert.equal(settlement.definition.locations[1].districtId, null);
+  assert.equal(settlement.definition.npcs[0].districtId, "harbor");
+  assert.equal(settlement.definition.npcs[0].locationId, "inn");
+  assert.equal(settlement.definition.npcs[1].districtId, null);
+  assert.equal(settlement.definition.npcs[1].locationId, null);
+});
+
+test("NPC links store only Foundry Actor reference and local settlement metadata", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      npcs: [{
+        id: "npc-one",
+        actorUuid: "Actor.abc",
+        role: "Mayor",
+        importance: "leader",
+        notes: "Public authority",
+        hp: 999,
+        ac: 99
+      }]
+    }
+  });
+  const link = settlement.definition.npcs[0];
+  assert.equal(link.actorUuid, "Actor.abc");
+  assert.equal(link.role, "Mayor");
+  assert.equal(link.importance, "leader");
+  assert.equal(Object.prototype.hasOwnProperty.call(link, "hp"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(link, "ac"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(link, "system"), false);
 });
 
 test("validation warns but does not reject unusual settlement level", () => {

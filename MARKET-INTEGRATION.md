@@ -127,3 +127,7 @@ Market Forge 0.2.0 follows the contract as a live provider:
 - no player-supplied provider result is trusted
 
 This preserves the core invariant that visible catalog availability and checkout availability share the same rules source.
+
+## City Forge 0.5.0 note
+
+The Districts, Locations & NPC Links block is additive and does not change the Market Forge provider contract. Market Forge 0.2.0 remains compatible with City Forge 0.5.0 without modification.
