@@ -1,154 +1,86 @@
-# PF2e City Forge 0.2.0
+# PF2e City Forge 0.3.0
 
-City Forge stores Pathfinder 2e settlements as structured, persistent world data and exposes a stable read-only economy contract for optional consumers such as Market Forge.
+City Forge stores Pathfinder 2e settlements as structured world data in Foundry VTT. Each settlement remains a City Forge-owned JournalEntry record and can expose a read-only economy context to optional consumer modules.
 
-## 0.2.0 scope: Full Settlement Editor
+## 0.3.0: Economy, Features & Access Rules
 
-- Regions scene-control button for GMs (`Regions -> City Forge`).
-- Settlement Browser with create, edit, delete, import and export.
-- Full tabbed Settlement Editor with six sections:
-  - Overview / identity
-  - Geography
-  - Population
-  - Government
-  - Economy
-  - Threats
-- Structured ancestry rows with optional population shares.
-- Structured religion rows with settlement status.
-- Official and hidden/actual authority fields.
-- Geography fields for region, terrain, climate and notes.
-- Expanded basic economy with industries, imports, exports, rarity availability and spellcasting services.
-- Structured persistent threats with descriptions.
-- Live header summary while editing name, type, level and population.
-- Settlement Browser refreshes when settlements are created, updated or deleted.
-- JournalEntry-backed persistence under `flags.pf2e-city-forge.settlement`.
-- Schema v2 with automatic migration from schema v1.
-- Settlement type plausibility warnings without hard restrictions.
-- Population-share warning when entered ancestry percentages exceed 100%.
-- Public API v1 remains stable.
-- JSON import/export format v1 remains stable.
-- DE/EN localization.
+This release adds the first full rules layer on top of the settlement definition:
 
-## Deliberately deferred
+- canonical selector-based market rules
+- access rules
+- settlement feature presets
+- a pure market rule engine
+- public economy evaluation helpers
+- schema v3 migration
+- DE/EN UI for the new economy and feature editors
 
-0.2.0 completes the core settlement definition editor but does not yet implement the later specialist systems:
+### Market rule selectors
 
-- category-specific market rules and Access rules,
-- special sub-markets,
-- laws and punishments,
-- city watch and fortifications,
-- factions,
-- districts and locations,
-- dynamic campaign-state editing.
+Rules can target source kind, item type, category, group, traits, rarity, traditions, slug, or exact UUID. Empty selector fields match all entries. Multiple populated selector fields are combined with AND semantics; entries within a field are OR matches, except `traitsAll`, which requires every listed trait.
 
-Those fields remain represented in the underlying settlement contract where appropriate and are expanded in later milestones rather than being mixed into the 0.2.0 editor.
+### Market rule effects
 
-## Storage contract
+Supported effects are:
 
-Each City Forge settlement is a Foundry `JournalEntry` tagged with:
+- `levelModifier`
+- `maxLevel`
+- `availability`
+- `priceMultiplier`
 
-```js
-flags["pf2e-city-forge"].documentType = "settlement";
-flags["pf2e-city-forge"].settlement = { /* schema v2 */ };
-```
+Rules are applied in stored order. Level modifiers adjust the current effective maximum. `maxLevel` replaces it. Availability effects replace the current availability state. Price multipliers multiply together.
 
-Consumers should **not** read those flags directly. Use the public API.
+### Access rules
 
-## Public API
+Access rules use the same selector schema and can turn matching entries into `available` or `restricted` content. They are evaluated after ordinary market rules.
 
-After `init`:
+### Settlement feature presets
+
+The editor includes these PF2e settlement feature families:
+
+- Learned
+- Magical Academy
+- Religious Bias
+- Artisan City
+- Artists' Haven
+- Custom Feature
+
+Only rule effects with an unambiguous market meaning are automated. Artisan City contributes `+4` effective levels to configured broad item types such as `weapon` or `armor`. Magical Academy can optionally grant uncommon spells and rituals for configured traditions because the source rule leaves that availability to GM discretion.
+
+### Public economy contract
+
+API v1 remains in place:
 
 ```js
 const api = game.modules.get("pf2e-city-forge")?.api;
-```
-
-The public API remains version 1 in City Forge 0.2.0. `api.schemaVersion` now reports `2`.
-
-### Settlement reads
-
-```js
-await api.settlements.list();
-await api.settlements.get(settlementId);
-await api.settlements.getByUuid(journalUuid);
-```
-
-Returned settlement records are copies and are not writable through the public API.
-
-### Economy integration
-
-```js
 const context = await api.economy.getContext(settlementId);
-const markets = await api.economy.getMarkets(settlementId);
+
+const result = api.economy.evaluateContext(context, {
+  uuid: "Compendium.pf2e.equipment-srd.Item.example",
+  sourceKind: "item",
+  itemType: "weapon",
+  category: "martial",
+  level: 7,
+  rarity: "uncommon",
+  traits: ["dwarf"]
+});
 ```
 
-The default market is virtual and has ID `default`. City Forge does not create Market Forge profiles. A consumer is expected to adapt the `pf2e-city-forge/economy` context into its own data model.
+`context` and evaluation results are deep-frozen derived data. Consumer modules never receive mutable settlement storage.
 
-Example context:
+## Storage
 
-```js
-{
-  schema: "pf2e-city-forge/economy",
-  version: 1,
-  settlement: {
-    id: "...",
-    uuid: "JournalEntry....",
-    name: "Ostwall",
-    level: 4,
-    type: "village"
-  },
-  market: {
-    id: "default",
-    name: null,
-    inherited: true
-  },
-  availability: {
-    baseLevel: 4,
-    rarity: {
-      common: "available",
-      uncommon: "restricted",
-      rare: "unavailable",
-      unique: "unavailable"
-    }
-  },
-  rules: [],
-  accessRules: [],
-  services: {
-    spellcasting: {
-      available: true,
-      maxRank: 2
-    }
-  },
-  provenance: {
-    source: "pf2e-city-forge",
-    schemaVersion: 2,
-    revision: 1
-  }
-}
-```
+City Forge uses one Foundry `JournalEntry` per settlement with structured data under:
 
-The economy context is recursively frozen. Consumers must treat it as read-only.
+`flags.pf2e-city-forge.settlement`
 
-## Hooks
-
-City Forge emits:
-
-```js
-Hooks.on("pf2eCityForge.ready", api => {});
-Hooks.on("pf2eCityForge.settlementCreated", payload => {});
-Hooks.on("pf2eCityForge.settlementUpdated", payload => {});
-Hooks.on("pf2eCityForge.settlementDeleted", payload => {});
-```
-
-Update payloads include `changedPaths` so consumers can decide whether to refresh cached data.
+The editor is not the storage format. Schema migrations normalize persisted records to the current schema.
 
 ## Compatibility
 
-- Foundry VTT 13+
-- PF2e system 8.0.0+
-- Market Forge is optional and is **not** a dependency.
-
-## Test
-
-```bash
-npm test
-```
+- Foundry VTT: minimum/verified 13
+- PF2e system: minimum 8.0.0
+- City Forge API: 1
+- Settlement schema: 3
+- Economy context: 1
+- Market rule schema: 1
+- Market subject schema: 1

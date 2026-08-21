@@ -3,10 +3,9 @@ import assert from "node:assert/strict";
 import { createDefaultSettlement } from "../scripts/schema/settlement-schema.js";
 import { normalizeSettlement, validateSettlement } from "../scripts/schema/normalizer.js";
 
-
-test("default settlement uses schema v2 and separates definition/state/links", () => {
+test("default settlement uses schema v3 and separates definition/state/links", () => {
   const settlement = createDefaultSettlement();
-  assert.equal(settlement.schemaVersion, 2);
+  assert.equal(settlement.schemaVersion, 3);
   assert.ok(settlement.definition);
   assert.ok(settlement.state);
   assert.ok(settlement.links);
@@ -24,6 +23,56 @@ test("normalizer clamps level and normalizes CSV-compatible arrays", () => {
   assert.equal(settlement.definition.identity.level, 25);
   assert.deepEqual(settlement.definition.identity.traits, ["trade", "logging"]);
   assert.deepEqual(settlement.definition.population.languages, ["Common", "Dwarven"]);
+});
+
+test("market rule selectors and effects normalize canonically", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      economy: {
+        categoryRules: [{
+          id: "weapons",
+          selector: {
+            itemTypes: "weapon, weapon",
+            traitsAny: ["dwarf", "firearm"],
+            rarities: ["uncommon", "bogus"]
+          },
+          effect: { type: "levelModifier", value: "4" }
+        }],
+        accessRules: [{
+          selector: { sourceKinds: ["spell", "bogus"], traditions: "arcane, occult" },
+          grant: "available"
+        }]
+      }
+    }
+  });
+  const rule = settlement.definition.economy.categoryRules[0];
+  assert.deepEqual(rule.selector.itemTypes, ["weapon"]);
+  assert.deepEqual(rule.selector.traitsAny, ["dwarf", "firearm"]);
+  assert.deepEqual(rule.selector.rarities, ["uncommon"]);
+  assert.equal(rule.effect.value, 4);
+  assert.deepEqual(settlement.definition.economy.accessRules[0].selector.sourceKinds, ["spell"]);
+});
+
+test("feature parameters normalize without storing localized preset prose", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      features: [{
+        id: "academy",
+        type: "magical-academy",
+        parameters: {
+          itemTypes: "weapon, armor",
+          traditions: "arcane, occult",
+          grantUncommonAccess: true
+        }
+      }]
+    }
+  });
+  const feature = settlement.definition.features[0];
+  assert.equal(feature.type, "magical-academy");
+  assert.deepEqual(feature.parameters.itemTypes, ["weapon", "armor"]);
+  assert.deepEqual(feature.parameters.traditions, ["arcane", "occult"]);
+  assert.equal(feature.parameters.grantUncommonAccess, true);
+  assert.equal(feature.name, "");
 });
 
 test("full editor demographics preserve structured ancestry and religion fields", () => {
@@ -53,6 +102,81 @@ test("full editor geography and authority values normalize safely", () => {
   assert.equal(settlement.definition.governance.hiddenAuthority.title, "Council");
 });
 
+
+test("ancestry percentages preserve fractional values", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      population: {
+        ancestries: [
+          { name: "Human", percentage: "62.5" },
+          { name: "Elf", percentage: 37.5 }
+        ]
+      }
+    }
+  });
+  assert.equal(settlement.definition.population.ancestries[0].percentage, 62.5);
+  assert.equal(settlement.definition.population.ancestries[1].percentage, 37.5);
+});
+
+
+
+
+test("legacy NaN ancestry percentages normalize to null", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      population: {
+        ancestries: [
+          { name: "Menschen", percentage: NaN },
+          { name: "Elfen", percentage: "NaN" }
+        ]
+      }
+    }
+  });
+
+  assert.equal(settlement.definition.population.ancestries[0].percentage, null);
+  assert.equal(settlement.definition.population.ancestries[1].percentage, null);
+});
+
+test("ancestry percentages accept German decimal comma input", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      population: {
+        ancestries: [
+          { name: "Menschen", percentage: "62,5" },
+          { name: "Elfen", percentage: "37.5" }
+        ]
+      }
+    }
+  });
+
+  assert.equal(settlement.definition.population.ancestries[0].percentage, 62.5);
+  assert.equal(settlement.definition.population.ancestries[1].percentage, 37.5);
+});
+
+test("normalizer repairs 0.3.1 JSON-array ancestry rows", () => {
+  const settlement = normalizeSettlement({
+    definition: {
+      population: {
+        ancestries: [{
+          id: '["human","elf","orc"]',
+          name: '["Menschen","Elfen","Orks"]',
+          percentage: '["50","30","20"]'
+        }]
+      }
+    }
+  });
+
+  assert.equal(settlement.definition.population.ancestries.length, 3);
+  assert.deepEqual(
+    settlement.definition.population.ancestries.map((entry) => entry.name),
+    ["Menschen", "Elfen", "Orks"]
+  );
+  assert.deepEqual(
+    settlement.definition.population.ancestries.map((entry) => entry.percentage),
+    [50, 30, 20]
+  );
+});
+
 test("validation warns but does not reject unusual settlement level", () => {
   const result = validateSettlement({
     definition: { identity: { name: "Odd Village", type: "village", level: 7 } }
@@ -70,6 +194,20 @@ test("validation warns if ancestry percentages exceed 100", () => {
   });
   assert.equal(result.valid, true);
   assert.ok(result.warnings.some((warning) => warning.code === "ancestry-percent-over-100"));
+});
+
+test("validation warns for incomplete rule-bearing feature presets", () => {
+  const result = validateSettlement({
+    definition: {
+      identity: { name: "Feature Town", type: "town", level: 5 },
+      features: [
+        { type: "artisan-city" },
+        { type: "magical-academy" }
+      ]
+    }
+  });
+  assert.ok(result.warnings.some((warning) => warning.code === "artisan-city-missing-category"));
+  assert.ok(result.warnings.some((warning) => warning.code === "magical-academy-missing-tradition"));
 });
 
 test("validation requires a name", () => {

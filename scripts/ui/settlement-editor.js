@@ -1,5 +1,9 @@
+
 import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
+import { createId } from "../schema/settlement-schema.js";
+import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
+import { debugLog } from "../utils/debug.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -8,6 +12,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     super(options);
     this.settlementId = settlementId;
     this._loaded = null;
+    this._ancestryDraft = null;
+    this._eventAbortController = null;
+    this._renderSequence = 0;
     this.activeTab = options.activeTab ?? "overview";
   }
 
@@ -15,7 +22,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     id: "pf2e-city-forge-editor",
     classes: ["pf2e-city-forge", "city-forge-editor"],
     tag: "form",
-    position: { width: 980, height: 820 },
+    position: { width: 1040, height: 860 },
     window: {
       title: "CITYFORGE.Editor.Title",
       icon: "fa-solid fa-landmark",
@@ -53,6 +60,14 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._loaded = row.settlement;
     const settlement = row.settlement;
+    this._ancestryDraft = ancestryDraftFromEntries(settlement.definition.population.ancestries);
+
+    debugLog("prepare-context", {
+      settlementId: this.settlementId,
+      revision: settlement.revision,
+      persistedAncestries: settlement.definition.population.ancestries,
+      draft: this._ancestryDraft
+    });
     const identity = settlement.definition.identity;
     const geography = settlement.definition.geography;
     const population = settlement.definition.population;
@@ -75,6 +90,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       isPopulation: this.activeTab === "population",
       isGovernance: this.activeTab === "governance",
       isEconomy: this.activeTab === "economy",
+      isFeatures: this.activeTab === "features",
       isThreats: this.activeTab === "threats",
       types: ["hamlet", "village", "town", "metropolis"].map((value) => ({
         value,
@@ -97,10 +113,10 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         total: population.total,
         languages: population.languages.join(", "),
         notes: population.notes,
-        ancestries: population.ancestries.map((entry) => ({
+        ancestries: this._ancestryDraft.map((entry) => ({
           id: entry.id,
           name: entry.name,
-          percentage: entry.percentage ?? ""
+          percentageValue: entry.percentage
         })),
         religions: population.religions.map((entry) => ({
           id: entry.id,
@@ -127,8 +143,12 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         exports: economy.exports.join(", "),
         notes: economy.notes,
         spellcastingEnabled: economy.services.spellcasting.enabled,
-        spellcastingMaxRank: economy.services.spellcasting.maxRank ?? Math.min(10, Math.max(0, Math.ceil((economy.baseLevel.value ?? identity.level) / 2)))
+        spellcastingMaxRank: economy.services.spellcasting.maxRank ?? Math.min(10, Math.max(0, Math.ceil((economy.baseLevel.value ?? identity.level) / 2))),
+        marketRules: economy.categoryRules.map(prepareMarketRule),
+        accessRules: economy.accessRules.map(prepareAccessRule)
       },
+      features: settlement.definition.features.map(prepareFeature),
+      featurePresetOptions: featureTypeOptions(""),
       economyBaseModes: [
         { value: "settlement", label: game.i18n.localize("CITYFORGE.Economy.BaseSettlement"), selected: economy.baseLevel.mode === "settlement" },
         { value: "fixed", label: game.i18n.localize("CITYFORGE.Economy.BaseFixed"), selected: economy.baseLevel.mode === "fixed" }
@@ -144,7 +164,11 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         makeRarityField("rarityUnique", "unique", economy.availability.unique)
       ],
       hasWarnings: validation.warnings.length > 0,
-      warnings: validation.warnings.map(localizeWarning)
+      warnings: validation.warnings.map(localizeWarning),
+      ruleEffectOptions: marketRuleEffectOptions("levelModifier"),
+      availabilityOptions: availabilityOptions("available"),
+      accessGrantOptions: accessGrantOptions("available"),
+      featureTypeOptions: featureTypeOptions("custom")
     };
   }
 
@@ -152,6 +176,26 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     await super._onRender(context, options);
     const root = this.element;
     if (!root) return;
+
+    this._renderSequence += 1;
+
+    // ApplicationV2 can reuse the same root element between renders.
+    // Abort previous listeners before binding new ones, otherwise one click
+    // is handled once per prior render.
+    this._eventAbortController?.abort();
+    this._eventAbortController = new AbortController();
+    const { signal } = this._eventAbortController;
+
+    debugLog("render-bind", {
+      settlementId: this.settlementId,
+      renderSequence: this._renderSequence,
+      ancestryRowCount: root.querySelectorAll(".cf-ancestry-row").length,
+      renderedAncestries: [...root.querySelectorAll(".cf-ancestry-row")].map((row) => ({
+        id: row.querySelector("[data-cf-ancestry-id]")?.value ?? "",
+        name: row.querySelector("[data-cf-ancestry-name]")?.value ?? "",
+        percentage: row.querySelector("[data-cf-ancestry-percentage]")?.value ?? ""
+      }))
+    });
 
     root.addEventListener("click", (event) => {
       const tab = event.target.closest("[data-cf-tab]");
@@ -164,27 +208,63 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       const add = event.target.closest("[data-cf-add-row]");
       if (add) {
         event.preventDefault();
+        debugLog("add-click", {
+          kind: add.dataset.cfAddRow,
+          renderSequence: this._renderSequence,
+          beforeRows: root.querySelectorAll(".cf-ancestry-row").length
+        });
         this._appendRow(add.dataset.cfAddRow);
+        return;
+      }
+
+      const addFeature = event.target.closest("[data-cf-add-feature]");
+      if (addFeature) {
+        event.preventDefault();
+        this._appendFeature();
         return;
       }
 
       const remove = event.target.closest("[data-cf-remove-row]");
       if (remove) {
         event.preventDefault();
-        remove.closest(".cf-repeat-row")?.remove();
+        const removedAncestry = Boolean(remove.closest(".cf-ancestry-row"));
+        remove.closest(".cf-repeat-row, .cf-rule-card, .cf-feature-card")?.remove();
+        if (removedAncestry) {
+          this._syncAncestryDraftFromDOM("remove-row");
+        }
       }
-    });
+    }, { signal });
+
+    root.addEventListener("input", (event) => {
+      if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
+        this._syncAncestryDraftFromDOM("input");
+      }
+    }, { signal });
+
+    root.addEventListener("change", (event) => {
+      if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
+        this._syncAncestryDraftFromDOM("change");
+      }
+
+      const effect = event.target.closest("[name='marketRuleEffectType']");
+      if (effect) this._syncMarketRuleRow(effect.closest(".cf-market-rule-row"));
+
+      const featureType = event.target.closest("[name='featureType']");
+      if (featureType) this._syncFeatureRow(featureType.closest(".cf-feature-row"));
+    }, { signal });
 
     for (const selector of ["[name='name']", "[name='level']", "[name='type']", "[name='populationTotal']"]) {
-      root.querySelector(selector)?.addEventListener("input", () => this._syncHeaderPreview());
-      root.querySelector(selector)?.addEventListener("change", () => this._syncHeaderPreview());
+      root.querySelector(selector)?.addEventListener("input", () => this._syncHeaderPreview(), { signal });
+      root.querySelector(selector)?.addEventListener("change", () => this._syncHeaderPreview(), { signal });
     }
 
-    root.querySelector("[name='economyBaseMode']")?.addEventListener("change", () => this._syncConditionalFields());
-    root.querySelector("[name='spellcastingEnabled']")?.addEventListener("change", () => this._syncConditionalFields());
-    root.querySelector("[name='spellcastingMode']")?.addEventListener("change", () => this._syncConditionalFields());
+    root.querySelector("[name='economyBaseMode']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
+    root.querySelector("[name='spellcastingEnabled']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
+    root.querySelector("[name='spellcastingMode']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
 
     this._syncConditionalFields();
+    for (const row of root.querySelectorAll(".cf-market-rule-row")) this._syncMarketRuleRow(row);
+    for (const row of root.querySelectorAll(".cf-feature-row")) this._syncFeatureRow(row);
   }
 
   _activateTab(tabId) {
@@ -205,7 +285,64 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     const list = this.element.querySelector(`[data-cf-list='${kind}']`);
     if (!template || !list) return;
     list.append(template.content.cloneNode(true));
-    list.querySelector(".cf-repeat-row:last-child input, .cf-repeat-row:last-child textarea")?.focus();
+    const row = list.lastElementChild;
+
+    if (kind === "marketRule") {
+      const id = row?.querySelector("[name='marketRuleId']");
+      if (id) id.value = createId("market-rule");
+      this._syncMarketRuleRow(row);
+    }
+    if (kind === "accessRule") {
+      const id = row?.querySelector("[name='accessRuleId']");
+      if (id) id.value = createId("access-rule");
+    }
+    if (kind === "ancestry") {
+      const id = row?.querySelector("[data-cf-ancestry-id]");
+      if (id) id.value = createId("ancestry");
+      this._syncAncestryDraftFromDOM("add-row");
+      debugLog("add-result", {
+        renderSequence: this._renderSequence,
+        afterRows: this.element.querySelectorAll(".cf-ancestry-row").length,
+        draft: this._ancestryDraft
+      });
+    }
+
+    row?.querySelector("input, textarea, select")?.focus();
+  }
+
+  _appendFeature() {
+    const preset = this.element.querySelector("[data-cf-feature-preset]")?.value || "custom";
+    const template = this.element.querySelector("template[data-cf-template='feature']");
+    const list = this.element.querySelector("[data-cf-list='feature']");
+    if (!template || !list) return;
+    list.append(template.content.cloneNode(true));
+    const row = list.lastElementChild;
+    const id = row?.querySelector("[name='featureId']");
+    const type = row?.querySelector("[name='featureType']");
+    if (id) id.value = createId("feature");
+    if (type) type.value = preset;
+    this._syncFeatureRow(row);
+    row?.querySelector("[name='featureName']")?.focus();
+  }
+
+  _syncAncestryDraftFromDOM(stage = "sync") {
+    const root = this.element;
+    if (!root) return;
+
+    const domRows = [...root.querySelectorAll(".cf-ancestry-row")].map((row) => ({
+      id: row.querySelector("[data-cf-ancestry-id]")?.value || createId("ancestry"),
+      name: row.querySelector("[data-cf-ancestry-name]")?.value ?? "",
+      percentage: row.querySelector("[data-cf-ancestry-percentage]")?.value ?? ""
+    }));
+
+    this._ancestryDraft = domRows;
+
+    debugLog(`draft-${stage}`, {
+      settlementId: this.settlementId,
+      renderSequence: this._renderSequence,
+      domRows,
+      draft: this._ancestryDraft
+    });
   }
 
   _syncHeaderPreview() {
@@ -235,6 +372,24 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     if (rank) rank.disabled = !enabled || mode?.value !== "fixed";
   }
 
+  _syncMarketRuleRow(row) {
+    if (!row) return;
+    const type = row.querySelector("[name='marketRuleEffectType']")?.value ?? "levelModifier";
+    row.querySelector("[data-cf-rule-value='numeric']")?.classList.toggle("is-hidden", type === "availability");
+    row.querySelector("[data-cf-rule-value='availability']")?.classList.toggle("is-hidden", type !== "availability");
+  }
+
+  _syncFeatureRow(row) {
+    if (!row) return;
+    const type = row.querySelector("[name='featureType']")?.value ?? "custom";
+    for (const field of row.querySelectorAll("[data-cf-feature-for]")) {
+      const types = String(field.dataset.cfFeatureFor ?? "").split(/\s+/).filter(Boolean);
+      field.classList.toggle("is-hidden", !types.includes(type));
+    }
+    const preset = row.querySelector("[data-cf-feature-preset-text]");
+    if (preset) preset.textContent = game.i18n.localize(`CITYFORGE.FeatureTypes.${type}`);
+  }
+
   static async _onSubmit(_event, _form, formData) {
     if (!this._loaded) return;
     const raw = Object.fromEntries(formData.entries());
@@ -256,7 +411,18 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.population.total = Number(raw.populationTotal ?? 0);
     next.definition.population.languages = splitCsv(raw.languages);
     next.definition.population.notes = raw.populationNotes ?? "";
-    next.definition.population.ancestries = collectAncestries(this.element);
+
+    const ancestryDraftBeforeSave = structuredClone(this._ancestryDraft ?? []);
+    const ancestryNormalizedForSave = ancestriesFromDraft(ancestryDraftBeforeSave, createId);
+
+    debugLog("submit-before-validation", {
+      settlementId: this.settlementId,
+      revision: this._loaded.revision,
+      draft: ancestryDraftBeforeSave,
+      normalizedForSave: ancestryNormalizedForSave
+    });
+
+    next.definition.population.ancestries = ancestryNormalizedForSave;
     next.definition.population.religions = collectReligions(this.element);
 
     next.definition.governance.form = raw.governanceForm ?? "";
@@ -273,6 +439,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.governance.description = raw.governanceDescription ?? "";
 
     next.definition.threats = collectThreats(this.element);
+    next.definition.features = collectFeatures(this.element);
 
     next.definition.economy.baseLevel.mode = raw.economyBaseMode === "fixed" ? "fixed" : "settlement";
     next.definition.economy.baseLevel.value = raw.economyBaseMode === "fixed" ? Number(raw.economyBaseValue ?? 0) : null;
@@ -285,6 +452,8 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.economy.availability.uncommon = raw.rarityUncommon ?? "restricted";
     next.definition.economy.availability.rare = raw.rarityRare ?? "unavailable";
     next.definition.economy.availability.unique = raw.rarityUnique ?? "unavailable";
+    next.definition.economy.categoryRules = collectMarketRules(this.element);
+    next.definition.economy.accessRules = collectAccessRules(this.element);
     next.definition.economy.services.spellcasting.enabled = Boolean(this.element.querySelector("[name='spellcastingEnabled']")?.checked);
     next.definition.economy.services.spellcasting.mode = raw.spellcastingMode === "fixed" ? "fixed" : "derived";
     next.definition.economy.services.spellcasting.maxRank = raw.spellcastingMode === "fixed" ? Number(raw.spellcastingMaxRank ?? 0) : null;
@@ -295,7 +464,26 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       return;
     }
 
+    debugLog("submit-after-validation", {
+      settlementId: this.settlementId,
+      validatedAncestries: validation.settlement.definition.population.ancestries
+    });
+
     const updated = await SettlementService.update(this.settlementId, validation.settlement);
+
+    debugLog("submit-update-return", {
+      settlementId: this.settlementId,
+      revision: updated.settlement.revision,
+      updatedAncestries: updated.settlement.definition.population.ancestries
+    });
+
+    const persistedCheck = await SettlementService.get(this.settlementId);
+    debugLog("submit-persisted-readback", {
+      settlementId: this.settlementId,
+      revision: persistedCheck?.settlement?.revision ?? null,
+      persistedAncestries: persistedCheck?.settlement?.definition?.population?.ancestries ?? null
+    });
+
     this._loaded = updated.settlement;
     ui.notifications.info(game.i18n.localize("CITYFORGE.Notifications.Saved"));
     await this.render({ force: true });
@@ -309,6 +497,7 @@ function makeTabs(activeTab) {
     ["population", "fa-solid fa-people-group", "CITYFORGE.Tabs.Population"],
     ["governance", "fa-solid fa-landmark", "CITYFORGE.Tabs.Governance"],
     ["economy", "fa-solid fa-coins", "CITYFORGE.Tabs.Economy"],
+    ["features", "fa-solid fa-sparkles", "CITYFORGE.Tabs.Features"],
     ["threats", "fa-solid fa-triangle-exclamation", "CITYFORGE.Tabs.Threats"]
   ].map(([id, icon, key]) => ({
     id,
@@ -316,6 +505,51 @@ function makeTabs(activeTab) {
     label: game.i18n.localize(key),
     active: id === activeTab
   }));
+}
+
+function prepareMarketRule(entry) {
+  return {
+    ...entry,
+    numericValue: entry.effect.type === "availability" ? 0 : entry.effect.value,
+    effectOptions: marketRuleEffectOptions(entry.effect.type),
+    availabilityOptions: availabilityOptions(entry.effect.type === "availability" ? entry.effect.value : "available"),
+    selector: prepareSelector(entry.selector)
+  };
+}
+
+function prepareAccessRule(entry) {
+  return {
+    ...entry,
+    grantOptions: accessGrantOptions(entry.grant),
+    selector: prepareSelector(entry.selector)
+  };
+}
+
+function prepareSelector(selector) {
+  return {
+    sourceKinds: selector.sourceKinds.join(", "),
+    itemTypes: selector.itemTypes.join(", "),
+    categories: selector.categories.join(", "),
+    groups: selector.groups.join(", "),
+    traitsAny: selector.traitsAny.join(", "),
+    traitsAll: selector.traitsAll.join(", "),
+    rarities: selector.rarities.join(", "),
+    itemUuids: selector.itemUuids.join(", "),
+    traditions: selector.traditions.join(", "),
+    slugs: selector.slugs.join(", ")
+  };
+}
+
+function prepareFeature(feature) {
+  return {
+    ...feature,
+    typeOptions: featureTypeOptions(feature.type),
+    itemTypes: feature.parameters.itemTypes.join(", "),
+    categories: feature.parameters.categories.join(", "),
+    traditions: feature.parameters.traditions.join(", "),
+    religion: feature.parameters.religion,
+    grantUncommonAccess: feature.parameters.grantUncommonAccess
+  };
 }
 
 function religionStatusOptions(selectedValue = "common") {
@@ -334,16 +568,40 @@ function wealthOptions(selectedValue = "normal") {
   }));
 }
 
-function splitCsv(value) {
-  return String(value ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+function marketRuleEffectOptions(selectedValue) {
+  return ["levelModifier", "maxLevel", "availability", "priceMultiplier"].map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.RuleEffects.${value}`),
+    selected: value === selectedValue
+  }));
 }
 
-function collectAncestries(root) {
-  return [...root.querySelectorAll(".cf-ancestry-row")].map((row) => ({
-    id: row.querySelector("[name='ancestryId']")?.value ?? "",
-    name: row.querySelector("[name='ancestryName']")?.value ?? "",
-    percentage: row.querySelector("[name='ancestryPercentage']")?.value ?? ""
-  })).filter((entry) => entry.name.trim());
+function availabilityOptions(selectedValue) {
+  return ["available", "restricted", "unavailable"].map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.Availability.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function accessGrantOptions(selectedValue) {
+  return ["available", "restricted"].map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.Availability.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function featureTypeOptions(selectedValue) {
+  return ["learned", "magical-academy", "religious-bias", "artisan-city", "artists-haven", "custom"].map((value) => ({
+    value,
+    label: game.i18n.localize(`CITYFORGE.FeatureTypes.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function splitCsv(value) {
+  return String(value ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
 }
 
 function collectReligions(root) {
@@ -362,6 +620,68 @@ function collectThreats(root) {
   })).filter((entry) => entry.name.trim() || entry.description.trim());
 }
 
+function collectMarketRules(root) {
+  return [...root.querySelectorAll(".cf-market-rule-row")].map((row) => {
+    const type = row.querySelector("[name='marketRuleEffectType']")?.value ?? "levelModifier";
+    const numeric = row.querySelector("[name='marketRuleNumericValue']")?.value ?? 0;
+    const availability = row.querySelector("[name='marketRuleAvailabilityValue']")?.value ?? "available";
+    return {
+      id: row.querySelector("[name='marketRuleId']")?.value || createId("market-rule"),
+      enabled: row.querySelector("[name='marketRuleEnabled']")?.checked !== false,
+      label: row.querySelector("[name='marketRuleLabel']")?.value ?? "",
+      selector: collectSelector(row, "marketRule"),
+      effect: {
+        type,
+        value: type === "availability" ? availability : Number(numeric)
+      },
+      source: { type: "manual", id: null }
+    };
+  });
+}
+
+function collectAccessRules(root) {
+  return [...root.querySelectorAll(".cf-access-rule-row")].map((row) => ({
+    id: row.querySelector("[name='accessRuleId']")?.value || createId("access-rule"),
+    enabled: row.querySelector("[name='accessRuleEnabled']")?.checked !== false,
+    label: row.querySelector("[name='accessRuleLabel']")?.value ?? "",
+    selector: collectSelector(row, "accessRule"),
+    grant: row.querySelector("[name='accessRuleGrant']")?.value ?? "available",
+    source: { type: "manual", id: null }
+  }));
+}
+
+function collectSelector(row, prefix) {
+  return {
+    sourceKinds: splitCsv(row.querySelector(`[name='${prefix}SourceKinds']`)?.value),
+    itemTypes: splitCsv(row.querySelector(`[name='${prefix}ItemTypes']`)?.value),
+    categories: splitCsv(row.querySelector(`[name='${prefix}Categories']`)?.value),
+    groups: splitCsv(row.querySelector(`[name='${prefix}Groups']`)?.value),
+    traitsAny: splitCsv(row.querySelector(`[name='${prefix}TraitsAny']`)?.value),
+    traitsAll: splitCsv(row.querySelector(`[name='${prefix}TraitsAll']`)?.value),
+    rarities: splitCsv(row.querySelector(`[name='${prefix}Rarities']`)?.value),
+    itemUuids: splitCsv(row.querySelector(`[name='${prefix}ItemUuids']`)?.value),
+    traditions: splitCsv(row.querySelector(`[name='${prefix}Traditions']`)?.value),
+    slugs: splitCsv(row.querySelector(`[name='${prefix}Slugs']`)?.value)
+  };
+}
+
+function collectFeatures(root) {
+  return [...root.querySelectorAll(".cf-feature-row")].map((row) => ({
+    id: row.querySelector("[name='featureId']")?.value || createId("feature"),
+    enabled: row.querySelector("[name='featureEnabled']")?.checked !== false,
+    type: row.querySelector("[name='featureType']")?.value ?? "custom",
+    name: row.querySelector("[name='featureName']")?.value ?? "",
+    description: row.querySelector("[name='featureDescription']")?.value ?? "",
+    parameters: {
+      itemTypes: splitCsv(row.querySelector("[name='featureItemTypes']")?.value),
+      categories: [],
+      traditions: splitCsv(row.querySelector("[name='featureTraditions']")?.value),
+      religion: row.querySelector("[name='featureReligion']")?.value ?? "",
+      grantUncommonAccess: row.querySelector("[name='featureGrantUncommonAccess']")?.checked === true
+    }
+  }));
+}
+
 function makeRarityField(name, rarity, selectedValue) {
   return {
     name,
@@ -378,6 +698,8 @@ function localizeWarning(warning) {
   switch (warning.code) {
     case "unusual-level-for-type": return game.i18n.localize("CITYFORGE.Validation.UnusualLevel");
     case "ancestry-percent-over-100": return game.i18n.format("CITYFORGE.Validation.AncestryPercentOver100", { total: warning.actual });
+    case "artisan-city-missing-category": return game.i18n.localize("CITYFORGE.Validation.ArtisanMissingCategory");
+    case "magical-academy-missing-tradition": return game.i18n.localize("CITYFORGE.Validation.AcademyMissingTradition");
     default: return warning.code;
   }
 }

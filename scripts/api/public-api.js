@@ -11,6 +11,9 @@ export function createPublicAPI() {
     schemaVersion: SCHEMA_VERSION,
     capabilities: Object.freeze({
       economy: true,
+      economyRules: true,
+      accessRules: true,
+      features: true,
       locations: false,
       state: true,
       embeddedEditor: false
@@ -36,6 +39,13 @@ export function createPublicAPI() {
       async getMarkets(settlementId) {
         const row = await SettlementService.get(settlementId);
         return row ? EconomyService.listMarkets(row.settlement) : [];
+      },
+      async evaluate(settlementId, subject, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? EconomyService.evaluate(row.settlement, subject, options) : null;
+      },
+      evaluateContext(context, subject) {
+        return EconomyService.evaluateContext(context, subject);
       }
     }),
     validation: Object.freeze({

@@ -194,3 +194,153 @@
   .cf-repeat-grid-ancestry label:nth-of-type(2), .cf-repeat-grid-religion label:nth-of-type(2) { grid-column: 1; }
   .cf-repeat-grid-ancestry .cf-icon-button, .cf-repeat-grid-religion .cf-icon-button { grid-column: 2; grid-row: 1; }
 }
+
+
+/* 0.3.0: economy rules, access rules, and settlement features */
+.cf-rule-list,
+.cf-feature-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.cf-rule-card,
+.cf-feature-card {
+  border: 1px solid color-mix(in srgb, var(--cf-border) 82%, transparent);
+  border-radius: 9px;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--cf-soft) 48%, transparent);
+}
+
+.cf-rule-main-grid {
+  display: grid;
+  grid-template-columns: 8.4rem minmax(10rem, 1.4fr) minmax(10rem, 1fr) minmax(8rem, 0.7fr) 2.15rem;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.cf-access-main-grid {
+  display: grid;
+  grid-template-columns: 8.4rem minmax(12rem, 1.6fr) minmax(10rem, 0.8fr) 2.15rem;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.cf-rule-main-grid label,
+.cf-access-main-grid label,
+.cf-feature-main-grid label,
+.cf-feature-parameters label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.cf-selector-details {
+  margin-top: 0.65rem;
+  border-top: 1px solid color-mix(in srgb, var(--cf-border) 62%, transparent);
+  padding-top: 0.55rem;
+}
+
+.cf-selector-details summary {
+  cursor: pointer;
+  opacity: 0.72;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+.cf-selector-details[open] summary {
+  color: var(--cf-accent);
+  opacity: 1;
+}
+
+.cf-feature-add {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cf-feature-add select {
+  min-width: 15rem;
+}
+
+.cf-feature-main-grid {
+  display: grid;
+  grid-template-columns: 8.4rem minmax(12rem, 0.9fr) minmax(12rem, 1.4fr) 2.15rem;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.cf-feature-preset-name {
+  margin: 0.65rem 0 0.5rem;
+  color: var(--cf-accent);
+  font-size: 0.82rem;
+}
+
+.cf-feature-parameters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .cf-rule-main-grid {
+    grid-template-columns: 7.5rem minmax(10rem, 1fr) minmax(9rem, 1fr) 2.15rem;
+  }
+
+  .cf-rule-main-grid > label[data-cf-rule-value] {
+    grid-column: 2 / 4;
+  }
+
+  .cf-access-main-grid {
+    grid-template-columns: 7.5rem minmax(10rem, 1fr) minmax(9rem, 1fr) 2.15rem;
+  }
+
+  .cf-feature-main-grid {
+    grid-template-columns: 7.5rem minmax(10rem, 1fr) minmax(10rem, 1fr) 2.15rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .cf-rule-main-grid,
+  .cf-access-main-grid,
+  .cf-feature-main-grid {
+    grid-template-columns: 1fr 2.15rem;
+  }
+
+  .cf-rule-main-grid > label,
+  .cf-access-main-grid > label,
+  .cf-feature-main-grid > label {
+    grid-column: 1;
+  }
+
+  .cf-rule-main-grid .cf-icon-button,
+  .cf-access-main-grid .cf-icon-button,
+  .cf-feature-main-grid .cf-icon-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cf-rule-main-grid > label[data-cf-rule-value] {
+    grid-column: 1;
+  }
+
+  .cf-feature-parameters {
+    grid-template-columns: 1fr;
+  }
+
+  .cf-feature-add {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .cf-feature-add select {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}

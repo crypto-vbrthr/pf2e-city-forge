@@ -4,6 +4,15 @@ import { createPublicAPI } from "./api/public-api.js";
 let api = null;
 
 Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "debugLogging", {
+    name: "CITYFORGE.Settings.DebugLogging.Name",
+    hint: "CITYFORGE.Settings.DebugLogging.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
   api = createPublicAPI();
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = api;

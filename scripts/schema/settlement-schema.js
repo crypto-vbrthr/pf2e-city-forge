@@ -7,26 +7,9 @@ export const SETTLEMENT_TYPES = Object.freeze({
   metropolis: { min: 8, max: null }
 });
 
-export const RARITY_MODES = Object.freeze([
-  "available",
-  "restricted",
-  "unavailable"
-]);
-
-export const RELIGION_STATUSES = Object.freeze([
-  "prominent",
-  "common",
-  "minor",
-  "forbidden"
-]);
-
-export const WEALTH_LEVELS = Object.freeze([
-  "poor",
-  "modest",
-  "normal",
-  "prosperous",
-  "wealthy"
-]);
+export const RARITY_MODES = Object.freeze(["available", "restricted", "unavailable"]);
+export const RELIGION_STATUSES = Object.freeze(["prominent", "common", "minor", "forbidden"]);
+export const WEALTH_LEVELS = Object.freeze(["poor", "modest", "normal", "prosperous", "wealthy"]);
 
 export function createId(prefix = "cf") {
   const random = globalThis.crypto?.randomUUID?.();
@@ -84,10 +67,7 @@ export function createDefaultSettlement(overrides = {}) {
         notes: ""
       },
       economy: {
-        baseLevel: {
-          mode: "settlement",
-          value: null
-        },
+        baseLevel: { mode: "settlement", value: null },
         wealth: "normal",
         industries: [],
         imports: [],
@@ -150,7 +130,6 @@ export function createAuthority(overrides = {}) {
 export function deepMerge(target, source) {
   if (!source || typeof source !== "object") return structuredCloneSafe(target);
   const out = structuredCloneSafe(target);
-
   for (const [key, value] of Object.entries(source)) {
     if (Array.isArray(value)) out[key] = structuredCloneSafe(value);
     else if (value && typeof value === "object" && !Array.isArray(value)) {

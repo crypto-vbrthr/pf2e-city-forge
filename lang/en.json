@@ -22,7 +22,8 @@
       "Population": "Population",
       "Governance": "Government",
       "Economy": "Economy",
-      "Threats": "Threats"
+      "Threats": "Threats",
+      "Features": "Features"
     },
     "Actions": {
       "New": "New settlement",
@@ -50,7 +51,8 @@
       "Population": "Population",
       "Governance": "Government & power",
       "Economy": "Economy",
-      "Threats": "Threats"
+      "Threats": "Threats",
+      "Features": "Settlement Features"
     },
     "Help": {
       "Identity": "The core values by which the settlement is identified in the game world.",
@@ -58,7 +60,8 @@
       "Population": "Total population plus important ancestries, languages, and religions.",
       "Governance": "The visible government and, when appropriate, the power that actually holds influence behind it.",
       "Economy": "The settlement's economic definition from which other modules can derive a read-only context.",
-      "Threats": "Persistent or recurring dangers that are part of the settlement's profile."
+      "Threats": "Persistent or recurring dangers that are part of the settlement's profile.",
+      "Features": "Rules-facing settlement distinctions. Some features automatically compile into derived economy or access rules."
     },
     "Fields": {
       "Name": "Name",
@@ -93,7 +96,20 @@
       "EconomyNotes": "Economy notes",
       "SpellcastingEnabled": "Spellcasting services available",
       "SpellcastingMode": "Maximum spell rank",
-      "SpellcastingMaxRank": "Fixed spell rank"
+      "SpellcastingMaxRank": "Fixed spell rank",
+      "Enabled": "Enabled",
+      "RuleLabel": "Label",
+      "RuleEffect": "Effect",
+      "RuleValue": "Value",
+      "AccessGrant": "Access Result",
+      "FeatureType": "Feature Type",
+      "FeatureName": "Custom Name",
+      "FeatureDescription": "Custom Description",
+      "FeatureCategories": "Item Categories",
+      "FeatureTraditions": "Magical Traditions",
+      "FeatureReligion": "Religion / Deity",
+      "FeatureGrantUncommonAccess": "Treat uncommon spells and rituals as available",
+      "FeatureItemTypes": "Item Types"
     },
     "Placeholders": {
       "Csv": "Separate multiple entries with commas",
@@ -126,7 +142,12 @@
       "SpellcastingHelp": "By default, maximum spell rank is derived from the economic baseline level.",
       "SpellcastingDerived": "Derive from level",
       "SpellcastingFixed": "Use fixed rank",
-      "FutureNote": "Category rules, access rules, and special sub-markets arrive with the Economy & Features expansion."
+      "MarketRules": "Market Rules",
+      "MarketRulesHelp": "Selector-based rules alter effective maximum level, availability, or a consumer-facing price factor. Empty selectors match everything.",
+      "AccessRules": "Access Rules",
+      "AccessRulesHelp": "Access rules can open matching uncommon or otherwise restricted content for this settlement.",
+      "SelectorHeading": "Target Selector",
+      "ProviderNote": "Rules are stored neutrally and exposed through the Economy Context. The actual Market Forge integration remains a separate provider so City Forge never depends on Market Forge."
     },
     "Wealth": {
       "poor": "Poor",
@@ -152,7 +173,9 @@
     },
     "Validation": {
       "UnusualLevel": "The selected level is outside the usual range for this settlement type. This is allowed.",
-      "AncestryPercentOver100": "The listed ancestry shares add up to {total}%. Values above 100% are probably unintended."
+      "AncestryPercentOver100": "The listed ancestry shares add up to {total}%. Values above 100% are probably unintended.",
+      "ArtisanMissingCategory": "The Artisan City feature has no item category yet.",
+      "AcademyMissingTradition": "The Magical Academy feature has no magical tradition yet."
     },
     "Defaults": {
       "NewSettlement": "New Settlement"
@@ -170,6 +193,45 @@
       "InvalidSettlement": "The settlement data are invalid.",
       "NotFound": "The settlement could not be found.",
       "InvalidImport": "The file is not a valid City Forge import."
+    },
+    "RuleEffects": {
+      "levelModifier": "Level Modifier",
+      "maxLevel": "Set Maximum Level",
+      "availability": "Set Availability",
+      "priceMultiplier": "Price Multiplier"
+    },
+    "Selector": {
+      "SourceKinds": "Source Kinds",
+      "ItemTypes": "Item Types",
+      "Categories": "Categories",
+      "Groups": "Groups",
+      "TraitsAny": "Any of These Traits",
+      "TraitsAll": "All of These Traits",
+      "Rarities": "Rarities",
+      "Traditions": "Traditions",
+      "Slugs": "Slugs",
+      "ItemUuids": "Exact UUIDs"
+    },
+    "FeatureTypes": {
+      "learned": "Learned",
+      "magical-academy": "Magical Academy",
+      "religious-bias": "Religious Bias",
+      "artisan-city": "Artisan City",
+      "artists-haven": "Artists' Haven",
+      "custom": "Custom Feature"
+    },
+    "Features": {
+      "Presets": "Add Features",
+      "PresetsHelp": "The five PF2e example settlement features are available as structured presets; custom features remain possible.",
+      "OptionalOverride": "Optional; otherwise the feature type is shown",
+      "AutomationTitle": "Derived Rule Behavior",
+      "AutomationText": "Artisan City automatically contributes +4 levels for the chosen categories. Magical Academy can optionally grant uncommon spells and rituals of the chosen traditions. The remaining presets stay descriptive where the rules provide no unambiguous market effect."
+    },
+    "Settings": {
+      "DebugLogging": {
+        "Name": "Debug Logging",
+        "Hint": "Writes detailed ancestry-percentage diagnostics to the browser console. Enable only while troubleshooting."
+      }
     }
   }
 }

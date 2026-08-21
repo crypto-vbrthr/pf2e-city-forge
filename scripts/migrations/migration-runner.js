@@ -11,8 +11,9 @@ export class MigrationRunner {
 
     // 0 -> 1: initial public schema. Normalization supplies all missing fields.
     // 1 -> 2: structured full-editor values for geography, authorities,
-    //          ancestry percentages and religion statuses. Normalization is lossless
-    //          for v1 records and supplies the new optional fields.
+    //          ancestry percentages and religion statuses.
+    // 2 -> 3: canonical economy selectors/rules, access rules and typed
+    //          settlement features. Existing v2 arrays migrate losslessly.
     return normalizeSettlement({ ...input, schemaVersion: SCHEMA_VERSION });
   }
 }

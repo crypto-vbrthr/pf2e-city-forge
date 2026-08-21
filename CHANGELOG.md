@@ -1,49 +1,128 @@
 # Changelog
 
-## 0.2.0 - Full Settlement Editor
+## 0.3.7
 
-- Replaced the initial single-page form with a six-tab Settlement Editor.
-- Added complete identity editing with aliases, traits, image path and long description.
-- Added structured geography data for region, terrain, climate and notes.
-- Added structured ancestry entries with optional population percentages.
-- Added structured religion entries with prominent/common/minority/forbidden status.
-- Added official and hidden/actual authority fields to government data.
-- Expanded basic economy editing with wealth, industries, imports, exports, rarity availability, economy notes and spellcasting services.
-- Replaced comma-only threat editing with repeatable named threat records and descriptions.
-- Added live editor header summary for name, type, level and population.
-- Added conditional UI behavior for fixed market level and fixed spellcasting rank.
-- Added browser refresh hooks after settlement creation, update and deletion.
-- Advanced the settlement storage schema to v2 with automatic v1 migration.
-- Added validation warning when entered ancestry shares exceed 100%.
-- Kept Public API v1 and Economy Context v1 stable for future Market Forge integration.
-- Expanded DE/EN localization.
-- Expanded automated tests for migrations, structured demographics and the Full Settlement Editor.
+### Fixed
+- Fixed the actual ancestry-percentage display bug after the 0.3.6 diagnostics showed that values remained correct through draft, normalization, validation, repository update, persisted read-back, and context preparation.
+- The editor view model no longer exposes the percentage as the bare Handlebars identifier `percentage`.
+- The template now renders `percentageValue`, avoiding a collision with a globally registered Handlebars helper named `percentage` in the Foundry/PF2e environment.
+- This collision was why a valid persisted value such as `92` appeared as `NaN` only after the editor rerendered.
 
-## 0.1.2
+### Diagnostic
+- `render-bind` debug output now also includes the values actually present in the rendered ancestry inputs.
+- Debug logging remains optional and disabled by default.
 
-- Vertically centers the settlement name, type badge, level, and population chips within each browser card.
-- Makes the main clickable settlement area fill the complete card height, avoiding Foundry button-height styles pulling the content toward the top edge.
-- Adds a browser UI regression test for the full-height centered card content.
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- No persisted data migration is required.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
 
-## 0.1.1
+## 0.3.6
 
-Settlement Browser presentation polish.
+### Fixed
+- Prevents duplicate ApplicationV2 event listeners across rerenders by aborting the previous listener set before rebinding.
+- A single click on “Hinzufügen” now creates exactly one ancestry row regardless of how often the editor has previously rendered.
+- The multiple-row symptom is unrelated to previously deleted ancestry records; it was caused by accumulated render listeners.
 
-- Redesigned settlement rows as clearer cards with a dedicated place icon.
-- Left-aligned settlement identity and separated type, level, and population into compact badges.
-- Moved technical revision information out of the visible card body.
-- Added a clearer action divider and stronger hover/focus feedback.
-- Improved responsive layout for narrower browser windows.
+### Diagnostic
+- Added optional client-side `Debug-Protokollierung` / `Debug Logging` setting.
+- When enabled, ancestry diagnostics are logged with the prefix `[CityForge:AncestryDebug]`.
+- The log records persisted values on load, live DOM values, the edit buffer, normalized save data, validated data, update return data, and an immediate repository read-back after save.
+- This is intended to identify the exact stage at which the remaining percentage/NaN issue occurs in Foundry.
 
-## 0.1.0
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
 
-Initial City Forge foundation.
+## 0.3.5
 
-- Added settlement schema v1 and normalizer.
-- Added JournalEntry repository and migration framework.
-- Added Regions submenu entry and Settlement Browser.
-- Added first settlement editor.
-- Added read-only Economy Context API for future Market Forge integration.
-- Added JSON import/export.
-- Added German and English localization.
-- Added automated core contract tests.
+### Fixed
+- Ancestry names and percentages now use an application-owned edit buffer.
+- Percentage text is captured on every input/change event, before Foundry begins form submission processing.
+- Saving no longer reads ancestry percentages from `FormDataExtended` or from the form during the submit callback.
+- The edit buffer is normalized only at persistence time, preserving `25`, `25.5`, and `25,5` correctly.
+- Invalid legacy `NaN` values still render as blank and are removed when the settlement is saved.
+
+### Why this differs from 0.3.1–0.3.4
+- Earlier fixes still read the ancestry controls during the submit lifecycle.
+- 0.3.5 removes that dependency entirely: current ancestry values already exist in City Forge state before Submit is invoked.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
+
+## 0.3.4
+
+### Fixed
+- Ancestry percentage controls are now completely excluded from Foundry `FormDataExtended` processing.
+- Each ancestry row is collected directly through dedicated `data-cf-*` controls, so name, ID, and percentage cannot be collapsed or type-cast independently.
+- `NaN`, `"NaN"`, infinity-like values, blank values, and malformed percentage strings are normalized to an empty percentage instead of being rendered back to the UI.
+- Both German decimal commas and decimal dots remain supported.
+- New ancestry rows receive a stable ID immediately.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Existing malformed 0.3.1–0.3.3 percentage values are sanitized on load and permanently repaired on the next save.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
+
+## 0.3.3
+
+### Fixed
+- Population ancestry percentages no longer rely on Foundry's repeated `type=number` FormData handling.
+- Percentage values are read directly from their ancestry row in the submitted HTML form, preserving row-to-row alignment.
+- Percentage inputs now use locale-friendly decimal text input and accept both `25.5` and `25,5`.
+- Values are clamped to 0–100 during normalization.
+- Existing 0.3.1/0.3.2 ancestry repair remains in place.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
+
+## 0.3.2
+
+### Fixed
+- Repeated ancestry fields returned by Foundry's `FormDataExtended` are now expanded correctly when they arrive as a JSON-encoded array.
+- Ancestries no longer reopen as a single value such as `["Humans","Elves","Orcs"]`.
+- The 0.3.1 population-percentage persistence fix remains intact, including fractional percentages.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Existing malformed ancestry rows created by 0.3.1 are normalized on the next save when their value is a JSON array string.
+- Public API, Economy Context, and Market Forge integration contracts are unchanged.
+
+## 0.3.1
+
+### Fixed
+- Population ancestry percentages are now read from the submitted FormData and persist reliably across save/reopen cycles.
+- Percentage values are no longer truncated to integers; fractional shares are preserved.
+- Population percentage inputs explicitly support decimal values.
+
+### Compatibility
+- No schema bump: settlement schema remains v3.
+- Public API remains v1.
+- Economy context and Market Forge integration contracts are unchanged.
+
+## 0.3.0
+
+### Added
+- Canonical market-rule schema with reusable selectors.
+- Market effects for level modifiers, absolute maximum level, availability, and price multiplier.
+- Access-rule schema using the same selector contract.
+- Pure `MarketRuleEngine` with deterministic ordered evaluation.
+- Settlement feature presets: Learned, Magical Academy, Religious Bias, Artisan City, Artists' Haven, and Custom.
+- Feature compilation layer for market-relevant PF2e feature effects.
+- Economy editor sections for market rules and access rules.
+- Dedicated Features editor tab.
+- Public API helpers `economy.evaluate()` and `economy.evaluateContext()`.
+- Market-subject compatibility contract designed around the supplied Market Forge catalog-entry shape.
+- Schema v3 migration and expanded automated tests.
+
+### Changed
+- `EconomyService` now merges manual rules, feature-derived rules, state modifiers, and optional market overrides into one read-only context.
+- Public API remains v1 but advertises `economyRules`, `accessRules`, and `features` capabilities.
+- Economy context remains v1 and gains additive rule metadata plus compiled feature information.
+- Editor width increased slightly to accommodate structured rule editing.
+
+### Compatibility
+- Existing 0.1.x and 0.2.x settlement records migrate automatically.
+- Existing API v1 consumers that only read baseline level, rarity availability, rules, access rules, or spellcasting services remain compatible.

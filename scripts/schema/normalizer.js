@@ -7,9 +7,22 @@ import {
   createDefaultSettlement,
   createId
 } from "./settlement-schema.js";
+import {
+  ACCESS_GRANTS,
+  FEATURE_TYPES,
+  MARKET_RULE_EFFECT_TYPES,
+  MARKET_SOURCE_KINDS,
+  createAccessRule,
+  createMarketRule,
+  createMarketSelector,
+  createSettlementFeature,
+  createSpecialMarket
+} from "./economy-rules.js";
 import { SCHEMA_VERSION } from "../constants.js";
+import { parsePopulationPercentage } from "./population-utils.js";
 
 const STATE_VALUES = new Set(["very-poor", "poor", "normal", "good", "very-good"]);
+const RARITIES = new Set(["common", "uncommon", "rare", "unique"]);
 
 export function normalizeSettlement(input = {}) {
   const normalized = createDefaultSettlement(input);
@@ -45,6 +58,7 @@ export function normalizeSettlement(input = {}) {
   governance.description = string(governance.description);
 
   normalized.definition.threats = normalizeThreats(normalized.definition.threats);
+  normalized.definition.features = normalizeFeatures(normalized.definition.features);
 
   const economy = normalized.definition.economy;
   economy.baseLevel.mode = economy.baseLevel.mode === "fixed" ? "fixed" : "settlement";
@@ -53,6 +67,9 @@ export function normalizeSettlement(input = {}) {
   economy.industries = cleanStringArray(economy.industries);
   economy.imports = cleanStringArray(economy.imports);
   economy.exports = cleanStringArray(economy.exports);
+  economy.categoryRules = normalizeMarketRules(economy.categoryRules);
+  economy.accessRules = normalizeAccessRules(economy.accessRules);
+  economy.markets = normalizeMarkets(economy.markets);
   economy.notes = string(economy.notes);
 
   for (const rarity of ["common", "uncommon", "rare", "unique"]) {
@@ -66,6 +83,7 @@ export function normalizeSettlement(input = {}) {
   spellcasting.enabled = spellcasting.enabled !== false;
   spellcasting.maxRank = spellcasting.mode === "fixed" ? clampInt(spellcasting.maxRank, 0, 10) : null;
 
+  normalized.state.modifiers = normalizeMarketRules(normalized.state.modifiers);
   for (const key of ["prosperity", "supply", "security", "order", "mood", "health"]) {
     normalized.state[key] = STATE_VALUES.has(normalized.state[key]) ? normalized.state[key] : "normal";
   }
@@ -104,7 +122,142 @@ export function validateSettlement(input) {
     });
   }
 
+  for (const feature of settlement.definition.features) {
+    if (!feature.enabled) continue;
+    if (
+      feature.type === "artisan-city" &&
+      feature.parameters.itemTypes.length === 0 &&
+      feature.parameters.categories.length === 0
+    ) {
+      warnings.push({
+        path: `definition.features.${feature.id}`,
+        code: "artisan-city-missing-category",
+        featureId: feature.id
+      });
+    }
+    if (feature.type === "magical-academy" && feature.parameters.traditions.length === 0) {
+      warnings.push({
+        path: `definition.features.${feature.id}`,
+        code: "magical-academy-missing-tradition",
+        featureId: feature.id
+      });
+    }
+  }
+
   return { valid: errors.length === 0, errors, warnings, settlement };
+}
+
+export function normalizeMarketRules(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createMarketRule(entry && typeof entry === "object" ? entry : {});
+    const effectType = MARKET_RULE_EFFECT_TYPES.includes(base.effect?.type)
+      ? base.effect.type
+      : "levelModifier";
+
+    return {
+      ...base,
+      id: string(base.id).trim() || createId("market-rule"),
+      enabled: base.enabled !== false,
+      label: string(base.label).trim(),
+      selector: normalizeMarketSelector(base.selector),
+      effect: normalizeRuleEffect(effectType, base.effect?.value),
+      source: normalizeSource(base.source, "manual")
+    };
+  });
+}
+
+export function normalizeAccessRules(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createAccessRule(entry && typeof entry === "object" ? entry : {});
+    return {
+      ...base,
+      id: string(base.id).trim() || createId("access-rule"),
+      enabled: base.enabled !== false,
+      label: string(base.label).trim(),
+      selector: normalizeMarketSelector(base.selector),
+      grant: ACCESS_GRANTS.includes(base.grant) ? base.grant : "available",
+      source: normalizeSource(base.source, "manual")
+    };
+  });
+}
+
+export function normalizeMarketSelector(selector = {}) {
+  const base = createMarketSelector(selector && typeof selector === "object" ? selector : {});
+  return {
+    sourceKinds: cleanStringArray(base.sourceKinds).filter((entry) => MARKET_SOURCE_KINDS.includes(entry)),
+    itemTypes: cleanStringArray(base.itemTypes),
+    categories: cleanStringArray(base.categories),
+    groups: cleanStringArray(base.groups),
+    traitsAny: cleanStringArray(base.traitsAny),
+    traitsAll: cleanStringArray(base.traitsAll),
+    rarities: cleanStringArray(base.rarities).filter((entry) => RARITIES.has(entry)),
+    itemUuids: cleanStringArray(base.itemUuids),
+    traditions: cleanStringArray(base.traditions),
+    slugs: cleanStringArray(base.slugs)
+  };
+}
+
+export function normalizeFeatures(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createSettlementFeature(entry && typeof entry === "object" ? entry : {});
+    const type = FEATURE_TYPES.includes(base.type) ? base.type : "custom";
+    return {
+      ...base,
+      id: string(base.id).trim() || createId("feature"),
+      enabled: base.enabled !== false,
+      type,
+      name: string(base.name).trim(),
+      description: string(base.description),
+      parameters: {
+        itemTypes: cleanStringArray(base.parameters?.itemTypes),
+        categories: cleanStringArray(base.parameters?.categories),
+        traditions: cleanStringArray(base.parameters?.traditions),
+        religion: string(base.parameters?.religion).trim(),
+        grantUncommonAccess: base.parameters?.grantUncommonAccess === true
+      }
+    };
+  });
+}
+
+export function normalizeMarkets(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createSpecialMarket(entry && typeof entry === "object" ? entry : {});
+    return {
+      ...base,
+      id: string(base.id).trim() || createId("market"),
+      name: string(base.name).trim(),
+      enabled: base.enabled !== false,
+      inheritSettlementEconomy: base.inheritSettlementEconomy !== false,
+      rules: normalizeMarketRules(base.rules),
+      accessRules: normalizeAccessRules(base.accessRules)
+    };
+  }).filter((entry) => entry.name);
+}
+
+function normalizeRuleEffect(type, rawValue) {
+  switch (type) {
+    case "maxLevel":
+      return { type, value: clampInt(rawValue, 0, 30) };
+    case "availability":
+      return { type, value: RARITY_MODES.includes(rawValue) ? rawValue : "available" };
+    case "priceMultiplier":
+      return { type, value: clampNumber(rawValue, 0, 10, 1) };
+    case "levelModifier":
+    default:
+      return { type: "levelModifier", value: clampInt(rawValue, -25, 25) };
+  }
+}
+
+function normalizeSource(value, fallbackType) {
+  if (!value || typeof value !== "object") return { type: fallbackType, id: null };
+  return {
+    type: string(value.type).trim() || fallbackType,
+    id: value.id == null ? null : string(value.id).trim() || null
+  };
 }
 
 function normalizeAuthority(value) {
@@ -119,20 +272,64 @@ function normalizeAuthority(value) {
 
 function normalizeAncestries(entries) {
   if (!Array.isArray(entries)) return [];
-  return entries.map((entry) => {
-    if (typeof entry === "string") {
-      const name = entry.trim();
-      return { id: slugOrId(name, "ancestry"), name, percentage: null };
-    }
-    const name = string(entry?.name || entry?.id).trim();
-    const percentage = optionalClampInt(entry?.percentage, 0, 100);
-    return {
+
+  return entries
+    .flatMap(expandAncestryEntry)
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const name = entry.trim();
+        return { id: slugOrId(name, "ancestry"), name, percentage: null };
+      }
+
+      const name = string(entry?.name || entry?.id).trim();
+      const percentage = parsePopulationPercentage(entry?.percentage);
+      return {
+        ...entry,
+        id: string(entry?.id).trim() || slugOrId(name, "ancestry"),
+        name,
+        percentage
+      };
+    })
+    .filter((entry) => entry.id || entry.name);
+}
+
+function expandAncestryEntry(entry) {
+  if (typeof entry === "string") {
+    const parsed = parseJsonArray(entry);
+    return parsed ?? [entry];
+  }
+
+  if (!entry || typeof entry !== "object") return [];
+
+  const names = parseJsonArray(entry.name);
+  const ids = parseJsonArray(entry.id);
+  const percentages = parseJsonArray(entry.percentage);
+
+  // Repair records produced by City Forge 0.3.1 when Foundry collapsed
+  // repeated ancestry controls into JSON-encoded array strings.
+  if (names) {
+    return names.map((name, index) => ({
       ...entry,
-      id: string(entry?.id).trim() || slugOrId(name, "ancestry"),
+      id: ids?.[index] ?? "",
       name,
-      percentage
-    };
-  }).filter((entry) => entry.id || entry.name);
+      percentage: percentages?.[index] ?? null
+    }));
+  }
+
+  return [entry];
+}
+
+function parseJsonArray(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("[") || !trimmed.endsWith("]")) return null;
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 function normalizeReligions(entries) {
@@ -196,8 +393,20 @@ function clampInt(value, min, max) {
   return Math.min(max, Math.max(min, int(value, min)));
 }
 
+function clampNumber(value, min, max, fallback) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
 function optionalClampInt(value, min, max) {
   if (value === "" || value == null) return null;
   const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : null;
+}
+
+function optionalClampNumber(value, min, max) {
+  if (value === "" || value == null) return null;
+  const parsed = Number(value);
   return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : null;
 }

@@ -22,7 +22,8 @@
       "Population": "Bevölkerung",
       "Governance": "Regierung",
       "Economy": "Wirtschaft",
-      "Threats": "Bedrohungen"
+      "Threats": "Bedrohungen",
+      "Features": "Merkmale"
     },
     "Actions": {
       "New": "Neue Siedlung",
@@ -50,7 +51,8 @@
       "Population": "Bevölkerung",
       "Governance": "Regierung & Macht",
       "Economy": "Wirtschaft",
-      "Threats": "Bedrohungen"
+      "Threats": "Bedrohungen",
+      "Features": "Ortschaftsmerkmale"
     },
     "Help": {
       "Identity": "Die grundlegenden Werte, unter denen die Ortschaft in der Spielwelt geführt wird.",
@@ -58,7 +60,8 @@
       "Population": "Gesamtbevölkerung sowie wichtige Abstammungen, Sprachen und Religionen.",
       "Governance": "Die sichtbare Regierungsstruktur und, falls nötig, die tatsächlich einflussreiche Macht dahinter.",
       "Economy": "Die wirtschaftliche Grunddefinition, aus der andere Module einen schreibgeschützten Kontext ableiten können.",
-      "Threats": "Dauerhafte oder wiederkehrende Gefahren, die zum Profil der Ortschaft gehören."
+      "Threats": "Dauerhafte oder wiederkehrende Gefahren, die zum Profil der Ortschaft gehören.",
+      "Features": "Regelnahe Besonderheiten der Ortschaft. Einige Merkmale erzeugen automatisch abgeleitete Wirtschafts- oder Zugangsregeln."
     },
     "Fields": {
       "Name": "Name",
@@ -93,7 +96,20 @@
       "EconomyNotes": "Wirtschaftliche Notizen",
       "SpellcastingEnabled": "Zauberdienstleistungen verfügbar",
       "SpellcastingMode": "Maximaler Zaubergrad",
-      "SpellcastingMaxRank": "Fester Zaubergrad"
+      "SpellcastingMaxRank": "Fester Zaubergrad",
+      "Enabled": "Aktiv",
+      "RuleLabel": "Bezeichnung",
+      "RuleEffect": "Auswirkung",
+      "RuleValue": "Wert",
+      "AccessGrant": "Zugriff",
+      "FeatureType": "Merkmalstyp",
+      "FeatureName": "Eigener Name",
+      "FeatureDescription": "Eigene Beschreibung",
+      "FeatureCategories": "Gegenstandskategorien",
+      "FeatureTraditions": "Magische Traditionen",
+      "FeatureReligion": "Religion / Gottheit",
+      "FeatureGrantUncommonAccess": "Ungewöhnliche Zauber und Rituale als verfügbar behandeln",
+      "FeatureItemTypes": "Gegenstandstypen"
     },
     "Placeholders": {
       "Csv": "Mehrere Einträge durch Kommas trennen",
@@ -126,7 +142,12 @@
       "SpellcastingHelp": "Standardmäßig wird der maximale Zaubergrad aus der wirtschaftlichen Basisstufe abgeleitet.",
       "SpellcastingDerived": "Aus Stufe ableiten",
       "SpellcastingFixed": "Festen Grad verwenden",
-      "FutureNote": "Kategorie-Regeln, Zugangsregeln und besondere Teilmärkte folgen mit dem Economy-&-Features-Ausbau."
+      "MarketRules": "Marktregeln",
+      "MarketRulesHelp": "Selektorbasierte Regeln verändern die effektive Stufenobergrenze, Verfügbarkeit oder einen für Verbraucher nutzbaren Preisfaktor. Leere Selektoren gelten für alles.",
+      "AccessRules": "Zugangsregeln",
+      "AccessRulesHelp": "Zugangsregeln können passende ungewöhnliche oder anderweitig eingeschränkte Inhalte für diese Ortschaft freigeben.",
+      "SelectorHeading": "Zielauswahl",
+      "ProviderNote": "Die Regeln werden neutral gespeichert und im Economy Context ausgegeben. Die eigentliche Market-Forge-Anbindung bleibt ein separater Provider, damit City Forge nicht von Market Forge abhängt."
     },
     "Wealth": {
       "poor": "Arm",
@@ -152,7 +173,9 @@
     },
     "Validation": {
       "UnusualLevel": "Die gewählte Stufe liegt außerhalb des üblichen Bereichs für diesen Ortschaftstyp. Dies ist erlaubt.",
-      "AncestryPercentOver100": "Die angegebenen Bevölkerungsanteile ergeben zusammen {total} %. Werte über 100 % sind wahrscheinlich unbeabsichtigt."
+      "AncestryPercentOver100": "Die angegebenen Bevölkerungsanteile ergeben zusammen {total} %. Werte über 100 % sind wahrscheinlich unbeabsichtigt.",
+      "ArtisanMissingCategory": "Das Merkmal „Stadt der Kunsthandwerker“ hat noch keine Gegenstandskategorie.",
+      "AcademyMissingTradition": "Das Merkmal „Magische Akademie“ hat noch keine magische Tradition."
     },
     "Defaults": {
       "NewSettlement": "Neue Siedlung"
@@ -170,6 +193,45 @@
       "InvalidSettlement": "Die Siedlungsdaten sind ungültig.",
       "NotFound": "Die Siedlung wurde nicht gefunden.",
       "InvalidImport": "Die Datei ist kein gültiger City-Forge-Import."
+    },
+    "RuleEffects": {
+      "levelModifier": "Stufenmodifikator",
+      "maxLevel": "Maximalstufe setzen",
+      "availability": "Verfügbarkeit setzen",
+      "priceMultiplier": "Preisfaktor"
+    },
+    "Selector": {
+      "SourceKinds": "Quellenart",
+      "ItemTypes": "Gegenstandstypen",
+      "Categories": "Kategorien",
+      "Groups": "Gruppen",
+      "TraitsAny": "Mindestens eines dieser Traits",
+      "TraitsAll": "Alle diese Traits",
+      "Rarities": "Seltenheiten",
+      "Traditions": "Traditionen",
+      "Slugs": "Slugs",
+      "ItemUuids": "Exakte UUIDs"
+    },
+    "FeatureTypes": {
+      "learned": "Gelehrt",
+      "magical-academy": "Magische Akademie",
+      "religious-bias": "Religiöse Voreingenommenheit",
+      "artisan-city": "Stadt der Kunsthandwerker",
+      "artists-haven": "Zuflucht der Künstler",
+      "custom": "Eigenes Merkmal"
+    },
+    "Features": {
+      "Presets": "Merkmale hinzufügen",
+      "PresetsHelp": "Die fünf PF2e-Beispielmerkmale stehen als strukturierte Presets bereit; eigene Merkmale bleiben möglich.",
+      "OptionalOverride": "Optional, sonst wird der Merkmalstyp angezeigt",
+      "AutomationTitle": "Abgeleitete Regelwirkung",
+      "AutomationText": "Stadt der Kunsthandwerker erzeugt automatisch +4 Stufen für die gewählten Kategorien. Bei Magischer Akademie kann die SL optional ungewöhnliche Zauber und Rituale der gewählten Traditionen freigeben. Die übrigen Presets bleiben bewusst beschreibend, solange die Regeln keinen eindeutigen Markteffekt vorgeben."
+    },
+    "Settings": {
+      "DebugLogging": {
+        "Name": "Debug-Protokollierung",
+        "Hint": "Schreibt detaillierte Diagnoseinformationen für Abstammungsanteile in die Browser-Konsole. Nur zur Fehlersuche aktivieren."
+      }
     }
   }
 }

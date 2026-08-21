@@ -90,18 +90,18 @@
         <div class="cf-repeat-list" data-cf-list="ancestry">
           {{#each population.ancestries}}
           <div class="cf-repeat-row cf-ancestry-row cf-repeat-grid-ancestry">
-            <input type="hidden" name="ancestryId" value="{{id}}">
-            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input name="ancestryName" type="text" value="{{name}}"></label>
-            <label>{{localize "CITYFORGE.Fields.Percentage"}}<input name="ancestryPercentage" type="number" min="0" max="100" value="{{percentage}}"></label>
+            <input type="hidden" data-cf-ancestry-id value="{{id}}">
+            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input data-cf-ancestry-name type="text" value="{{name}}"></label>
+            <label>{{localize "CITYFORGE.Fields.Percentage"}}<input data-cf-ancestry-percentage type="text" inputmode="decimal" value="{{percentageValue}}"></label>
             <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
           </div>
           {{/each}}
         </div>
         <template data-cf-template="ancestry">
           <div class="cf-repeat-row cf-ancestry-row cf-repeat-grid-ancestry">
-            <input type="hidden" name="ancestryId" value="">
-            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input name="ancestryName" type="text" value=""></label>
-            <label>{{localize "CITYFORGE.Fields.Percentage"}}<input name="ancestryPercentage" type="number" min="0" max="100" value=""></label>
+            <input type="hidden" data-cf-ancestry-id value="">
+            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input data-cf-ancestry-name type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Fields.Percentage"}}<input data-cf-ancestry-percentage type="text" inputmode="decimal" value=""></label>
             <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
           </div>
         </template>
@@ -174,60 +174,281 @@
       <div class="cf-future-note"><i class="fa-solid fa-circle-info"></i> {{localize "CITYFORGE.Governance.FutureNote"}}</div>
     </section>
 
-    <section class="cf-tab-panel {{#if isEconomy}}is-active{{/if}}" data-cf-panel="economy">
-      <div class="cf-section-heading">
-        <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Economy"}}</span><h3>{{localize "CITYFORGE.Sections.Economy"}}</h3></div>
-        <p>{{localize "CITYFORGE.Help.Economy"}}</p>
-      </div>
-      <div class="cf-market-callout">
-        <i class="fa-solid fa-store"></i>
-        <div><strong>{{localize "CITYFORGE.Economy.ContractTitle"}}</strong><br>{{localize "CITYFORGE.Economy.ContractText"}}</div>
-      </div>
 
-      <div class="cf-panel-card">
-        <div class="cf-grid cf-grid-3">
-          <label>{{localize "CITYFORGE.Fields.EconomyBaseMode"}}
-            <select name="economyBaseMode">
-              {{#each economyBaseModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-            </select>
+<section class="cf-tab-panel {{#if isEconomy}}is-active{{/if}}" data-cf-panel="economy">
+  <div class="cf-section-heading">
+    <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Economy"}}</span><h3>{{localize "CITYFORGE.Sections.Economy"}}</h3></div>
+    <p>{{localize "CITYFORGE.Help.Economy"}}</p>
+  </div>
+
+  <div class="cf-market-callout">
+    <i class="fa-solid fa-store"></i>
+    <div><strong>{{localize "CITYFORGE.Economy.ContractTitle"}}</strong><br>{{localize "CITYFORGE.Economy.ContractText"}}</div>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-grid cf-grid-3">
+      <label>{{localize "CITYFORGE.Fields.EconomyBaseMode"}}
+        <select name="economyBaseMode">
+          {{#each economyBaseModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      <label>{{localize "CITYFORGE.Fields.EconomyBaseValue"}}<input name="economyBaseValue" type="number" min="0" max="25" value="{{economy.baseValue}}"></label>
+      <label>{{localize "CITYFORGE.Fields.Wealth"}}
+        <select name="economyWealth">{{#each economy.wealthOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <label class="span-3">{{localize "CITYFORGE.Fields.Industries"}}<input name="industries" type="text" value="{{economy.industries}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
+      <label class="span-3">{{localize "CITYFORGE.Fields.Imports"}}<input name="imports" type="text" value="{{economy.imports}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
+      <label class="span-3">{{localize "CITYFORGE.Fields.Exports"}}<input name="exports" type="text" value="{{economy.exports}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
+    </div>
+  </div>
+
+  <div class="cf-panel-card">
+    <h4 class="cf-subheading">{{localize "CITYFORGE.Economy.RarityHeading"}}</h4>
+    <div class="cf-grid cf-grid-4">
+      {{#each rarityFields}}
+      <label>{{label}}
+        <select name="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div>
+        <h4>{{localize "CITYFORGE.Economy.MarketRules"}}</h4>
+        <p>{{localize "CITYFORGE.Economy.MarketRulesHelp"}}</p>
+      </div>
+      <button type="button" class="cf-small-button" data-cf-add-row="marketRule"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.Add"}}</button>
+    </div>
+    <div class="cf-rule-list" data-cf-list="marketRule">
+      {{#each economy.marketRules}}
+      <div class="cf-rule-card cf-market-rule-row">
+        <input type="hidden" name="marketRuleId" value="{{id}}">
+        <div class="cf-rule-main-grid">
+          <label class="cf-checkbox-label"><input name="marketRuleEnabled" type="checkbox" {{#if enabled}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.RuleLabel"}}<input name="marketRuleLabel" type="text" value="{{label}}"></label>
+          <label>{{localize "CITYFORGE.Fields.RuleEffect"}}
+            <select name="marketRuleEffectType">{{#each effectOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           </label>
-          <label>{{localize "CITYFORGE.Fields.EconomyBaseValue"}}<input name="economyBaseValue" type="number" min="0" max="25" value="{{economy.baseValue}}"></label>
-          <label>{{localize "CITYFORGE.Fields.Wealth"}}
-            <select name="economyWealth">{{#each economy.wealthOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <label data-cf-rule-value="numeric">{{localize "CITYFORGE.Fields.RuleValue"}}<input name="marketRuleNumericValue" type="number" step="0.01" value="{{numericValue}}"></label>
+          <label data-cf-rule-value="availability">{{localize "CITYFORGE.Fields.RuleValue"}}
+            <select name="marketRuleAvailabilityValue">{{#each availabilityOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           </label>
-          <label class="span-3">{{localize "CITYFORGE.Fields.Industries"}}<input name="industries" type="text" value="{{economy.industries}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
-          <label class="span-3">{{localize "CITYFORGE.Fields.Imports"}}<input name="imports" type="text" value="{{economy.imports}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
-          <label class="span-3">{{localize "CITYFORGE.Fields.Exports"}}<input name="exports" type="text" value="{{economy.exports}}" placeholder="{{localize "CITYFORGE.Placeholders.Csv"}}"></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <details class="cf-selector-details">
+          <summary><i class="fa-solid fa-filter"></i> {{localize "CITYFORGE.Economy.SelectorHeading"}}</summary>
+          <div class="cf-grid cf-grid-2">
+            <label>{{localize "CITYFORGE.Selector.SourceKinds"}}<input name="marketRuleSourceKinds" type="text" value="{{selector.sourceKinds}}" placeholder="item, spell"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemTypes"}}<input name="marketRuleItemTypes" type="text" value="{{selector.itemTypes}}" placeholder="weapon, armor, consumable"></label>
+            <label>{{localize "CITYFORGE.Selector.Categories"}}<input name="marketRuleCategories" type="text" value="{{selector.categories}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Groups"}}<input name="marketRuleGroups" type="text" value="{{selector.groups}}"></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAny"}}<input name="marketRuleTraitsAny" type="text" value="{{selector.traitsAny}}"></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAll"}}<input name="marketRuleTraitsAll" type="text" value="{{selector.traitsAll}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Rarities"}}<input name="marketRuleRarities" type="text" value="{{selector.rarities}}" placeholder="common, uncommon"></label>
+            <label>{{localize "CITYFORGE.Selector.Traditions"}}<input name="marketRuleTraditions" type="text" value="{{selector.traditions}}" placeholder="arcane, divine"></label>
+            <label>{{localize "CITYFORGE.Selector.Slugs"}}<input name="marketRuleSlugs" type="text" value="{{selector.slugs}}"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemUuids"}}<input name="marketRuleItemUuids" type="text" value="{{selector.itemUuids}}"></label>
+          </div>
+        </details>
+      </div>
+      {{/each}}
+    </div>
+
+    <template data-cf-template="marketRule">
+      <div class="cf-rule-card cf-market-rule-row">
+        <input type="hidden" name="marketRuleId" value="">
+        <div class="cf-rule-main-grid">
+          <label class="cf-checkbox-label"><input name="marketRuleEnabled" type="checkbox" checked> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.RuleLabel"}}<input name="marketRuleLabel" type="text" value=""></label>
+          <label>{{localize "CITYFORGE.Fields.RuleEffect"}}
+            <select name="marketRuleEffectType">{{#each ruleEffectOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label data-cf-rule-value="numeric">{{localize "CITYFORGE.Fields.RuleValue"}}<input name="marketRuleNumericValue" type="number" step="0.01" value="0"></label>
+          <label class="is-hidden" data-cf-rule-value="availability">{{localize "CITYFORGE.Fields.RuleValue"}}
+            <select name="marketRuleAvailabilityValue">{{#each availabilityOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <details class="cf-selector-details">
+          <summary><i class="fa-solid fa-filter"></i> {{localize "CITYFORGE.Economy.SelectorHeading"}}</summary>
+          <div class="cf-grid cf-grid-2">
+            <label>{{localize "CITYFORGE.Selector.SourceKinds"}}<input name="marketRuleSourceKinds" type="text" value="" placeholder="item, spell"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemTypes"}}<input name="marketRuleItemTypes" type="text" value="" placeholder="weapon, armor, consumable"></label>
+            <label>{{localize "CITYFORGE.Selector.Categories"}}<input name="marketRuleCategories" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Groups"}}<input name="marketRuleGroups" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAny"}}<input name="marketRuleTraitsAny" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAll"}}<input name="marketRuleTraitsAll" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Rarities"}}<input name="marketRuleRarities" type="text" value="" placeholder="common, uncommon"></label>
+            <label>{{localize "CITYFORGE.Selector.Traditions"}}<input name="marketRuleTraditions" type="text" value="" placeholder="arcane, divine"></label>
+            <label>{{localize "CITYFORGE.Selector.Slugs"}}<input name="marketRuleSlugs" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.ItemUuids"}}<input name="marketRuleItemUuids" type="text" value=""></label>
+          </div>
+        </details>
+      </div>
+    </template>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div>
+        <h4>{{localize "CITYFORGE.Economy.AccessRules"}}</h4>
+        <p>{{localize "CITYFORGE.Economy.AccessRulesHelp"}}</p>
+      </div>
+      <button type="button" class="cf-small-button" data-cf-add-row="accessRule"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.Add"}}</button>
+    </div>
+    <div class="cf-rule-list" data-cf-list="accessRule">
+      {{#each economy.accessRules}}
+      <div class="cf-rule-card cf-access-rule-row">
+        <input type="hidden" name="accessRuleId" value="{{id}}">
+        <div class="cf-access-main-grid">
+          <label class="cf-checkbox-label"><input name="accessRuleEnabled" type="checkbox" {{#if enabled}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.RuleLabel"}}<input name="accessRuleLabel" type="text" value="{{label}}"></label>
+          <label>{{localize "CITYFORGE.Fields.AccessGrant"}}
+            <select name="accessRuleGrant">{{#each grantOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <details class="cf-selector-details">
+          <summary><i class="fa-solid fa-key"></i> {{localize "CITYFORGE.Economy.SelectorHeading"}}</summary>
+          <div class="cf-grid cf-grid-2">
+            <label>{{localize "CITYFORGE.Selector.SourceKinds"}}<input name="accessRuleSourceKinds" type="text" value="{{selector.sourceKinds}}" placeholder="item, spell"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemTypes"}}<input name="accessRuleItemTypes" type="text" value="{{selector.itemTypes}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Categories"}}<input name="accessRuleCategories" type="text" value="{{selector.categories}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Groups"}}<input name="accessRuleGroups" type="text" value="{{selector.groups}}"></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAny"}}<input name="accessRuleTraitsAny" type="text" value="{{selector.traitsAny}}"></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAll"}}<input name="accessRuleTraitsAll" type="text" value="{{selector.traitsAll}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Rarities"}}<input name="accessRuleRarities" type="text" value="{{selector.rarities}}" placeholder="uncommon"></label>
+            <label>{{localize "CITYFORGE.Selector.Traditions"}}<input name="accessRuleTraditions" type="text" value="{{selector.traditions}}"></label>
+            <label>{{localize "CITYFORGE.Selector.Slugs"}}<input name="accessRuleSlugs" type="text" value="{{selector.slugs}}"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemUuids"}}<input name="accessRuleItemUuids" type="text" value="{{selector.itemUuids}}"></label>
+          </div>
+        </details>
+      </div>
+      {{/each}}
+    </div>
+
+    <template data-cf-template="accessRule">
+      <div class="cf-rule-card cf-access-rule-row">
+        <input type="hidden" name="accessRuleId" value="">
+        <div class="cf-access-main-grid">
+          <label class="cf-checkbox-label"><input name="accessRuleEnabled" type="checkbox" checked> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.RuleLabel"}}<input name="accessRuleLabel" type="text" value=""></label>
+          <label>{{localize "CITYFORGE.Fields.AccessGrant"}}
+            <select name="accessRuleGrant">{{#each accessGrantOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <details class="cf-selector-details">
+          <summary><i class="fa-solid fa-key"></i> {{localize "CITYFORGE.Economy.SelectorHeading"}}</summary>
+          <div class="cf-grid cf-grid-2">
+            <label>{{localize "CITYFORGE.Selector.SourceKinds"}}<input name="accessRuleSourceKinds" type="text" value="" placeholder="item, spell"></label>
+            <label>{{localize "CITYFORGE.Selector.ItemTypes"}}<input name="accessRuleItemTypes" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Categories"}}<input name="accessRuleCategories" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Groups"}}<input name="accessRuleGroups" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAny"}}<input name="accessRuleTraitsAny" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.TraitsAll"}}<input name="accessRuleTraitsAll" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Rarities"}}<input name="accessRuleRarities" type="text" value="uncommon"></label>
+            <label>{{localize "CITYFORGE.Selector.Traditions"}}<input name="accessRuleTraditions" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.Slugs"}}<input name="accessRuleSlugs" type="text" value=""></label>
+            <label>{{localize "CITYFORGE.Selector.ItemUuids"}}<input name="accessRuleItemUuids" type="text" value=""></label>
+          </div>
+        </details>
+      </div>
+    </template>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading compact"><div><h4>{{localize "CITYFORGE.Economy.Spellcasting"}}</h4><p>{{localize "CITYFORGE.Economy.SpellcastingHelp"}}</p></div></div>
+    <div class="cf-grid cf-grid-3">
+      <label class="cf-checkbox-label"><input name="spellcastingEnabled" type="checkbox" {{#if economy.spellcastingEnabled}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.SpellcastingEnabled"}}</span></label>
+      <label>{{localize "CITYFORGE.Fields.SpellcastingMode"}}
+        <select name="spellcastingMode">{{#each spellcastingModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <label>{{localize "CITYFORGE.Fields.SpellcastingMaxRank"}}<input name="spellcastingMaxRank" type="number" min="0" max="10" value="{{economy.spellcastingMaxRank}}"></label>
+    </div>
+  </div>
+
+  <div class="cf-panel-card">
+    <label class="cf-block-label">{{localize "CITYFORGE.Fields.EconomyNotes"}}<textarea name="economyNotes" rows="6">{{economy.notes}}</textarea></label>
+  </div>
+  <div class="cf-future-note"><i class="fa-solid fa-circle-info"></i> {{localize "CITYFORGE.Economy.ProviderNote"}}</div>
+</section>
+
+<section class="cf-tab-panel {{#if isFeatures}}is-active{{/if}}" data-cf-panel="features">
+  <div class="cf-section-heading">
+    <div><span class="cf-eyebrow">{{localize "CITYFORGE.Tabs.Features"}}</span><h3>{{localize "CITYFORGE.Sections.Features"}}</h3></div>
+    <p>{{localize "CITYFORGE.Help.Features"}}</p>
+  </div>
+
+  <div class="cf-panel-card">
+    <div class="cf-card-heading">
+      <div>
+        <h4>{{localize "CITYFORGE.Features.Presets"}}</h4>
+        <p>{{localize "CITYFORGE.Features.PresetsHelp"}}</p>
+      </div>
+      <div class="cf-feature-add">
+        <select data-cf-feature-preset>
+          {{#each featurePresetOptions}}<option value="{{value}}">{{label}}</option>{{/each}}
+        </select>
+        <button type="button" class="cf-small-button" data-cf-add-feature><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.Add"}}</button>
+      </div>
+    </div>
+
+    <div class="cf-feature-list" data-cf-list="feature">
+      {{#each features}}
+      <div class="cf-feature-card cf-feature-row">
+        <input type="hidden" name="featureId" value="{{id}}">
+        <div class="cf-feature-main-grid">
+          <label class="cf-checkbox-label"><input name="featureEnabled" type="checkbox" {{#if enabled}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.FeatureType"}}
+            <select name="featureType">{{#each typeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label>{{localize "CITYFORGE.Fields.FeatureName"}}<input name="featureName" type="text" value="{{name}}" placeholder="{{localize "CITYFORGE.Features.OptionalOverride"}}"></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="cf-feature-preset-name"><i class="fa-solid fa-sparkles"></i> <strong data-cf-feature-preset-text>{{type}}</strong></div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.FeatureDescription"}}<textarea name="featureDescription" rows="3">{{description}}</textarea></label>
+        <div class="cf-feature-parameters">
+          <label data-cf-feature-for="artisan-city">{{localize "CITYFORGE.Fields.FeatureItemTypes"}}<input name="featureItemTypes" type="text" value="{{itemTypes}}" placeholder="weapon, armor"></label>
+          <label data-cf-feature-for="magical-academy">{{localize "CITYFORGE.Fields.FeatureTraditions"}}<input name="featureTraditions" type="text" value="{{traditions}}" placeholder="arcane, occult"></label>
+          <label data-cf-feature-for="religious-bias">{{localize "CITYFORGE.Fields.FeatureReligion"}}<input name="featureReligion" type="text" value="{{religion}}"></label>
+          <label class="cf-checkbox-label" data-cf-feature-for="magical-academy"><input name="featureGrantUncommonAccess" type="checkbox" {{#if grantUncommonAccess}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.FeatureGrantUncommonAccess"}}</span></label>
         </div>
       </div>
+      {{/each}}
+    </div>
 
-      <div class="cf-panel-card">
-        <h4 class="cf-subheading">{{localize "CITYFORGE.Economy.RarityHeading"}}</h4>
-        <div class="cf-grid cf-grid-4">
-          {{#each rarityFields}}
-          <label>{{label}}
-            <select name="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <template data-cf-template="feature">
+      <div class="cf-feature-card cf-feature-row">
+        <input type="hidden" name="featureId" value="">
+        <div class="cf-feature-main-grid">
+          <label class="cf-checkbox-label"><input name="featureEnabled" type="checkbox" checked> <span>{{localize "CITYFORGE.Fields.Enabled"}}</span></label>
+          <label>{{localize "CITYFORGE.Fields.FeatureType"}}
+            <select name="featureType">{{#each featureTypeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           </label>
-          {{/each}}
+          <label>{{localize "CITYFORGE.Fields.FeatureName"}}<input name="featureName" type="text" value="" placeholder="{{localize "CITYFORGE.Features.OptionalOverride"}}"></label>
+          <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="cf-feature-preset-name"><i class="fa-solid fa-sparkles"></i> <strong data-cf-feature-preset-text>{{localize "CITYFORGE.FeatureTypes.custom"}}</strong></div>
+        <label class="cf-block-label">{{localize "CITYFORGE.Fields.FeatureDescription"}}<textarea name="featureDescription" rows="3"></textarea></label>
+        <div class="cf-feature-parameters">
+          <label class="is-hidden" data-cf-feature-for="artisan-city">{{localize "CITYFORGE.Fields.FeatureItemTypes"}}<input name="featureItemTypes" type="text" value="" placeholder="weapon, armor"></label>
+          <label class="is-hidden" data-cf-feature-for="magical-academy">{{localize "CITYFORGE.Fields.FeatureTraditions"}}<input name="featureTraditions" type="text" value="" placeholder="arcane, occult"></label>
+          <label class="is-hidden" data-cf-feature-for="religious-bias">{{localize "CITYFORGE.Fields.FeatureReligion"}}<input name="featureReligion" type="text" value=""></label>
+          <label class="cf-checkbox-label is-hidden" data-cf-feature-for="magical-academy"><input name="featureGrantUncommonAccess" type="checkbox"> <span>{{localize "CITYFORGE.Fields.FeatureGrantUncommonAccess"}}</span></label>
         </div>
       </div>
+    </template>
+  </div>
 
-      <div class="cf-panel-card">
-        <div class="cf-card-heading compact"><div><h4>{{localize "CITYFORGE.Economy.Spellcasting"}}</h4><p>{{localize "CITYFORGE.Economy.SpellcastingHelp"}}</p></div></div>
-        <div class="cf-grid cf-grid-3">
-          <label class="cf-checkbox-label"><input name="spellcastingEnabled" type="checkbox" {{#if economy.spellcastingEnabled}}checked{{/if}}> <span>{{localize "CITYFORGE.Fields.SpellcastingEnabled"}}</span></label>
-          <label>{{localize "CITYFORGE.Fields.SpellcastingMode"}}
-            <select name="spellcastingMode">{{#each spellcastingModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-          </label>
-          <label>{{localize "CITYFORGE.Fields.SpellcastingMaxRank"}}<input name="spellcastingMaxRank" type="number" min="0" max="10" value="{{economy.spellcastingMaxRank}}"></label>
-        </div>
-      </div>
-
-      <div class="cf-panel-card">
-        <label class="cf-block-label">{{localize "CITYFORGE.Fields.EconomyNotes"}}<textarea name="economyNotes" rows="6">{{economy.notes}}</textarea></label>
-      </div>
-      <div class="cf-future-note"><i class="fa-solid fa-circle-info"></i> {{localize "CITYFORGE.Economy.FutureNote"}}</div>
-    </section>
+  <div class="cf-market-callout">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <div><strong>{{localize "CITYFORGE.Features.AutomationTitle"}}</strong><br>{{localize "CITYFORGE.Features.AutomationText"}}</div>
+  </div>
+</section>
 
     <section class="cf-tab-panel {{#if isThreats}}is-active{{/if}}" data-cf-panel="threats">
       <div class="cf-section-heading">
