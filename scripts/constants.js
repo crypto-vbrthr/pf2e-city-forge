@@ -1,11 +1,12 @@
 export const MODULE_ID = "pf2e-city-forge";
 export const MODULE_TITLE = "PF2e City Forge";
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const API_VERSION = 1;
 export const ECONOMY_CONTEXT_VERSION = 1;
 export const MARKET_RULE_SCHEMA_VERSION = 1;
 export const MARKET_SUBJECT_SCHEMA_VERSION = 1;
 export const POLITICS_CONTEXT_VERSION = 1;
+export const STATE_CONTEXT_VERSION = 1;
 export const FLAG_SCOPE = MODULE_ID;
 export const FLAG_KEY = "settlement";
 export const DOCUMENT_TYPE_FLAG = "documentType";

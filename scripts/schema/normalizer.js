@@ -29,6 +29,16 @@ import {
   createNpcLink
 } from "./location-schema.js";
 import {
+  FACTION_INFLUENCE_SHIFTS,
+  STATE_CONDITION_SEVERITIES,
+  STATE_CONDITION_TYPES,
+  STATE_DIMENSIONS,
+  STATE_LEVELS,
+  createDimensionEffects,
+  createFactionStateModifier,
+  createStateCondition
+} from "./state-schema.js";
+import {
   BUREAUCRACY_LEVELS,
   CORRUPTION_LEVELS,
   FACTION_INFLUENCE,
@@ -49,7 +59,6 @@ import {
   createPunishment
 } from "./politics-schema.js";
 
-const STATE_VALUES = new Set(["very-poor", "poor", "normal", "good", "very-good"]);
 const RARITIES = new Set(["common", "uncommon", "rare", "unique"]);
 
 export function normalizeSettlement(input = {}) {
@@ -140,10 +149,21 @@ export function normalizeSettlement(input = {}) {
   spellcasting.enabled = spellcasting.enabled !== false;
   spellcasting.maxRank = spellcasting.mode === "fixed" ? clampInt(spellcasting.maxRank, 0, 10) : null;
 
-  normalized.state.modifiers = normalizeMarketRules(normalized.state.modifiers);
-  for (const key of ["prosperity", "supply", "security", "order", "mood", "health"]) {
-    normalized.state[key] = STATE_VALUES.has(normalized.state[key]) ? normalized.state[key] : "normal";
+  for (const key of STATE_DIMENSIONS) {
+    normalized.state[key] = STATE_LEVELS.includes(normalized.state[key]) ? normalized.state[key] : "normal";
   }
+  normalized.state.conditions = normalizeStateConditions(normalized.state.conditions);
+  normalized.state.modifiers = normalizeMarketRules(normalized.state.modifiers);
+  normalized.state.accessModifiers = normalizeAccessRules(normalized.state.accessModifiers);
+  normalized.state.factionModifiers = normalizeFactionStateModifiers(
+    normalized.state.factionModifiers,
+    normalized.definition.factions
+  );
+  normalized.state.activeThreats = normalizeActiveThreats(
+    normalized.state.activeThreats,
+    normalized.definition.threats
+  );
+  normalized.state.notes = string(normalized.state.notes);
 
   normalized.links.sceneUuids = cleanStringArray(normalized.links.sceneUuids);
   normalized.links.campaignIds = cleanStringArray(normalized.links.campaignIds);
@@ -313,7 +333,8 @@ function normalizeSource(value, fallbackType) {
   if (!value || typeof value !== "object") return { type: fallbackType, id: null };
   return {
     type: string(value.type).trim() || fallbackType,
-    id: value.id == null ? null : string(value.id).trim() || null
+    id: value.id == null ? null : string(value.id).trim() || null,
+    ...(value.label == null ? {} : { label: string(value.label).trim() })
   };
 }
 
@@ -589,6 +610,61 @@ function normalizeLaws(entries, districtIds, punishmentIds) {
       notes: string(base.notes)
     };
   }).filter((entry) => entry.name || entry.description || entry.notes);
+}
+
+export function normalizeStateConditions(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    const base = createStateCondition(entry && typeof entry === "object" ? entry : {});
+    return {
+      id: string(base.id).trim() || createId("state-condition"),
+      enabled: base.enabled !== false,
+      type: STATE_CONDITION_TYPES.includes(base.type) ? base.type : "custom",
+      severity: STATE_CONDITION_SEVERITIES.includes(base.severity) ? base.severity : "moderate",
+      label: string(base.label).trim(),
+      effects: createDimensionEffects(base.effects),
+      source: normalizeSource(base.source, "manual"),
+      notes: string(base.notes)
+    };
+  }).filter((entry) =>
+    entry.label
+    || entry.type !== "custom"
+    || entry.notes
+    || Object.values(entry.effects).some((value) => value !== 0)
+  );
+}
+
+export function normalizeFactionStateModifiers(entries, factions = []) {
+  if (!Array.isArray(entries)) return [];
+  const factionIds = new Set(factions.map((entry) => entry.id));
+
+  return entries.map((entry) => {
+    const base = createFactionStateModifier(entry && typeof entry === "object" ? entry : {});
+    const factionId = nullableString(base.factionId);
+    const influenceShift = Math.min(
+      4,
+      Math.max(-4, int(base.influenceShift, 0))
+    );
+    const stanceOverride = [
+      "loyal", "supportive", "neutral", "opposed", "hostile"
+    ].includes(base.stanceOverride) ? base.stanceOverride : null;
+
+    return {
+      id: string(base.id).trim() || createId("faction-state"),
+      enabled: base.enabled !== false,
+      factionId: factionId && factionIds.has(factionId) ? factionId : null,
+      influenceShift: FACTION_INFLUENCE_SHIFTS.includes(influenceShift) ? influenceShift : 0,
+      stanceOverride,
+      label: string(base.label).trim(),
+      source: normalizeSource(base.source, "manual"),
+      notes: string(base.notes)
+    };
+  }).filter((entry) => entry.factionId || entry.label || entry.notes);
+}
+
+export function normalizeActiveThreats(entries, threats = []) {
+  const validIds = new Set(threats.map((entry) => entry.id));
+  return cleanStringArray(entries).filter((id) => validIds.has(id));
 }
 
 function normalizeThreats(entries) {

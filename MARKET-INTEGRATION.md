@@ -131,3 +131,22 @@ This preserves the core invariant that visible catalog availability and checkout
 ## City Forge 0.5.0 note
 
 The Districts, Locations & NPC Links block is additive and does not change the Market Forge provider contract. Market Forge 0.2.0 remains compatible with City Forge 0.5.0 without modification.
+
+
+## Dynamic state overlays in City Forge 0.7.0
+
+City Forge 0.7.0 does not require a Market Forge update.
+
+The existing live provider contract already retrieves a fresh `SettlementEconomyContext`. The context now also contains:
+
+- temporary state Market Rules from `state.modifiers`
+- temporary state Access Rules from `state.accessModifiers`
+
+This means a live-linked Market Forge 0.2.0 profile automatically reflects saved temporary settlement-state changes such as:
+
+- emergency price multipliers
+- reduced or increased effective item-level availability
+- temporary rarity/access restrictions
+- temporary grants of access
+
+The authority boundary is unchanged. Market Forge still refreshes the City Forge context during authoritative GM checkout and does not trust client-supplied provider results.

@@ -8,7 +8,7 @@ const script = fs.readFileSync(path.join(root, "scripts", "ui", "settlement-edit
 const template = fs.readFileSync(path.join(root, "templates", "settlement-editor.hbs"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles", "city-forge.css"), "utf8");
 
-test("0.6.1 settlement editor uses the wider desktop size", () => {
+test("0.7.0 settlement editor uses the wider desktop size", () => {
   assert.ok(script.includes("position: { width: 1200, height: 880 }"));
 });
 

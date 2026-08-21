@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createDefaultSettlement } from "../scripts/schema/settlement-schema.js";
 import { normalizeSettlement, validateSettlement } from "../scripts/schema/normalizer.js";
 
-test("default settlement uses schema v5 and separates definition/state/links", () => {
+test("default settlement uses schema v6 and separates definition/state/links", () => {
   const settlement = createDefaultSettlement();
-  assert.equal(settlement.schemaVersion, 5);
+  assert.equal(settlement.schemaVersion, 6);
   assert.ok(settlement.definition);
   assert.ok(settlement.state);
   assert.ok(settlement.links);

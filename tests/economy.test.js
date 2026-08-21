@@ -86,3 +86,23 @@ test("spell rank derivation follows settlement-level progression", () => {
   assert.equal(deriveSpellRank(20), 10);
   assert.equal(deriveSpellRank(25), 10);
 });
+
+
+test("temporary state access rules are merged into the live economy context", () => {
+  const settlement = createDefaultSettlement({
+    definition: {
+      identity: { name: "Quarantine", level: 5, type: "town" }
+    },
+    state: {
+      accessModifiers: [{
+        id: "quarantine",
+        label: "Restricted alchemical goods",
+        selector: { itemTypes: ["consumable"], rarities: ["uncommon"] },
+        grant: "restricted"
+      }]
+    }
+  });
+
+  const context = EconomyService.getContext(settlement);
+  assert.ok(context.accessRules.some((rule) => rule.id === "quarantine"));
+});

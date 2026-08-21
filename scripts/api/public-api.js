@@ -7,6 +7,7 @@ import { SettlementEditor } from "../ui/settlement-editor.js";
 import { MarketSourceService } from "../services/market-source-service.js";
 import { LocationService } from "../services/location-service.js";
 import { PoliticsService } from "../services/politics-service.js";
+import { StateService } from "../services/state-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -28,6 +29,10 @@ export function createPublicAPI() {
       factions: true,
       politicsContext: true,
       state: true,
+      dynamicState: true,
+      stateContext: true,
+      stateConditions: true,
+      factionState: true,
       embeddedEditor: false
     }),
     settlements: Object.freeze({
@@ -116,6 +121,24 @@ export function createPublicAPI() {
       async getLaw(settlementId, lawId) {
         const row = await SettlementService.get(settlementId);
         return row ? structuredClone(PoliticsService.getLaw(row.settlement, lawId)) : null;
+      }
+    }),
+    state: Object.freeze({
+      async getContext(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? StateService.getContext(row.settlement) : null;
+      },
+      async getEffectiveDimensions(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(StateService.getEffectiveDimensions(row.settlement)) : null;
+      },
+      async listConditions(settlementId, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(StateService.listConditions(row.settlement, options)) : [];
+      },
+      async listFactionState(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(StateService.listFactionState(row.settlement)) : [];
       }
     }),
     validation: Object.freeze({

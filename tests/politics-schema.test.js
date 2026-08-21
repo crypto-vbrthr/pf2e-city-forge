@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeSettlement } from "../scripts/schema/normalizer.js";
 
-test("government, law, security and factions normalize into structured schema v5 records", () => {
+test("government, law, security and factions normalize into structured schema v6 records", () => {
   const settlement = normalizeSettlement({
     definition: {
       identity: { name: "Ironbridge", level: 6, type: "town" },
@@ -54,7 +54,7 @@ test("government, law, security and factions normalize into structured schema v5
     }
   });
 
-  assert.equal(settlement.schemaVersion, 5);
+  assert.equal(settlement.schemaVersion, 6);
   assert.equal(settlement.definition.governance.legitimacy, "contested");
   assert.equal(settlement.definition.law.laws[0].punishmentId, "fine");
   assert.equal(settlement.definition.security.commanderNpcId, "captain");

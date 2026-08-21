@@ -32,7 +32,8 @@ export class EconomyService {
     ];
     const inheritedAccessRules = [
       ...economy.accessRules,
-      ...featureEconomy.accessRules
+      ...featureEconomy.accessRules,
+      ...settlement.state.accessModifiers
     ];
 
     const inherit = selectedMarket?.inheritSettlementEconomy !== false;

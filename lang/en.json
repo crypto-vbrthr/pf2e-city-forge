@@ -27,7 +27,8 @@
       "Places": "Places",
       "Npcs": "NPCs",
       "LawSecurity": "Law & Security",
-      "Factions": "Factions"
+      "Factions": "Factions",
+      "State": "State"
     },
     "Actions": {
       "New": "New settlement",
@@ -61,7 +62,8 @@
       "Places": "Districts & Locations",
       "Npcs": "Linked NPCs",
       "LawSecurity": "Law & Enforcement",
-      "Factions": "Organizations & Factions"
+      "Factions": "Organizations & Factions",
+      "State": "Dynamic Settlement State"
     },
     "Help": {
       "Identity": "The core values by which the settlement is identified in the game world.",
@@ -74,7 +76,8 @@
       "Places": "Optionally divide the settlement into districts and link important locations to Scenes or JournalEntries.",
       "Npcs": "Link Foundry Actors to their local role. Character statistics remain entirely on the Actor and are not duplicated here.",
       "LawSecurity": "Describes the settlement's legal code, punishments, enforcement, watch, militia, and fortifications.",
-      "Factions": "Organizations, churches, guilds, and other factions can support, influence, or openly oppose the settlement government."
+      "Factions": "Organizations, churches, guilds, and other factions can support, influence, or openly oppose the settlement government.",
+      "State": "Tracks temporary developments, crises, and booms without rewriting the settlement's durable definition."
     },
     "Fields": {
       "Name": "Name",
@@ -166,7 +169,14 @@
       "FactionGoals": "Goals",
       "FactionMethods": "Methods",
       "FactionResources": "Resources",
-      "FactionTerritory": "Territory / Sphere of Influence"
+      "FactionTerritory": "Territory / Sphere of Influence",
+      "ConditionLabel": "Label",
+      "ConditionType": "Type",
+      "Severity": "Severity",
+      "Faction": "Faction",
+      "InfluenceShift": "Influence Shift",
+      "StanceOverride": "Temporary Stance",
+      "Label": "Label"
     },
     "Placeholders": {
       "Csv": "Separate multiple entries with commas",
@@ -503,6 +513,65 @@
     },
     "Politics": {
       "NoNpc": "No Linked NPC"
+    },
+    "State": {
+      "LayerTitle": "Definition and current state remain separate",
+      "LayerHelp": "These values overlay the durable settlement definition. Conditions can affect several state dimensions at once, while temporary market and access rules feed directly into the existing economy evaluation.",
+      "Dimensions": "Baseline State",
+      "DimensionsHelp": "These six values form the current baseline. Active conditions shift them into the effective state.",
+      "Effective": "Effective",
+      "Conditions": "Active Conditions & Events",
+      "ConditionsHelp": "Presets provide editable starting values. Severity is descriptive; the actual impact is defined by the six numeric shifts.",
+      "AddCondition": "Add Condition",
+      "NewCondition": "New Condition",
+      "UnnamedCondition": "Unnamed Condition",
+      "ActiveThreats": "Active Threats",
+      "ActiveThreatsHelp": "Marks which durable settlement threats are currently active.",
+      "NoDefinedThreats": "No threats have been defined for this settlement yet.",
+      "FactionShifts": "Temporary Faction Shifts",
+      "FactionShiftsHelp": "Changes the effective influence or stance of existing factions without modifying their baseline definition.",
+      "SelectFaction": "Select faction …",
+      "UnnamedFaction": "Unnamed Faction",
+      "NoStanceOverride": "No Change",
+      "TemporaryMarketRules": "Temporary Market Rules",
+      "TemporaryMarketRulesHelp": "These rules are evaluated in addition to durable economy rules and therefore also affect live-linked Market Forge profiles.",
+      "TemporaryAccessRules": "Temporary Access Rules",
+      "TemporaryAccessRulesHelp": "Temporary grants or restrictions, for example during siege, quarantine, or emergency provisioning.",
+      "Notes": "General State Notes"
+    },
+    "StateDimensions": {
+      "prosperity": "Prosperity",
+      "supply": "Supply",
+      "security": "Security",
+      "order": "Order",
+      "mood": "Mood",
+      "health": "Health"
+    },
+    "StateLevels": {
+      "very-poor": "Very Poor",
+      "poor": "Poor",
+      "normal": "Normal",
+      "good": "Good",
+      "very-good": "Very Good"
+    },
+    "StateConditionTypes": {
+      "custom": "Custom",
+      "shortage": "Supply Shortage",
+      "unrest": "Unrest",
+      "siege": "Siege",
+      "epidemic": "Epidemic",
+      "boom": "Economic Boom",
+      "festival": "Festival / Major Event",
+      "disaster": "Disaster",
+      "crackdown": "Security Crackdown",
+      "occupation": "Occupation",
+      "recovery": "Recovery / Reconstruction"
+    },
+    "StateConditionSeverities": {
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "extreme": "Extreme"
     }
   }
 }

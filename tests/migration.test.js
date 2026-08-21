@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MigrationRunner } from "../scripts/migrations/migration-runner.js";
 
-test("migration upgrades v1 settlements to schema v5 without losing core values", () => {
+test("migration upgrades v1 settlements to schema v6 without losing core values", () => {
   const migrated = MigrationRunner.migrate({
     schemaVersion: 1,
     id: "legacy",
@@ -13,7 +13,7 @@ test("migration upgrades v1 settlements to schema v5 without losing core values"
       governance: { publicAuthority: null }
     }
   });
-  assert.equal(migrated.schemaVersion, 5);
+  assert.equal(migrated.schemaVersion, 6);
   assert.equal(migrated.id, "legacy");
   assert.equal(migrated.revision, 4);
   assert.equal(migrated.definition.identity.name, "Legacy Town");
@@ -45,7 +45,7 @@ test("migration rejects future schemas", () => {
   assert.throws(() => MigrationRunner.migrate({ schemaVersion: 999 }), /newer than supported schema/);
 });
 
-test("migration upgrades schema v3 settlements with embedded place arrays to v5", () => {
+test("migration upgrades schema v3 settlements with embedded place arrays to v6", () => {
   const migrated = MigrationRunner.migrate({
     schemaVersion: 3,
     definition: {
@@ -55,13 +55,13 @@ test("migration upgrades schema v3 settlements with embedded place arrays to v5"
       npcs: [{ actorUuid: "Actor.harbor", role: "Harbormaster", locationId: "warehouse" }]
     }
   });
-  assert.equal(migrated.schemaVersion, 5);
+  assert.equal(migrated.schemaVersion, 6);
   assert.equal(migrated.definition.locations[0].districtId, "docks");
   assert.equal(migrated.definition.npcs[0].districtId, "docks");
 });
 
 
-test("migration upgrades schema v4 political placeholders to structured schema v5", () => {
+test("migration upgrades schema v4 political placeholders to structured schema v6", () => {
   const migrated = MigrationRunner.migrate({
     schemaVersion: 4,
     definition: {
@@ -86,7 +86,7 @@ test("migration upgrades schema v4 political placeholders to structured schema v
     }
   });
 
-  assert.equal(migrated.schemaVersion, 5);
+  assert.equal(migrated.schemaVersion, 6);
   assert.equal(migrated.definition.governance.legitimacy, "unknown");
   assert.equal(migrated.definition.law.laws[0].name, "No theft");
   assert.equal(migrated.definition.law.punishments[0].name, "Fine");
@@ -95,3 +95,33 @@ test("migration upgrades schema v4 political placeholders to structured schema v
   assert.equal(migrated.definition.factions[0].name, "Merchant Council");
 });
 
+
+
+test("migration upgrades schema v5 state values to schema v6 without changing the old baseline", () => {
+  const migrated = MigrationRunner.migrate({
+    schemaVersion: 5,
+    definition: {
+      identity: { name: "Old State", level: 4, type: "village" }
+    },
+    state: {
+      prosperity: "good",
+      supply: "poor",
+      security: "normal",
+      order: "poor",
+      mood: "good",
+      health: "normal",
+      modifiers: [],
+      activeThreats: [],
+      notes: "Existing state"
+    }
+  });
+
+  assert.equal(migrated.schemaVersion, 6);
+  assert.equal(migrated.state.prosperity, "good");
+  assert.equal(migrated.state.supply, "poor");
+  assert.equal(migrated.state.order, "poor");
+  assert.deepEqual(migrated.state.conditions, []);
+  assert.deepEqual(migrated.state.accessModifiers, []);
+  assert.deepEqual(migrated.state.factionModifiers, []);
+  assert.equal(migrated.state.notes, "Existing state");
+});

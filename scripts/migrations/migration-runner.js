@@ -16,6 +16,7 @@ export class MigrationRunner {
     //          settlement features. Existing v2 arrays migrate losslessly.
     // 3 -> 4: structured embedded districts, locations and NPC Actor links.
     // 4 -> 5: structured government, law, security and faction definitions.
+    // 5 -> 6: dynamic state conditions, temporary access rules and faction shifts.
     return normalizeSettlement({ ...input, schemaVersion: SCHEMA_VERSION });
   }
 }

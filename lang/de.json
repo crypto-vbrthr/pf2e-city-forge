@@ -27,7 +27,8 @@
       "Places": "Orte",
       "Npcs": "NSCs",
       "LawSecurity": "Recht & Sicherheit",
-      "Factions": "Machtgruppen"
+      "Factions": "Machtgruppen",
+      "State": "Zustand"
     },
     "Actions": {
       "New": "Neue Siedlung",
@@ -61,7 +62,8 @@
       "Places": "Stadtviertel & Orte",
       "Npcs": "Verknüpfte NSCs",
       "LawSecurity": "Gesetze & Strafverfolgung",
-      "Factions": "Organisationen & Machtgruppen"
+      "Factions": "Organisationen & Machtgruppen",
+      "State": "Dynamischer Siedlungszustand"
     },
     "Help": {
       "Identity": "Die grundlegenden Werte, unter denen die Ortschaft in der Spielwelt geführt wird.",
@@ -74,7 +76,8 @@
       "Places": "Gliedere die Siedlung optional in Viertel und verknüpfe wichtige Orte mit Szenen oder Journaleinträgen.",
       "Npcs": "Verknüpfe Foundry-Akteure mit ihrer örtlichen Rolle. Charakterwerte bleiben vollständig beim Actor und werden hier nicht dupliziert.",
       "LawSecurity": "Beschreibt Gesetzesordnung, Strafen, Strafverfolgung, Wache, Miliz und Befestigungen der Ortschaft.",
-      "Factions": "Organisationen, Kirchen, Gilden und andere Machtgruppen können die Siedlung unterstützen, beeinflussen oder offen gegen ihre Regierung arbeiten."
+      "Factions": "Organisationen, Kirchen, Gilden und andere Machtgruppen können die Siedlung unterstützen, beeinflussen oder offen gegen ihre Regierung arbeiten.",
+      "State": "Erfasst vorübergehende Entwicklungen, Krisen und Aufschwünge, ohne die dauerhafte Siedlungsdefinition umzuschreiben."
     },
     "Fields": {
       "Name": "Name",
@@ -166,7 +169,14 @@
       "FactionGoals": "Ziele",
       "FactionMethods": "Methoden",
       "FactionResources": "Ressourcen",
-      "FactionTerritory": "Einflussgebiet / Revier"
+      "FactionTerritory": "Einflussgebiet / Revier",
+      "ConditionLabel": "Bezeichnung",
+      "ConditionType": "Art",
+      "Severity": "Schwere",
+      "Faction": "Machtgruppe",
+      "InfluenceShift": "Einflussverschiebung",
+      "StanceOverride": "Vorübergehende Haltung",
+      "Label": "Bezeichnung"
     },
     "Placeholders": {
       "Csv": "Mehrere Einträge durch Kommas trennen",
@@ -503,6 +513,65 @@
     },
     "Politics": {
       "NoNpc": "Kein verknüpfter NSC"
+    },
+    "State": {
+      "LayerTitle": "Definition und aktueller Zustand bleiben getrennt",
+      "LayerHelp": "Die Werte hier überlagern die dauerhafte Siedlungsdefinition. Bedingungen können mehrere Zustandsbereiche gleichzeitig beeinflussen, während temporäre Markt- und Zugangsregeln direkt in die bestehende Wirtschaftsauswertung einfließen.",
+      "Dimensions": "Grundzustand",
+      "DimensionsHelp": "Diese sechs Werte bilden den aktuellen Basiszustand. Aktive Bedingungen verschieben daraus den effektiven Zustand.",
+      "Effective": "Effektiv",
+      "Conditions": "Aktive Bedingungen & Ereignisse",
+      "ConditionsHelp": "Vordefinierte Situationen liefern bearbeitbare Startwerte. Die Schwere dient der Beschreibung; die tatsächlichen Auswirkungen werden über die sechs Verschiebungen festgelegt.",
+      "AddCondition": "Bedingung hinzufügen",
+      "NewCondition": "Neue Bedingung",
+      "UnnamedCondition": "Unbenannte Bedingung",
+      "ActiveThreats": "Aktive Bedrohungen",
+      "ActiveThreatsHelp": "Markiert, welche der dauerhaft definierten Bedrohungen die Siedlung gerade tatsächlich betreffen.",
+      "NoDefinedThreats": "Für diese Siedlung sind noch keine Bedrohungen definiert.",
+      "FactionShifts": "Vorübergehende Machtverschiebungen",
+      "FactionShiftsHelp": "Verändert den effektiven Einfluss oder die Haltung bestehender Machtgruppen, ohne deren Grunddefinition anzutasten.",
+      "SelectFaction": "Machtgruppe auswählen …",
+      "UnnamedFaction": "Unbenannte Machtgruppe",
+      "NoStanceOverride": "Keine Änderung",
+      "TemporaryMarketRules": "Temporäre Marktregeln",
+      "TemporaryMarketRulesHelp": "Diese Regeln werden zusätzlich zu den dauerhaften Wirtschaftsregeln ausgewertet und wirken damit auch auf live angebundene Market-Forge-Profile.",
+      "TemporaryAccessRules": "Temporäre Zugangsregeln",
+      "TemporaryAccessRulesHelp": "Vorübergehende Freigaben oder Einschränkungen, etwa während Belagerung, Quarantäne oder Sonderversorgung.",
+      "Notes": "Allgemeine Zustandsnotizen"
+    },
+    "StateDimensions": {
+      "prosperity": "Wohlstand",
+      "supply": "Versorgung",
+      "security": "Sicherheit",
+      "order": "Ordnung",
+      "mood": "Stimmung",
+      "health": "Gesundheit"
+    },
+    "StateLevels": {
+      "very-poor": "Sehr schlecht",
+      "poor": "Schlecht",
+      "normal": "Normal",
+      "good": "Gut",
+      "very-good": "Sehr gut"
+    },
+    "StateConditionTypes": {
+      "custom": "Benutzerdefiniert",
+      "shortage": "Versorgungskrise",
+      "unrest": "Unruhen",
+      "siege": "Belagerung",
+      "epidemic": "Seuche / Epidemie",
+      "boom": "Wirtschaftsboom",
+      "festival": "Fest / Großereignis",
+      "disaster": "Katastrophe",
+      "crackdown": "Verschärfte Sicherheitsmaßnahmen",
+      "occupation": "Besatzung",
+      "recovery": "Erholung / Wiederaufbau"
+    },
+    "StateConditionSeverities": {
+      "minor": "Gering",
+      "moderate": "Mittel",
+      "severe": "Schwer",
+      "extreme": "Extrem"
     }
   }
 }

@@ -115,7 +115,10 @@ export function createDefaultSettlement(overrides = {}) {
       order: "normal",
       mood: "normal",
       health: "normal",
+      conditions: [],
       modifiers: [],
+      accessModifiers: [],
+      factionModifiers: [],
       activeThreats: [],
       notes: ""
     },

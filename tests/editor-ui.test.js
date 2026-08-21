@@ -8,10 +8,10 @@ const template = fs.readFileSync(path.join(root, "templates", "settlement-editor
 const script = fs.readFileSync(path.join(root, "scripts", "ui", "settlement-editor.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles", "city-forge.css"), "utf8");
 
-test("full settlement editor provides eleven compact tabs", () => {
+test("full settlement editor provides twelve compact tabs", () => {
   for (const tab of [
     "overview", "geography", "population", "governance", "law-security",
-    "economy", "features", "places", "npcs", "factions", "threats"
+    "economy", "features", "places", "npcs", "factions", "state", "threats"
   ]) {
     assert.ok(template.includes(`data-cf-panel="${tab}"`));
   }
@@ -159,4 +159,33 @@ test("political repeatables avoid FormDataExtended repeated names", () => {
   assert.equal(template.includes('name="lawName"'), false);
   assert.equal(template.includes('name="punishmentName"'), false);
   assert.equal(template.includes('name="factionName"'), false);
+});
+
+
+test("dynamic settlement state exposes dimensions, conditions and temporary overlays", () => {
+  assert.ok(template.includes('data-cf-panel="state"'));
+  assert.ok(template.includes('data-cf-template="stateCondition"'));
+  assert.ok(template.includes('data-cf-template="stateMarketRule"'));
+  assert.ok(template.includes('data-cf-template="stateAccessRule"'));
+  assert.ok(template.includes('data-cf-template="factionState"'));
+  assert.ok(template.includes('data-cf-state-threat'));
+  assert.ok(script.includes("collectStateConditions"));
+  assert.ok(script.includes("collectStateMarketRules"));
+  assert.ok(script.includes("collectStateAccessRules"));
+  assert.ok(script.includes("collectFactionStateModifiers"));
+});
+
+test("state repeatables do not depend on repeated FormData field names", () => {
+  assert.equal(template.includes('name="stateConditionLabel"'), false);
+  assert.equal(template.includes('name="stateMarketRuleLabel"'), false);
+  assert.equal(template.includes('name="stateFactionModifier"'), false);
+});
+
+
+test("dynamic state preview recalculates effective values before save", () => {
+  assert.ok(template.includes('data-cf-state-effective="{{key}}"'));
+  assert.ok(template.includes('data-cf-state-shift="{{key}}"'));
+  assert.ok(script.includes("_syncStatePreview()"));
+  assert.ok(script.includes('event.target.closest("[data-cf-state-effect]")'));
+  assert.ok(script.includes("removedStateCondition"));
 });

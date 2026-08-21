@@ -1,9 +1,20 @@
 
 import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
+
 import { createId } from "../schema/settlement-schema.js";
 import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
 import { debugLog } from "../utils/debug.js";
+import {
+  CONDITION_PRESETS,
+  FACTION_INFLUENCE_SHIFTS,
+  STATE_CONDITION_SEVERITIES,
+  STATE_CONDITION_TYPES,
+  STATE_DIMENSIONS,
+  STATE_LEVELS
+} from "../schema/state-schema.js";
+import { StateService } from "../services/state-service.js";
+
 import { DISTRICT_TYPES, LOCATION_TYPES, NPC_IMPORTANCE } from "../schema/location-schema.js";
 import {
   BUREAUCRACY_LEVELS,
@@ -94,6 +105,8 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     const security = settlement.definition.security;
     const factions = settlement.definition.factions;
     const economy = settlement.definition.economy;
+    const state = settlement.state;
+    const stateContext = StateService.getContext(settlement);
     const validation = ValidationService.validate(settlement);
 
     return {
@@ -117,6 +130,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       isPlaces: this.activeTab === "places",
       isNpcs: this.activeTab === "npcs",
       isFactions: this.activeTab === "factions",
+      isState: this.activeTab === "state",
       isThreats: this.activeTab === "threats",
       types: ["hamlet", "village", "town", "metropolis"].map((value) => ({
         value,
@@ -209,6 +223,29 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       npcImportanceOptions: npcImportanceOptions("supporting"),
       districtReferenceOptions: referenceOptions(settlement.definition.districts, null),
       locationReferenceOptions: locationReferenceOptions(settlement.definition.locations, settlement.definition.districts, null),
+      state: {
+        dimensions: prepareStateDimensions(state, stateContext),
+        conditions: state.conditions.map(prepareStateCondition),
+        marketRules: state.modifiers.map(prepareStateMarketRule),
+        accessRules: state.accessModifiers.map(prepareStateAccessRule),
+        factionModifiers: state.factionModifiers.map((entry) => prepareFactionStateModifier(entry, factions)),
+        activeThreats: settlement.definition.threats.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          checked: state.activeThreats.includes(entry.id)
+        })),
+        notes: state.notes
+      },
+      stateConditionPresetOptions: stateConditionPresetOptions("custom"),
+      stateConditionTypeOptions: enumOptions(STATE_CONDITION_TYPES, "custom", "StateConditionTypes"),
+      stateConditionSeverityOptions: enumOptions(STATE_CONDITION_SEVERITIES, "moderate", "StateConditionSeverities"),
+      stateFactionOptions: factionReferenceOptions(factions, null),
+      stateStanceOptions: stateStanceOptions(null),
+      stateInfluenceShiftOptions: FACTION_INFLUENCE_SHIFTS.map((value) => ({
+        value,
+        label: formatSigned(value),
+        selected: value === 0
+      })),
       threats: settlement.definition.threats.map((entry) => ({
         id: entry.id,
         name: entry.name,
@@ -258,13 +295,13 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._renderSequence += 1;
 
-    const requiredPanels = ["law-security", "places", "npcs", "factions"];
+    const requiredPanels = ["law-security", "places", "npcs", "factions", "state"];
     const missingPanels = requiredPanels.filter((id) => !root.querySelector(`[data-cf-panel="${id}"]`));
     if (missingPanels.length) {
       console.error("PF2e City Forge | Settlement editor template is incomplete or stale.", {
         missingPanels,
         template: this.constructor.PARTS.main.template,
-        version: "0.5.2"
+        version: "0.7.0"
       });
       ui.notifications.error(game.i18n.localize("CITYFORGE.Errors.StaleEditorTemplate"));
     }
@@ -330,6 +367,13 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         return;
       }
 
+      const addStateCondition = event.target.closest("[data-cf-add-state-condition]");
+      if (addStateCondition) {
+        event.preventDefault();
+        this._appendStateCondition();
+        return;
+      }
+
       const remove = event.target.closest("[data-cf-remove-row]");
       if (remove) {
         event.preventDefault();
@@ -337,9 +381,11 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         const removedReference = Boolean(remove.closest(
           ".cf-district-row, .cf-location-row, .cf-npc-row, .cf-punishment-row, .cf-faction-row"
         ));
+        const removedStateCondition = Boolean(remove.closest(".cf-state-condition-row"));
         remove.closest(".cf-repeat-row, .cf-rule-card, .cf-feature-card, .cf-entity-card")?.remove();
         if (removedAncestry) this._syncAncestryDraftFromDOM("remove-row");
         if (removedReference) this._refreshReferenceOptions();
+        if (removedStateCondition) this._syncStatePreview();
       }
     }, { signal });
 
@@ -352,6 +398,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       )) {
         this._refreshReferenceOptions();
       }
+      if (event.target.closest("[data-cf-state-effect]")) this._syncStatePreview();
     }, { signal });
 
     root.addEventListener("change", async (event) => {
@@ -361,6 +408,16 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
       const effect = event.target.closest("[name='marketRuleEffectType']");
       if (effect) this._syncMarketRuleRow(effect.closest(".cf-market-rule-row"));
+
+      const stateEffect = event.target.closest("[data-cf-state-rule-effect-type]");
+      if (stateEffect) this._syncStateMarketRuleRow(stateEffect.closest(".cf-state-market-rule-row"));
+
+      if (
+        event.target.matches("[name^='state']")
+        || event.target.closest("[data-cf-state-condition-enabled], [data-cf-state-effect]")
+      ) {
+        this._syncStatePreview();
+      }
 
       const featureType = event.target.closest("[name='featureType']");
       if (featureType) this._syncFeatureRow(featureType.closest(".cf-feature-row"));
@@ -424,7 +481,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._syncConditionalFields();
     for (const row of root.querySelectorAll(".cf-market-rule-row")) this._syncMarketRuleRow(row);
+    for (const row of root.querySelectorAll(".cf-state-market-rule-row")) this._syncStateMarketRuleRow(row);
     for (const row of root.querySelectorAll(".cf-feature-row")) this._syncFeatureRow(row);
+    this._syncStatePreview();
     this._refreshReferenceOptions();
   }
 
@@ -497,6 +556,19 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (id) id.value = createId("faction");
       this._refreshReferenceOptions();
     }
+    if (kind === "stateMarketRule") {
+      const id = row?.querySelector("[data-cf-state-rule-id]");
+      if (id) id.value = createId("market-rule");
+      this._syncStateMarketRuleRow(row);
+    }
+    if (kind === "stateAccessRule") {
+      const id = row?.querySelector("[data-cf-state-access-id]");
+      if (id) id.value = createId("access-rule");
+    }
+    if (kind === "factionState") {
+      const id = row?.querySelector("[data-cf-faction-state-id]");
+      if (id) id.value = createId("faction-state");
+    }
 
     row?.querySelector("input, textarea, select")?.focus();
     return row;
@@ -515,6 +587,67 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     if (type) type.value = preset;
     this._syncFeatureRow(row);
     row?.querySelector("[name='featureName']")?.focus();
+  }
+
+  _appendStateCondition() {
+    const presetType = this.element.querySelector("[data-cf-state-condition-preset]")?.value || "custom";
+    const preset = CONDITION_PRESETS[presetType] ?? CONDITION_PRESETS.custom;
+    const template = this.element.querySelector("template[data-cf-template='stateCondition']");
+    const list = this.element.querySelector("[data-cf-list='stateCondition']");
+    if (!template || !list) return;
+
+    list.append(template.content.cloneNode(true));
+    const row = list.lastElementChild;
+    const id = row?.querySelector("[data-cf-state-condition-id]");
+    const type = row?.querySelector("[data-cf-state-condition-type]");
+    const label = row?.querySelector("[data-cf-state-condition-label]");
+    if (id) id.value = createId("state-condition");
+    if (type) type.value = presetType;
+    if (label && presetType !== "custom") {
+      label.value = game.i18n.localize(preset.labelKey);
+    }
+
+    for (const dimension of STATE_DIMENSIONS) {
+      const input = row?.querySelector(`[data-cf-state-effect="${dimension}"]`);
+      if (input) input.value = String(preset.effects?.[dimension] ?? 0);
+    }
+    this._syncStatePreview();
+    row?.querySelector("[data-cf-state-condition-label]")?.focus();
+  }
+
+  _syncStateMarketRuleRow(row) {
+    if (!row) return;
+    const type = row.querySelector("[data-cf-state-rule-effect-type]")?.value ?? "levelModifier";
+    row.querySelector("[data-cf-state-rule-value='numeric']")?.classList.toggle("is-hidden", type === "availability");
+    row.querySelector("[data-cf-state-rule-value='availability']")?.classList.toggle("is-hidden", type !== "availability");
+  }
+
+  _syncStatePreview() {
+    const root = this.element;
+    if (!root) return;
+
+    for (const dimension of STATE_DIMENSIONS) {
+      const select = root.querySelector(`[name="state${capitalize(dimension)}"]`);
+      const baseline = select?.value ?? "normal";
+      const baseIndex = Math.max(0, STATE_LEVELS.indexOf(baseline));
+      let shift = 0;
+
+      for (const row of root.querySelectorAll(".cf-state-condition-row")) {
+        if (row.querySelector("[data-cf-state-condition-enabled]")?.checked === false) continue;
+        shift += Number(row.querySelector(`[data-cf-state-effect="${dimension}"]`)?.value ?? 0);
+      }
+
+      const index = Math.min(STATE_LEVELS.length - 1, Math.max(0, baseIndex + shift));
+      const effective = STATE_LEVELS[index];
+      const valueNode = root.querySelector(`[data-cf-state-effective="${dimension}"]`);
+      const shiftNode = root.querySelector(`[data-cf-state-shift="${dimension}"]`);
+
+      if (valueNode) valueNode.textContent = game.i18n.localize(`CITYFORGE.StateLevels.${effective}`);
+      if (shiftNode) {
+        shiftNode.textContent = shift ? `(${formatSigned(shift)})` : "";
+        shiftNode.classList.toggle("is-hidden", shift === 0);
+      }
+    }
   }
 
   _syncAncestryDraftFromDOM(stage = "sync") {
@@ -811,6 +944,18 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.economy.services.spellcasting.mode = raw.spellcastingMode === "fixed" ? "fixed" : "derived";
     next.definition.economy.services.spellcasting.maxRank = raw.spellcastingMode === "fixed" ? Number(raw.spellcastingMaxRank ?? 0) : null;
 
+    for (const dimension of STATE_DIMENSIONS) {
+      next.state[dimension] = raw[`state${capitalize(dimension)}`] ?? "normal";
+    }
+    next.state.conditions = collectStateConditions(this.element);
+    next.state.modifiers = collectStateMarketRules(this.element);
+    next.state.accessModifiers = collectStateAccessRules(this.element);
+    next.state.factionModifiers = collectFactionStateModifiers(this.element);
+    next.state.activeThreats = [...this.element.querySelectorAll("[data-cf-state-threat]:checked")]
+      .map((input) => input.value)
+      .filter(Boolean);
+    next.state.notes = raw.stateNotes ?? "";
+
     const validation = ValidationService.validate(next);
     if (!validation.valid) {
       ui.notifications.error(game.i18n.localize("CITYFORGE.Errors.InvalidSettlement"));
@@ -855,6 +1000,7 @@ function makeTabs(activeTab) {
     ["places", "fa-solid fa-map-pin", "CITYFORGE.Tabs.Places"],
     ["npcs", "fa-solid fa-user-group", "CITYFORGE.Tabs.Npcs"],
     ["factions", "fa-solid fa-chess-rook", "CITYFORGE.Tabs.Factions"],
+    ["state", "fa-solid fa-wave-square", "CITYFORGE.Tabs.State"],
     ["threats", "fa-solid fa-triangle-exclamation", "CITYFORGE.Tabs.Threats"]
   ].map(([id, icon, key]) => ({
     id,
@@ -870,6 +1016,104 @@ function makeTabRows(activeTab) {
     { id: "structure", tabs: tabs.slice(0, 6) },
     { id: "content", tabs: tabs.slice(6) }
   ];
+}
+
+function prepareStateDimensions(state, context) {
+  return STATE_DIMENSIONS.map((key) => ({
+    key,
+    name: `state${capitalize(key)}`,
+    label: game.i18n.localize(`CITYFORGE.StateDimensions.${key}`),
+    options: STATE_LEVELS.map((value) => ({
+      value,
+      label: game.i18n.localize(`CITYFORGE.StateLevels.${value}`),
+      selected: state[key] === value
+    })),
+    effective: context.dimensions[key].value,
+    effectiveLabel: game.i18n.localize(`CITYFORGE.StateLevels.${context.dimensions[key].value}`),
+    shift: context.dimensions[key].shift,
+    shiftLabel: formatSigned(context.dimensions[key].shift)
+  }));
+}
+
+function prepareStateCondition(entry) {
+  return {
+    ...entry,
+    typeOptions: enumOptions(STATE_CONDITION_TYPES, entry.type, "StateConditionTypes"),
+    severityOptions: enumOptions(STATE_CONDITION_SEVERITIES, entry.severity, "StateConditionSeverities"),
+    effects: Object.fromEntries(STATE_DIMENSIONS.map((key) => [key, entry.effects?.[key] ?? 0]))
+  };
+}
+
+function prepareStateMarketRule(entry) {
+  return {
+    ...entry,
+    numericValue: entry.effect.type === "availability" ? 0 : entry.effect.value,
+    effectOptions: marketRuleEffectOptions(entry.effect.type),
+    availabilityOptions: availabilityOptions(entry.effect.type === "availability" ? entry.effect.value : "available"),
+    selector: prepareSelector(entry.selector)
+  };
+}
+
+function prepareStateAccessRule(entry) {
+  return {
+    ...entry,
+    grantOptions: accessGrantOptions(entry.grant),
+    selector: prepareSelector(entry.selector)
+  };
+}
+
+function prepareFactionStateModifier(entry, factions) {
+  return {
+    ...entry,
+    factionOptions: factionReferenceOptions(factions, entry.factionId),
+    influenceOptions: FACTION_INFLUENCE_SHIFTS.map((value) => ({
+      value,
+      label: formatSigned(value),
+      selected: value === entry.influenceShift
+    })),
+    stanceOptions: stateStanceOptions(entry.stanceOverride)
+  };
+}
+
+function stateConditionPresetOptions(selectedValue) {
+  return STATE_CONDITION_TYPES.map((value) => ({
+    value,
+    label: game.i18n.localize(CONDITION_PRESETS[value]?.labelKey ?? `CITYFORGE.StateConditionTypes.${value}`),
+    selected: value === selectedValue
+  }));
+}
+
+function factionReferenceOptions(entries, selectedId) {
+  return entries.map((entry) => ({
+    value: entry.id,
+    label: entry.name || game.i18n.localize("CITYFORGE.State.UnnamedFaction"),
+    selected: entry.id === selectedId
+  }));
+}
+
+function stateStanceOptions(selectedValue) {
+  return [
+    {
+      value: "",
+      label: game.i18n.localize("CITYFORGE.State.NoStanceOverride"),
+      selected: !selectedValue
+    },
+    ...["loyal", "supportive", "neutral", "opposed", "hostile"].map((value) => ({
+      value,
+      label: game.i18n.localize(`CITYFORGE.FactionStances.${value}`),
+      selected: value === selectedValue
+    }))
+  ];
+}
+
+function formatSigned(value) {
+  const numeric = Number(value ?? 0);
+  return numeric > 0 ? `+${numeric}` : String(numeric);
+}
+
+function capitalize(value) {
+  const text = String(value ?? "");
+  return text ? text[0].toUpperCase() + text.slice(1) : "";
 }
 
 function prepareMarketRule(entry) {
@@ -1185,6 +1429,83 @@ function collectFactions(root) {
     resources: row.querySelector("[data-cf-faction-resources]")?.value ?? "",
     territory: row.querySelector("[data-cf-faction-territory]")?.value ?? "",
     notes: row.querySelector("[data-cf-faction-notes]")?.value ?? ""
+  }));
+}
+
+function collectStateConditions(root) {
+  return [...root.querySelectorAll(".cf-state-condition-row")].map((row) => ({
+    id: row.querySelector("[data-cf-state-condition-id]")?.value || createId("state-condition"),
+    enabled: row.querySelector("[data-cf-state-condition-enabled]")?.checked !== false,
+    type: row.querySelector("[data-cf-state-condition-type]")?.value ?? "custom",
+    severity: row.querySelector("[data-cf-state-condition-severity]")?.value ?? "moderate",
+    label: row.querySelector("[data-cf-state-condition-label]")?.value ?? "",
+    effects: Object.fromEntries(
+      STATE_DIMENSIONS.map((key) => [
+        key,
+        Number(row.querySelector(`[data-cf-state-effect="${key}"]`)?.value ?? 0)
+      ])
+    ),
+    source: { type: "manual", id: null, label: "" },
+    notes: row.querySelector("[data-cf-state-condition-notes]")?.value ?? ""
+  }));
+}
+
+function collectStateMarketRules(root) {
+  return [...root.querySelectorAll(".cf-state-market-rule-row")].map((row) => {
+    const type = row.querySelector("[data-cf-state-rule-effect-type]")?.value ?? "levelModifier";
+    const numeric = row.querySelector("[data-cf-state-rule-numeric]")?.value ?? 0;
+    const availability = row.querySelector("[data-cf-state-rule-availability]")?.value ?? "available";
+    return {
+      id: row.querySelector("[data-cf-state-rule-id]")?.value || createId("market-rule"),
+      enabled: row.querySelector("[data-cf-state-rule-enabled]")?.checked !== false,
+      label: row.querySelector("[data-cf-state-rule-label]")?.value ?? "",
+      selector: collectStateSelector(row, "rule"),
+      effect: {
+        type,
+        value: type === "availability" ? availability : Number(numeric)
+      },
+      source: { type: "state", id: null }
+    };
+  });
+}
+
+function collectStateAccessRules(root) {
+  return [...root.querySelectorAll(".cf-state-access-rule-row")].map((row) => ({
+    id: row.querySelector("[data-cf-state-access-id]")?.value || createId("access-rule"),
+    enabled: row.querySelector("[data-cf-state-access-enabled]")?.checked !== false,
+    label: row.querySelector("[data-cf-state-access-label]")?.value ?? "",
+    selector: collectStateSelector(row, "access"),
+    grant: row.querySelector("[data-cf-state-access-grant]")?.value ?? "available",
+    source: { type: "state", id: null }
+  }));
+}
+
+function collectStateSelector(row, kind) {
+  const prefix = `[data-cf-state-${kind}-selector=`;
+  return {
+    sourceKinds: splitCsv(row.querySelector(`${prefix}"sourceKinds"]`)?.value),
+    itemTypes: splitCsv(row.querySelector(`${prefix}"itemTypes"]`)?.value),
+    categories: splitCsv(row.querySelector(`${prefix}"categories"]`)?.value),
+    groups: splitCsv(row.querySelector(`${prefix}"groups"]`)?.value),
+    traitsAny: splitCsv(row.querySelector(`${prefix}"traitsAny"]`)?.value),
+    traitsAll: splitCsv(row.querySelector(`${prefix}"traitsAll"]`)?.value),
+    rarities: splitCsv(row.querySelector(`${prefix}"rarities"]`)?.value),
+    itemUuids: splitCsv(row.querySelector(`${prefix}"itemUuids"]`)?.value),
+    traditions: splitCsv(row.querySelector(`${prefix}"traditions"]`)?.value),
+    slugs: splitCsv(row.querySelector(`${prefix}"slugs"]`)?.value)
+  };
+}
+
+function collectFactionStateModifiers(root) {
+  return [...root.querySelectorAll(".cf-faction-state-row")].map((row) => ({
+    id: row.querySelector("[data-cf-faction-state-id]")?.value || createId("faction-state"),
+    enabled: row.querySelector("[data-cf-faction-state-enabled]")?.checked !== false,
+    factionId: row.querySelector("[data-cf-faction-state-faction]")?.value || null,
+    influenceShift: Number(row.querySelector("[data-cf-faction-state-influence]")?.value ?? 0),
+    stanceOverride: row.querySelector("[data-cf-faction-state-stance]")?.value || null,
+    label: row.querySelector("[data-cf-faction-state-label]")?.value ?? "",
+    source: { type: "manual", id: null, label: "" },
+    notes: row.querySelector("[data-cf-faction-state-notes]")?.value ?? ""
   }));
 }
 

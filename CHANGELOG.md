@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.7.1
+
+### UI Polish
+- Condition/event notes in the Dynamic Settlement State tab now use the full available card width.
+- General settlement-state notes now use the full available panel width.
+- Both note fields render as block labels with vertically resizable, 100%-width text areas.
+
+### Compatibility
+- Settlement schema remains v6.
+- Public API remains v1.
+- State Context remains v1.
+- Market Forge integration is unchanged.
+
+## 0.7.0
+
+### Added
+- New Dynamic Settlement State editor tab.
+- Six baseline state dimensions: prosperity, supply, security, order, mood, and health.
+- Derived effective state from stacked active condition shifts.
+- Live effective-state preview while editing.
+- Structured, enable/disable-able state conditions.
+- Editable presets for shortage, unrest, siege, epidemic, boom, festival, disaster, crackdown, occupation, recovery, and custom conditions.
+- Structured active-threat selection referencing durable settlement threats.
+- Temporary faction influence shifts and stance overrides.
+- Temporary market rules using the existing Market Rule schema.
+- Temporary access rules using the existing Access Rule schema.
+- State Context v1.
+- Public read-only `api.state` context methods.
+
+### Changed
+- Settlement schema upgraded from v5 to v6.
+- Economy Context now also merges temporary state access rules.
+- Temporary market rules continue to use the existing `state.modifiers` path and therefore remain compatible with Market Forge live providers.
+- Invalid active-threat and faction-state references are cleared during normalization instead of deleting dependent state records.
+
+### Design
+- Condition severity is descriptive and never secretly scales mechanical state shifts.
+- Presets provide state-dimension starting values only and do not invent hidden PF2e modifiers.
+- Calendar dates and automatic condition expiry are deliberately deferred to Calendar/Campaign integration.
+
+### Compatibility
+- Public API remains v1 with additive state capabilities.
+- Economy Context remains v1.
+- Location Graph remains v1.
+- Politics Context remains v1.
+- Market Forge 0.2.0 remains compatible and requires no update.
+
 ## 0.6.1
 
 ### UI Polish

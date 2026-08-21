@@ -1,106 +1,103 @@
-# PF2e City Forge 0.6.1
+# PF2e City Forge 0.7.1
 
-City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable read-only contracts to other Forge modules.
+City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable read-only contexts to other Forge modules.
 
-## 0.6.0: Government, Law, Security & Factions
+## 0.7.0: Dynamic Settlement State
 
-This release completes the settlement's baseline civic and political definition.
+0.7.0 separates what a settlement **is** from what is **happening to it right now**.
 
-### Government
+### Six state dimensions
 
-The Government tab now records:
+Every settlement has editable baseline values for:
 
-- government form
-- legitimacy
-- bureaucracy
-- succession / transfer of power
-- official authority
-- optional hidden / actual authority
-- Actor UUID links for both authorities
-- corruption level and notes
-- general description of the power structure
+- prosperity
+- supply
+- security
+- order
+- mood
+- health
 
-Formal authority and actual control deliberately remain separate.
+Each uses the scale:
 
-### Law & Security
+`very poor · poor · normal · good · very good`
 
-The new Law & Security tab records:
+### Conditions and events
 
-- legal complexity
-- how well the rules are documented or known
-- structured laws
-- optional district-specific jurisdiction
-- reusable punishment definitions
-- enforcement status per law
-- type of law-enforcement system
-- standing watch and militia sizes
-- readiness and competence
-- linked commanding NPC
-- linked headquarters / watch-house location
-- fortifications
-- security notes
+The new State tab supports temporary conditions such as:
 
-Deleting a referenced district, location, NPC link, or punishment clears the broken reference rather than deleting the dependent record.
+- supply shortage
+- unrest
+- siege
+- epidemic
+- economic boom
+- festival
+- disaster
+- security crackdown
+- occupation
+- recovery / reconstruction
+- custom conditions
 
-### Factions
+Each condition can be enabled or disabled and shifts any combination of the six state dimensions from `-2` to `+2`.
 
-The new Factions tab supports embedded settlement factions with:
+Multiple active conditions stack. The editor shows the effective result live while values are edited.
 
-- name and type
-- baseline influence
-- public / discreet / secret visibility
-- baseline stance toward the official government
-- linked leader NPC
-- headquarters district and location
-- optional JournalEntry link
-- goals
-- methods
-- resources
-- territory / sphere of influence
-- notes
+Condition severity is descriptive. It does not silently change the configured shifts.
 
-This is the settlement-definition baseline. Temporary political swings are intentionally deferred to Dynamic Settlement State.
+### Active threats
 
-## Politics Context v1
+Threats remain part of the durable settlement definition.
+
+The State tab marks which of those threats are currently active.
+
+### Temporary faction shifts
+
+Existing factions can temporarily gain or lose influence and can receive a temporary stance override toward the government.
+
+The underlying faction definition remains unchanged.
+
+### Temporary market and access rules
+
+The State tab exposes the existing Market Rule and Access Rule engines as temporary overlays.
+
+Those overlays are merged into `SettlementEconomyContext`, so **Market Forge 0.2.0 requires no update**. A live-linked market sees the temporary state after the settlement is saved.
+
+### State Context v1
 
 ```js
 const context = await game.modules
   .get("pf2e-city-forge")
-  .api.politics.getContext(settlementId);
+  .api.state.getContext(settlementId);
 ```
 
-See `POLITICS-CONTRACT.md` for the full read-only contract.
+Additional read-only methods:
 
-## Existing contracts
+```js
+api.state.getEffectiveDimensions(settlementId);
+api.state.listConditions(settlementId, { activeOnly: true });
+api.state.listFactionState(settlementId);
+```
 
-- Settlement schema: v5
+See `STATE-CONTRACT.md` for the full contract.
+
+## Schema and compatibility
+
+- Settlement schema: v6
 - Public API: v1
 - Economy Context: v1
-- Market Provider contract: compatible with Market Forge 0.2.0
 - Location Graph: v1
 - Politics Context: v1
+- State Context: v1
+- Market Forge 0.2.0: compatible, no update required
 
-## Migration
+Existing v5 state values migrate unchanged into the new v6 baseline.
 
-Existing schema v4 settlements migrate automatically.
+## Timing
 
-The migration preserves old text/array placeholders where possible:
+Conditions do not yet have calendar dates or automatic expiry.
 
-- simple law strings become structured law records
-- punishment strings become structured punishment records
-- old security sizes/readiness/fortifications are preserved
-- existing faction strings become faction records
-- newly introduced political classifications use neutral defaults rather than assuming facts that were not stored previously
+That is intentionally deferred to the planned Calendar / Campaign integration block, so City Forge does not hard-code a time model before Calendar Forge is available.
 
 
-## 0.6.1 navigation polish
+## 0.7.1 UI polish
 
-The settlement editor now opens at 1200×880 and groups its navigation into two rows.
-
-Structure:
-`Overview · Geography · Population · Government · Law & Security · Economy`
-
-Content:
-`Features · Places · NPCs · Factions · Threats`
-
-Horizontal tab scrolling has been removed. Both rows can wrap again on narrower windows.
+The note field on each dynamic state condition and the general state-notes field now span the full available width instead of using the browser's intrinsic textarea width.
