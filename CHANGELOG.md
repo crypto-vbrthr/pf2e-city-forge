@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.8.1
+
+### Fixed
+- Corrected Campaign Forge module detection from `pf2e-campaign-forge` to the actual module id `campaign-forge`.
+- Fully scoped City Forge CSS beneath `.pf2e-city-forge`.
+- City Forge no longer applies generic `.cf-*` rules such as `.cf-tabs`, `.cf-panel`, or `.cf-toolbar` to other Forge applications.
+- This fixes the Campaign Forge navigation being forced into City Forge's grid/tab styling when both modules are active.
+
+### Compatibility
+- Settlement schema remains v6.
+- Public API remains v1.
+- Integration Context remains v1.
+- State Patch remains v1.
+- No persistent data migration is required.
+
+## 0.8.0
+
+### Added
+- Optional integration status for Campaign Forge, Weather Forge, and Atmosphere Forge.
+- Compact integration-status display on the settlement Overview tab.
+- Integration Context v1.
+- Read-only Campaign Context with stable target ids.
+- Read-only Weather Context with geography and scene/location scope.
+- Read-only Atmosphere Context with geography, effective dynamic state, active conditions/threats, civic context, and effective faction state.
+- Scene-to-settlement/district/location resolution with specificity ordering.
+- `api.integrations.resolveScene(sceneUuid)`.
+- `api.integrations.getContextForScene(sceneUuid, consumer)`.
+- Safe State Patch v1.
+- `api.state.applyPatch(settlementId, patch, options)`.
+- `api.integrations.campaign.applyStatePatch(settlementId, patch, options)`.
+- State-patch dry-run mode.
+- `pf2eCityForge.statePatched` hook.
+- `pf2eCityForge.integrationReady` hook.
+
+### Integration boundaries
+- Campaign Forge may change only Dynamic Settlement State through the State Patch contract.
+- Weather Forge receives City geography/place context but remains owner of current weather, forecasts, history, and weather effects.
+- Atmosphere Forge receives City atmosphere-relevant context but remains owner of atmosphere generation and presentation.
+- City Forge does not assume another module's private API shape and does not write external module flags.
+
+### Compatibility
+- Settlement schema remains v6.
+- Public API remains v1 with additive methods.
+- Economy Context remains v1.
+- Location Graph remains v1.
+- Politics Context remains v1.
+- State Context remains v1.
+- Market Forge integration remains unchanged.
+- No optional module is declared as a required dependency.
+
 ## 0.7.1
 
 ### UI Polish

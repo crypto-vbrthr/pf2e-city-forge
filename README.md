@@ -1,6 +1,78 @@
-# PF2e City Forge 0.7.1
+# PF2e City Forge 0.8.1
 
-City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable read-only contexts to other Forge modules.
+City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable contracts to other Forge modules.
+
+## 0.8.0: Optional Campaign / Weather / Atmosphere Integration
+
+0.8.0 adds the City Forge side of three optional integration directions without adding hard dependencies.
+
+### Campaign Forge
+
+Campaign consumers can request a target-rich Campaign Context containing settlement, district, location, NPC-link, faction, law, threat, and condition ids.
+
+Campaign workflows also receive a safe **State Patch v1** contract. It can change only dynamic settlement state and records source provenance. It cannot rewrite permanent settlement definition data.
+
+```js
+await city.integrations.campaign.applyStatePatch(settlementId, patch, {
+  source: { type: "campaign", id: eventId, label: eventName }
+});
+```
+
+A dry-run mode previews the resulting State Context without persistence.
+
+### Weather Forge
+
+Weather consumers can request a read-only context containing:
+
+- region
+- terrain
+- climate
+- settlement traits
+- scene links
+- district/location scope
+
+Current weather and forecasts remain Weather Forge-owned.
+
+### Atmosphere Forge
+
+Atmosphere consumers receive read-only settlement context suitable for narrative/sensory generation:
+
+- selected district/location
+- geography
+- effective state dimensions
+- active conditions and threats
+- civic/security context
+- effective faction influence and stance
+
+Atmosphere Forge remains responsible for the actual atmosphere output. Weather remains a separate Weather Forge input.
+
+### Scene resolution
+
+```js
+await city.integrations.resolveScene(sceneUuid);
+await city.integrations.getContextForScene(sceneUuid, "atmosphere");
+```
+
+Location links outrank district links, which outrank settlement-level scene links.
+
+### Optional means optional
+
+The overview displays whether Campaign Forge, Weather Forge, and Atmosphere Forge are currently active, but City Forge never requires them.
+
+The status indicator does not claim API compatibility merely because another module exposes an API object.
+
+## Contracts
+
+- Settlement schema: v6, unchanged
+- Public API: v1, additive methods only
+- Economy Context: v1
+- Location Graph: v1
+- Politics Context: v1
+- State Context: v1
+- Integration Context: v1
+- State Patch: v1
+
+See `INTEGRATION-CONTRACT.md` for the complete integration boundary.
 
 ## 0.7.0: Dynamic Settlement State
 
@@ -101,3 +173,10 @@ That is intentionally deferred to the planned Calendar / Campaign integration bl
 ## 0.7.1 UI polish
 
 The note field on each dynamic state condition and the general state-notes field now span the full available width instead of using the browser's intrinsic textarea width.
+
+
+## 0.8.1 hotfix
+
+Campaign Forge's actual Foundry module id is `campaign-forge`. 0.8.1 uses that id for optional integration status.
+
+City Forge styles are also now completely scoped to `.pf2e-city-forge`. Earlier builds used generic `.cf-*` selectors which could override another Forge module using the same internal class names, notably Campaign Forge's tab navigation.

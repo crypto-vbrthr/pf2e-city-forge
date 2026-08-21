@@ -56,6 +56,24 @@
           <label class="span-4">{{localize "CITYFORGE.Fields.Description"}}<textarea name="description" rows="8">{{identity.description}}</textarea></label>
         </div>
       </div>
+
+      <div class="cf-panel-card cf-integration-summary">
+        <div class="cf-card-heading">
+          <div>
+            <h4><i class="fa-solid fa-puzzle-piece"></i> {{localize "CITYFORGE.Integrations.Title"}}</h4>
+            <p>{{localize "CITYFORGE.Integrations.Help"}}</p>
+          </div>
+        </div>
+        <div class="cf-integration-chips">
+          {{#each integrations}}
+          <span class="cf-integration-chip {{#if active}}is-active{{/if}}" title="{{moduleId}}">
+            <i class="fa-solid {{#if active}}fa-link{{else}}fa-link-slash{{/if}}"></i>
+            <strong>{{label}}</strong>
+            <small>{{statusLabel}}</small>
+          </span>
+          {{/each}}
+        </div>
+      </div>
     </section>
 
     <section class="cf-tab-panel {{#if isGeography}}is-active{{/if}}" data-cf-panel="geography">

@@ -14,6 +14,7 @@ import {
   STATE_LEVELS
 } from "../schema/state-schema.js";
 import { StateService } from "../services/state-service.js";
+import { IntegrationContextService } from "../services/integration-context-service.js";
 
 import { DISTRICT_TYPES, LOCATION_TYPES, NPC_IMPORTANCE } from "../schema/location-schema.js";
 import {
@@ -136,6 +137,12 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         value,
         label: game.i18n.localize(`CITYFORGE.Types.${value}`),
         selected: value === identity.type
+      })),
+      integrations: Object.values(IntegrationContextService.getStatus()).map((entry) => ({
+        ...entry,
+        statusLabel: game.i18n.localize(
+          entry.active ? "CITYFORGE.Integrations.Active" : "CITYFORGE.Integrations.Inactive"
+        )
       })),
       identity: {
         aliases: identity.aliases.join(", "),

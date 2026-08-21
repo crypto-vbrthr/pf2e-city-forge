@@ -572,6 +572,12 @@
       "moderate": "Moderate",
       "severe": "Severe",
       "extreme": "Extreme"
+    },
+    "Integrations": {
+      "Title": "Optional Integrations",
+      "Help": "City Forge remains independent. Active Forge modules can use its public context and state-patch contracts.",
+      "Active": "Active",
+      "Inactive": "Inactive"
     }
   }
 }

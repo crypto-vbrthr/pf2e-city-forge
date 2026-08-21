@@ -8,6 +8,8 @@ import { MarketSourceService } from "../services/market-source-service.js";
 import { LocationService } from "../services/location-service.js";
 import { PoliticsService } from "../services/politics-service.js";
 import { StateService } from "../services/state-service.js";
+import { IntegrationContextService } from "../services/integration-context-service.js";
+import { StatePatchService } from "../services/state-patch-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -33,6 +35,12 @@ export function createPublicAPI() {
       stateContext: true,
       stateConditions: true,
       factionState: true,
+      integrationContext: true,
+      sceneResolution: true,
+      campaignIntegration: true,
+      weatherIntegration: true,
+      atmosphereIntegration: true,
+      statePatch: true,
       embeddedEditor: false
     }),
     settlements: Object.freeze({
@@ -139,6 +147,61 @@ export function createPublicAPI() {
       async listFactionState(settlementId) {
         const row = await SettlementService.get(settlementId);
         return row ? structuredClone(StateService.listFactionState(row.settlement)) : [];
+      },
+      async applyPatch(settlementId, patch, options = {}) {
+        return StatePatchService.apply(settlementId, patch, options);
+      }
+    }),
+    integrations: Object.freeze({
+      getStatus() {
+        return structuredClone(IntegrationContextService.getStatus());
+      },
+      campaign: Object.freeze({
+        async getContext(settlementId) {
+          const row = await SettlementService.get(settlementId);
+          return row ? IntegrationContextService.getCampaignContext(row.settlement) : null;
+        },
+        async applyStatePatch(settlementId, patch, options = {}) {
+          return StatePatchService.apply(settlementId, patch, options);
+        }
+      }),
+      weather: Object.freeze({
+        async getContext(settlementId, options = {}) {
+          const row = await SettlementService.get(settlementId);
+          return row ? IntegrationContextService.getWeatherContext(row.settlement, options) : null;
+        }
+      }),
+      atmosphere: Object.freeze({
+        async getContext(settlementId, options = {}) {
+          const row = await SettlementService.get(settlementId);
+          return row ? IntegrationContextService.getAtmosphereContext(row.settlement, options) : null;
+        }
+      }),
+      async resolveScene(sceneUuid) {
+        const rows = await SettlementService.list();
+        return IntegrationContextService.resolveScene(
+          rows.map(({ settlement }) => settlement),
+          sceneUuid
+        );
+      },
+      async getContextForScene(sceneUuid, consumer = "atmosphere") {
+        const rows = await SettlementService.list();
+        const settlements = rows.map(({ settlement }) => settlement);
+        const match = IntegrationContextService.bestSceneMatch(settlements, sceneUuid);
+        if (!match) return null;
+
+        const settlement = settlements.find((entry) => entry.id === match.settlement.id);
+        if (!settlement) return null;
+
+        const options = {
+          sceneUuid,
+          districtId: match.district?.id ?? null,
+          locationId: match.location?.id ?? null
+        };
+
+        if (consumer === "campaign") return IntegrationContextService.getCampaignContext(settlement);
+        if (consumer === "weather") return IntegrationContextService.getWeatherContext(settlement, options);
+        return IntegrationContextService.getAtmosphereContext(settlement, options);
       }
     }),
     validation: Object.freeze({

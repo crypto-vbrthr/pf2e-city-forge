@@ -71,4 +71,5 @@ Hooks.on("deleteJournalEntry", (document, _options, userId) => {
 
 Hooks.once("ready", () => {
   Hooks.callAll("pf2eCityForge.ready", api);
+  Hooks.callAll("pf2eCityForge.integrationReady", api?.integrations ?? null);
 });
