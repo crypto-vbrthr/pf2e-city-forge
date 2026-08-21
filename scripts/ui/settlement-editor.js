@@ -5,6 +5,7 @@ import { ValidationService } from "../services/validation-service.js";
 import { createId } from "../schema/settlement-schema.js";
 import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
 import { debugLog } from "../utils/debug.js";
+import { SETTLEMENT_CLIMATE_ZONES } from "../schema/climate-schema.js";
 import {
   CONDITION_PRESETS,
   FACTION_INFLUENCE_SHIFTS,
@@ -154,6 +155,19 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         region: geography.region,
         terrain: geography.terrain,
         climate: geography.climate,
+        climateLegacy: geography.climateLegacy,
+        climateOptions: [
+          {
+            value: "",
+            label: game.i18n.localize("CITYFORGE.ClimateZones.Unspecified"),
+            selected: !geography.climate
+          },
+          ...SETTLEMENT_CLIMATE_ZONES.map((value) => ({
+            value,
+            label: game.i18n.localize(`CITYFORGE.ClimateZones.${value}`),
+            selected: geography.climate === value
+          }))
+        ],
         notes: geography.notes
       },
       population: {
@@ -866,6 +880,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     next.definition.geography.region = raw.region ?? "";
     next.definition.geography.terrain = raw.terrain ?? "";
     next.definition.geography.climate = raw.climate ?? "";
+    if (next.definition.geography.climate) next.definition.geography.climateLegacy = "";
     next.definition.geography.notes = raw.geographyNotes ?? "";
 
     next.definition.population.total = Number(raw.populationTotal ?? 0);

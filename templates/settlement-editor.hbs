@@ -85,7 +85,14 @@
         <div class="cf-grid cf-grid-3">
           <label>{{localize "CITYFORGE.Fields.Region"}}<input name="region" type="text" value="{{geography.region}}"></label>
           <label>{{localize "CITYFORGE.Fields.Terrain"}}<input name="terrain" type="text" value="{{geography.terrain}}"></label>
-          <label>{{localize "CITYFORGE.Fields.Climate"}}<input name="climate" type="text" value="{{geography.climate}}"></label>
+          <label>{{localize "CITYFORGE.Fields.Climate"}}
+            <select name="climate">
+              {{#each geography.climateOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select>
+            {{#if geography.climateLegacy}}
+              <small class="cf-climate-legacy"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "CITYFORGE.ClimateZones.Legacy"}}: {{geography.climateLegacy}}</small>
+            {{/if}}
+          </label>
           <label class="span-3">{{localize "CITYFORGE.Fields.GeographyNotes"}}<textarea name="geographyNotes" rows="8">{{geography.notes}}</textarea></label>
         </div>
       </div>

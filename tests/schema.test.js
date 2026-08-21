@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { createDefaultSettlement } from "../scripts/schema/settlement-schema.js";
 import { normalizeSettlement, validateSettlement } from "../scripts/schema/normalizer.js";
 
-test("default settlement uses schema v6 and separates definition/state/links", () => {
+test("default settlement uses schema v7 and separates definition/state/links", () => {
   const settlement = createDefaultSettlement();
-  assert.equal(settlement.schemaVersion, 6);
+  assert.equal(settlement.schemaVersion, 7);
   assert.ok(settlement.definition);
   assert.ok(settlement.state);
   assert.ok(settlement.links);
@@ -98,6 +98,7 @@ test("full editor geography and authority values normalize safely", () => {
     }
   });
   assert.equal(settlement.definition.geography.region, "Varisia");
+  assert.equal(settlement.definition.geography.climate, "temperate");
   assert.equal(settlement.definition.governance.publicAuthority.name, "Mayor");
   assert.equal(settlement.definition.governance.hiddenAuthority.title, "Council");
 });

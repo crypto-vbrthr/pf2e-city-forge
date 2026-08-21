@@ -28,6 +28,7 @@ import {
   createLocation,
   createNpcLink
 } from "./location-schema.js";
+import { normalizeSettlementClimate } from "./climate-schema.js";
 import {
   FACTION_INFLUENCE_SHIFTS,
   STATE_CONDITION_SEVERITIES,
@@ -78,7 +79,9 @@ export function normalizeSettlement(input = {}) {
   const geography = normalized.definition.geography;
   geography.region = string(geography.region).trim();
   geography.terrain = string(geography.terrain).trim();
-  geography.climate = string(geography.climate).trim();
+  const climate = normalizeSettlementClimate(geography.climate, geography.climateLegacy);
+  geography.climate = climate.climate;
+  geography.climateLegacy = climate.climateLegacy;
   geography.notes = string(geography.notes);
 
   const population = normalized.definition.population;

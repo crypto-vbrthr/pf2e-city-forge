@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.2
+
+### Weather integration hardening
+- Replaced the free-text settlement climate field with a localized combobox.
+- Stored climate values now use the same canonical ids as Weather Forge:
+  `temperate`, `mediterranean`, `coastal`, `arctic`, `desert`, `tropical`, `mountain`, `swamp`, `magical`.
+- Existing German/English free-text climate values are migrated to canonical ids where they map unambiguously.
+- Unmapped legacy/homebrew climate text is preserved in `geography.climateLegacy` instead of being discarded.
+- Weather Context now therefore exposes a stable canonical `geography.climate` value for new/migrated settlements.
+
+### Compatibility
+- Settlement schema upgraded from v6 to v7.
+- Public API remains v1.
+- Integration Context remains v1.
+- State Patch remains v1.
+- Weather Forge 1.1.0 remains backward-compatible through its alias mapper; Weather Forge 1.1.1 can consume the canonical ids directly.
+
 ## 0.8.1
 
 ### Fixed

@@ -1,4 +1,4 @@
-# PF2e City Forge 0.8.1
+# PF2e City Forge 0.8.2
 
 City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable contracts to other Forge modules.
 
@@ -180,3 +180,10 @@ The note field on each dynamic state condition and the general state-notes field
 Campaign Forge's actual Foundry module id is `campaign-forge`. 0.8.1 uses that id for optional integration status.
 
 City Forge styles are also now completely scoped to `.pf2e-city-forge`. Earlier builds used generic `.cf-*` selectors which could override another Forge module using the same internal class names, notably Campaign Forge's tab navigation.
+
+
+## 0.8.2 canonical settlement climate
+
+The Geography tab now stores climate as one of the same nine canonical ids used by Weather Forge.
+
+This removes free-text ambiguity from the normal City Forge → Weather Forge path while preserving unknown older/homebrew climate strings as legacy data during migration.

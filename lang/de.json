@@ -578,6 +578,19 @@
       "Help": "City Forge bleibt unabhängig. Aktive Forge-Module können die öffentlichen Kontext- und State-Patch-Verträge nutzen.",
       "Active": "Aktiv",
       "Inactive": "Nicht aktiv"
+    },
+    "ClimateZones": {
+      "Unspecified": "Nicht festgelegt",
+      "Legacy": "Alter, nicht zuordenbarer Klimawert",
+      "temperate": "Gemäßigt",
+      "mediterranean": "Mediterran",
+      "coastal": "Küste / Maritim",
+      "arctic": "Arktisch / Polar",
+      "desert": "Wüste / Arid",
+      "tropical": "Tropisch",
+      "mountain": "Gebirge / Alpin",
+      "swamp": "Sumpf / Feuchtgebiet",
+      "magical": "Magisch / Anomal"
     }
   }
 }

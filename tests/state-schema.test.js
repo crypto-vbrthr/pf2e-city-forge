@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeSettlement } from "../scripts/schema/normalizer.js";
 
-test("schema v6 normalizes dynamic state conditions and overlays", () => {
+test("schema v7 normalizes dynamic state conditions and overlays", () => {
   const settlement = normalizeSettlement({
     definition: {
       identity: { name: "Stormport", level: 6, type: "town" },
@@ -34,7 +34,7 @@ test("schema v6 normalizes dynamic state conditions and overlays", () => {
     }
   });
 
-  assert.equal(settlement.schemaVersion, 6);
+  assert.equal(settlement.schemaVersion, 7);
   assert.equal(settlement.state.conditions[0].effects.supply, -2);
   assert.equal(settlement.state.conditions[0].effects.health, 1);
   assert.equal(settlement.state.accessModifiers[0].grant, "restricted");

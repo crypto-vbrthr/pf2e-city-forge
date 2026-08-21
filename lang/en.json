@@ -578,6 +578,19 @@
       "Help": "City Forge remains independent. Active Forge modules can use its public context and state-patch contracts.",
       "Active": "Active",
       "Inactive": "Inactive"
+    },
+    "ClimateZones": {
+      "Unspecified": "Not specified",
+      "Legacy": "Old unmapped climate value",
+      "temperate": "Temperate",
+      "mediterranean": "Mediterranean",
+      "coastal": "Coastal / Maritime",
+      "arctic": "Arctic / Polar",
+      "desert": "Desert / Arid",
+      "tropical": "Tropical",
+      "mountain": "Mountain / Alpine",
+      "swamp": "Swamp / Wetland",
+      "magical": "Magical / Anomalous"
     }
   }
 }

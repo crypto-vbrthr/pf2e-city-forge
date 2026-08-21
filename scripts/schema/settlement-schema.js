@@ -37,6 +37,7 @@ export function createDefaultSettlement(overrides = {}) {
         region: "",
         terrain: "",
         climate: "",
+        climateLegacy: "",
         notes: ""
       },
       population: {

@@ -593,3 +593,10 @@
 .pf2e-city-forge .cf-integration-chip small{
   opacity: .72;
 }
+
+.pf2e-city-forge .cf-climate-legacy {
+  display: block;
+  margin-top: .35rem;
+  opacity: .78;
+  line-height: 1.3;
+}

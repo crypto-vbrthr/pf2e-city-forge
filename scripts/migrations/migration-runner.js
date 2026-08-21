@@ -17,6 +17,7 @@ export class MigrationRunner {
     // 3 -> 4: structured embedded districts, locations and NPC Actor links.
     // 4 -> 5: structured government, law, security and faction definitions.
     // 5 -> 6: dynamic state conditions, temporary access rules and faction shifts.
+    // 6 -> 7: canonical climate ids matching Weather Forge; unmapped legacy text is preserved.
     return normalizeSettlement({ ...input, schemaVersion: SCHEMA_VERSION });
   }
 }
