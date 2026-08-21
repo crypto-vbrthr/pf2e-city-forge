@@ -13,7 +13,16 @@
     },
     "Editor": {
       "Title": "City Forge · Siedlung",
-      "Eyebrow": "Siedlungsdefinition"
+      "Eyebrow": "Siedlungsdefinition",
+      "Navigation": "Bereiche der Siedlungsdefinition"
+    },
+    "Tabs": {
+      "Overview": "Übersicht",
+      "Geography": "Geographie",
+      "Population": "Bevölkerung",
+      "Governance": "Regierung",
+      "Economy": "Wirtschaft",
+      "Threats": "Bedrohungen"
     },
     "Actions": {
       "New": "Neue Siedlung",
@@ -21,7 +30,9 @@
       "Export": "Exportieren",
       "ExportAll": "Alle exportieren",
       "Delete": "Löschen",
-      "Save": "Speichern"
+      "Save": "Speichern",
+      "Add": "Hinzufügen",
+      "Remove": "Entfernen"
     },
     "Labels": {
       "Level": "Stufe",
@@ -34,34 +45,99 @@
       "metropolis": "Metropole"
     },
     "Sections": {
-      "Identity": "Identität",
+      "Identity": "Identität & Beschreibung",
+      "Geography": "Region & Umgebung",
       "Population": "Bevölkerung",
-      "Governance": "Regierung & Bedrohungen",
-      "Economy": "Wirtschaft"
+      "Governance": "Regierung & Macht",
+      "Economy": "Wirtschaft",
+      "Threats": "Bedrohungen"
+    },
+    "Help": {
+      "Identity": "Die grundlegenden Werte, unter denen die Ortschaft in der Spielwelt geführt wird.",
+      "Geography": "Beschreibt, wo die Siedlung liegt und welche natürliche Umgebung sie prägt.",
+      "Population": "Gesamtbevölkerung sowie wichtige Abstammungen, Sprachen und Religionen.",
+      "Governance": "Die sichtbare Regierungsstruktur und, falls nötig, die tatsächlich einflussreiche Macht dahinter.",
+      "Economy": "Die wirtschaftliche Grunddefinition, aus der andere Module einen schreibgeschützten Kontext ableiten können.",
+      "Threats": "Dauerhafte oder wiederkehrende Gefahren, die zum Profil der Ortschaft gehören."
     },
     "Fields": {
       "Name": "Name",
       "Level": "Stufe",
       "Type": "Ortschaftstyp",
+      "Aliases": "Weitere Namen / Bezeichnungen",
       "Traits": "Kategorien / Merkmale",
+      "Image": "Bildpfad",
       "Description": "Beschreibung",
+      "Region": "Region / Gebiet",
+      "Terrain": "Gelände",
+      "Climate": "Klima",
+      "GeographyNotes": "Geographische Notizen",
       "PopulationTotal": "Einwohnerzahl",
       "Languages": "Sprachen",
-      "Religions": "Religionen",
+      "PopulationNotes": "Notizen zur Bevölkerung",
+      "Ancestry": "Abstammung",
+      "Percentage": "Anteil (%)",
+      "Religion": "Religion / Glaube",
+      "Status": "Stellung",
       "GovernanceForm": "Regierungsform",
-      "GovernanceDescription": "Regierungsbeschreibung",
-      "Threats": "Bedrohungen",
+      "GovernanceDescription": "Beschreibung der Herrschaftsverhältnisse",
+      "TitleRole": "Titel / Rolle",
+      "ThreatName": "Bedrohung",
+      "ThreatDescription": "Beschreibung",
       "EconomyBaseMode": "Wirtschaftliche Basis",
       "EconomyBaseValue": "Feste Marktstufe",
       "Wealth": "Wohlstand",
-      "Industries": "Gewerbe / Branchen"
+      "Industries": "Gewerbe / Branchen",
+      "Imports": "Wichtige Importe",
+      "Exports": "Wichtige Exporte",
+      "EconomyNotes": "Wirtschaftliche Notizen",
+      "SpellcastingEnabled": "Zauberdienstleistungen verfügbar",
+      "SpellcastingMode": "Maximaler Zaubergrad",
+      "SpellcastingMaxRank": "Fester Zaubergrad"
+    },
+    "Placeholders": {
+      "Csv": "Mehrere Einträge durch Kommas trennen",
+      "Traits": "z. B. Handel, Holzfällerei, Grenzort"
+    },
+    "Population": {
+      "Ancestries": "Abstammungen",
+      "AncestriesHelp": "Anteile sind optional. Nicht aufgeführte Bewohner können im Restanteil enthalten sein.",
+      "Religions": "Religionen",
+      "ReligionsHelp": "Erfasst wichtige Glaubensrichtungen und ihre Stellung in der Ortschaft."
+    },
+    "ReligionStatus": {
+      "prominent": "Vorherrschend",
+      "common": "Verbreitet",
+      "minor": "Minderheit",
+      "forbidden": "Verboten"
+    },
+    "Governance": {
+      "PublicAuthority": "Offizielle Autorität",
+      "HiddenAuthority": "Tatsächliche / verborgene Macht",
+      "FutureNote": "Gesetze, Stadtwache, Befestigungen und Machtgruppen werden in einem späteren Ausbauschritt als eigene strukturierte Bereiche ergänzt."
     },
     "Economy": {
       "ContractTitle": "Settlement Economy Contract",
       "ContractText": "Diese Daten bleiben Eigentum der City Forge. Andere Module, etwa Market Forge, können daraus über die öffentliche API einen schreibgeschützten Wirtschaftskontext ableiten.",
       "BaseSettlement": "Ortschaftsstufe verwenden",
       "BaseFixed": "Feste Marktstufe",
-      "RarityHeading": "Seltenheitsverfügbarkeit"
+      "RarityHeading": "Seltenheitsverfügbarkeit",
+      "Spellcasting": "Zauberdienstleistungen",
+      "SpellcastingHelp": "Standardmäßig wird der maximale Zaubergrad aus der wirtschaftlichen Basisstufe abgeleitet.",
+      "SpellcastingDerived": "Aus Stufe ableiten",
+      "SpellcastingFixed": "Festen Grad verwenden",
+      "FutureNote": "Kategorie-Regeln, Zugangsregeln und besondere Teilmärkte folgen mit dem Economy-&-Features-Ausbau."
+    },
+    "Wealth": {
+      "poor": "Arm",
+      "modest": "Bescheiden",
+      "normal": "Durchschnittlich",
+      "prosperous": "Wohlhabend",
+      "wealthy": "Sehr wohlhabend"
+    },
+    "Threats": {
+      "Heading": "Ortsprägende Bedrohungen",
+      "Help": "Diese Einträge beschreiben Gefahren der Siedlungsdefinition. Temporäre Kampagnenzustände bleiben davon getrennt."
     },
     "Rarity": {
       "common": "Gewöhnlich",
@@ -75,7 +151,8 @@
       "unavailable": "Nicht verfügbar"
     },
     "Validation": {
-      "UnusualLevel": "Die gewählte Stufe liegt außerhalb des üblichen Bereichs für diesen Ortschaftstyp. Dies ist erlaubt."
+      "UnusualLevel": "Die gewählte Stufe liegt außerhalb des üblichen Bereichs für diesen Ortschaftstyp. Dies ist erlaubt.",
+      "AncestryPercentOver100": "Die angegebenen Bevölkerungsanteile ergeben zusammen {total} %. Werte über 100 % sind wahrscheinlich unbeabsichtigt."
     },
     "Defaults": {
       "NewSettlement": "Neue Siedlung"

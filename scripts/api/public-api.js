@@ -1,4 +1,4 @@
-import { API_VERSION } from "../constants.js";
+import { API_VERSION, SCHEMA_VERSION } from "../constants.js";
 import { EconomyService } from "../services/economy-service.js";
 import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
@@ -8,7 +8,7 @@ import { SettlementEditor } from "../ui/settlement-editor.js";
 export function createPublicAPI() {
   return Object.freeze({
     version: API_VERSION,
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     capabilities: Object.freeze({
       economy: true,
       locations: false,

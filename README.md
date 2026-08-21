@@ -1,23 +1,47 @@
-# PF2e City Forge 0.1.2
+# PF2e City Forge 0.2.0
 
 City Forge stores Pathfinder 2e settlements as structured, persistent world data and exposes a stable read-only economy contract for optional consumers such as Market Forge.
 
-## 0.1.2 scope
+## 0.2.0 scope: Full Settlement Editor
 
 - Regions scene-control button for GMs (`Regions -> City Forge`).
 - Settlement Browser with create, edit, delete, import and export.
+- Full tabbed Settlement Editor with six sections:
+  - Overview / identity
+  - Geography
+  - Population
+  - Government
+  - Economy
+  - Threats
+- Structured ancestry rows with optional population shares.
+- Structured religion rows with settlement status.
+- Official and hidden/actual authority fields.
+- Geography fields for region, terrain, climate and notes.
+- Expanded basic economy with industries, imports, exports, rarity availability and spellcasting services.
+- Structured persistent threats with descriptions.
+- Live header summary while editing name, type, level and population.
+- Settlement Browser refreshes when settlements are created, updated or deleted.
 - JournalEntry-backed persistence under `flags.pf2e-city-forge.settlement`.
-- Schema v1 with separate `definition`, `state` and `links` branches.
-- Initial editor fields for identity, settlement level/type, traits, description, population, languages, religions, government, threats and base economy.
+- Schema v2 with automatic migration from schema v1.
 - Settlement type plausibility warnings without hard restrictions.
-- Economy baseline can inherit settlement level or use a fixed level.
-- Rarity availability for common/uncommon/rare/unique content.
-- Derived spellcasting-service rank.
-- Public API v1.
-- JSON import/export format v1.
+- Population-share warning when entered ancestry percentages exceed 100%.
+- Public API v1 remains stable.
+- JSON import/export format v1 remains stable.
 - DE/EN localization.
-- Migration runner from pre-schema/initial data to schema v1.
-- Node unit tests for schema, migration, validation and economy contract.
+
+## Deliberately deferred
+
+0.2.0 completes the core settlement definition editor but does not yet implement the later specialist systems:
+
+- category-specific market rules and Access rules,
+- special sub-markets,
+- laws and punishments,
+- city watch and fortifications,
+- factions,
+- districts and locations,
+- dynamic campaign-state editing.
+
+Those fields remain represented in the underlying settlement contract where appropriate and are expanded in later milestones rather than being mixed into the 0.2.0 editor.
 
 ## Storage contract
 
@@ -25,7 +49,7 @@ Each City Forge settlement is a Foundry `JournalEntry` tagged with:
 
 ```js
 flags["pf2e-city-forge"].documentType = "settlement";
-flags["pf2e-city-forge"].settlement = { /* schema v1 */ };
+flags["pf2e-city-forge"].settlement = { /* schema v2 */ };
 ```
 
 Consumers should **not** read those flags directly. Use the public API.
@@ -38,6 +62,8 @@ After `init`:
 const api = game.modules.get("pf2e-city-forge")?.api;
 ```
 
+The public API remains version 1 in City Forge 0.2.0. `api.schemaVersion` now reports `2`.
+
 ### Settlement reads
 
 ```js
@@ -46,7 +72,7 @@ await api.settlements.get(settlementId);
 await api.settlements.getByUuid(journalUuid);
 ```
 
-Returned settlement records are copies and are not writable through the public API in 0.1.2.
+Returned settlement records are copies and are not writable through the public API.
 
 ### Economy integration
 
@@ -94,7 +120,7 @@ Example context:
   },
   provenance: {
     source: "pf2e-city-forge",
-    schemaVersion: 1,
+    schemaVersion: 2,
     revision: 1
   }
 }

@@ -1,8 +1,15 @@
-import { RARITY_MODES, SETTLEMENT_TYPES, createDefaultSettlement } from "./settlement-schema.js";
+import {
+  RARITY_MODES,
+  RELIGION_STATUSES,
+  SETTLEMENT_TYPES,
+  WEALTH_LEVELS,
+  createAuthority,
+  createDefaultSettlement,
+  createId
+} from "./settlement-schema.js";
 import { SCHEMA_VERSION } from "../constants.js";
 
 const STATE_VALUES = new Set(["very-poor", "poor", "normal", "good", "very-good"]);
-const SIMPLE_STATE_VALUES = new Set(["poor", "normal", "good"]);
 
 export function normalizeSettlement(input = {}) {
   const normalized = createDefaultSettlement(input);
@@ -16,24 +23,33 @@ export function normalizeSettlement(input = {}) {
   identity.traits = cleanStringArray(identity.traits);
   identity.aliases = cleanStringArray(identity.aliases);
   identity.description = string(identity.description);
-  identity.image = string(identity.image);
+  identity.image = string(identity.image).trim();
+
+  const geography = normalized.definition.geography;
+  geography.region = string(geography.region).trim();
+  geography.terrain = string(geography.terrain).trim();
+  geography.climate = string(geography.climate).trim();
+  geography.notes = string(geography.notes);
 
   const population = normalized.definition.population;
   population.total = Math.max(0, int(population.total, 0));
   population.languages = cleanStringArray(population.languages);
-  population.religions = normalizeNamedEntries(population.religions);
-  population.ancestries = normalizeNamedEntries(population.ancestries);
+  population.religions = normalizeReligions(population.religions);
+  population.ancestries = normalizeAncestries(population.ancestries);
   population.notes = string(population.notes);
 
-  normalized.definition.governance.form = string(normalized.definition.governance.form).trim();
-  normalized.definition.governance.description = string(normalized.definition.governance.description);
+  const governance = normalized.definition.governance;
+  governance.form = string(governance.form).trim();
+  governance.publicAuthority = normalizeAuthority(governance.publicAuthority);
+  governance.hiddenAuthority = normalizeAuthority(governance.hiddenAuthority);
+  governance.description = string(governance.description);
 
   normalized.definition.threats = normalizeThreats(normalized.definition.threats);
 
   const economy = normalized.definition.economy;
   economy.baseLevel.mode = economy.baseLevel.mode === "fixed" ? "fixed" : "settlement";
   economy.baseLevel.value = economy.baseLevel.mode === "fixed" ? clampInt(economy.baseLevel.value, 0, 25) : null;
-  economy.wealth = string(economy.wealth || "normal");
+  economy.wealth = WEALTH_LEVELS.includes(economy.wealth) ? economy.wealth : "normal";
   economy.industries = cleanStringArray(economy.industries);
   economy.imports = cleanStringArray(economy.imports);
   economy.exports = cleanStringArray(economy.exports);
@@ -51,8 +67,7 @@ export function normalizeSettlement(input = {}) {
   spellcasting.maxRank = spellcasting.mode === "fixed" ? clampInt(spellcasting.maxRank, 0, 10) : null;
 
   for (const key of ["prosperity", "supply", "security", "order", "mood", "health"]) {
-    const value = normalized.state[key];
-    normalized.state[key] = STATE_VALUES.has(value) ? value : SIMPLE_STATE_VALUES.has(value) ? value : "normal";
+    normalized.state[key] = STATE_VALUES.has(normalized.state[key]) ? normalized.state[key] : "normal";
   }
 
   normalized.links.sceneUuids = cleanStringArray(normalized.links.sceneUuids);
@@ -79,27 +94,84 @@ export function validateSettlement(input) {
     });
   }
 
+  const ancestryPercent = settlement.definition.population.ancestries
+    .reduce((sum, entry) => sum + (entry.percentage ?? 0), 0);
+  if (ancestryPercent > 100) {
+    warnings.push({
+      path: "definition.population.ancestries",
+      code: "ancestry-percent-over-100",
+      actual: ancestryPercent
+    });
+  }
+
   return { valid: errors.length === 0, errors, warnings, settlement };
 }
 
-function normalizeNamedEntries(entries) {
+function normalizeAuthority(value) {
+  if (!value) return createAuthority();
+  if (typeof value === "string") return createAuthority({ name: value.trim() });
+  return createAuthority({
+    name: string(value.name).trim(),
+    title: string(value.title).trim(),
+    uuid: value.uuid ? string(value.uuid).trim() : null
+  });
+}
+
+function normalizeAncestries(entries) {
   if (!Array.isArray(entries)) return [];
   return entries.map((entry) => {
-    if (typeof entry === "string") return { id: entry, name: entry };
-    return { ...entry, id: string(entry?.id || entry?.name).trim(), name: string(entry?.name || entry?.id).trim() };
+    if (typeof entry === "string") {
+      const name = entry.trim();
+      return { id: slugOrId(name, "ancestry"), name, percentage: null };
+    }
+    const name = string(entry?.name || entry?.id).trim();
+    const percentage = optionalClampInt(entry?.percentage, 0, 100);
+    return {
+      ...entry,
+      id: string(entry?.id).trim() || slugOrId(name, "ancestry"),
+      name,
+      percentage
+    };
+  }).filter((entry) => entry.id || entry.name);
+}
+
+function normalizeReligions(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map((entry) => {
+    if (typeof entry === "string") {
+      const name = entry.trim();
+      return { id: slugOrId(name, "religion"), name, status: "common" };
+    }
+    const name = string(entry?.name || entry?.id).trim();
+    return {
+      ...entry,
+      id: string(entry?.id).trim() || slugOrId(name, "religion"),
+      name,
+      status: RELIGION_STATUSES.includes(entry?.status) ? entry.status : "common"
+    };
   }).filter((entry) => entry.id || entry.name);
 }
 
 function normalizeThreats(entries) {
   if (!Array.isArray(entries)) return [];
   return entries.map((entry) => {
-    if (typeof entry === "string") return { id: entry.toLowerCase().replace(/\s+/g, "-"), name: entry, description: "" };
+    if (typeof entry === "string") {
+      const name = entry.trim();
+      return { id: slugOrId(name, "threat"), name, description: "" };
+    }
+    const name = string(entry?.name || entry?.id).trim();
     return {
-      id: string(entry?.id || entry?.name).trim(),
-      name: string(entry?.name || entry?.id).trim(),
+      ...entry,
+      id: string(entry?.id).trim() || slugOrId(name, "threat"),
+      name,
       description: string(entry?.description)
     };
   }).filter((entry) => entry.id || entry.name);
+}
+
+function slugOrId(value, prefix) {
+  const slug = string(value).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return slug || createId(prefix);
 }
 
 function cleanStringArray(value) {
@@ -122,4 +194,10 @@ function positiveInt(value, fallback) {
 
 function clampInt(value, min, max) {
   return Math.min(max, Math.max(min, int(value, min)));
+}
+
+function optionalClampInt(value, min, max) {
+  if (value === "" || value == null) return null;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : null;
 }

@@ -9,7 +9,10 @@ export class MigrationRunner {
       throw new Error(`City Forge settlement schema ${version} is newer than supported schema ${SCHEMA_VERSION}.`);
     }
 
-    // 0 -> 1: 0.1.0 initial public schema. Normalization supplies all missing fields.
+    // 0 -> 1: initial public schema. Normalization supplies all missing fields.
+    // 1 -> 2: structured full-editor values for geography, authorities,
+    //          ancestry percentages and religion statuses. Normalization is lossless
+    //          for v1 records and supplies the new optional fields.
     return normalizeSettlement({ ...input, schemaVersion: SCHEMA_VERSION });
   }
 }

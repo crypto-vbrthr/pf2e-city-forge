@@ -1,6 +1,6 @@
 export const MODULE_ID = "pf2e-city-forge";
 export const MODULE_TITLE = "PF2e City Forge";
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const API_VERSION = 1;
 export const FLAG_SCOPE = MODULE_ID;
 export const FLAG_KEY = "settlement";

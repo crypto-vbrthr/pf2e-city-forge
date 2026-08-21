@@ -13,6 +13,21 @@ export const RARITY_MODES = Object.freeze([
   "unavailable"
 ]);
 
+export const RELIGION_STATUSES = Object.freeze([
+  "prominent",
+  "common",
+  "minor",
+  "forbidden"
+]);
+
+export const WEALTH_LEVELS = Object.freeze([
+  "poor",
+  "modest",
+  "normal",
+  "prosperous",
+  "wealthy"
+]);
+
 export function createId(prefix = "cf") {
   const random = globalThis.crypto?.randomUUID?.();
   if (random) return `${prefix}-${random}`;
@@ -50,8 +65,8 @@ export function createDefaultSettlement(overrides = {}) {
       },
       governance: {
         form: "",
-        publicAuthority: null,
-        hiddenAuthority: null,
+        publicAuthority: createAuthority(),
+        hiddenAuthority: createAuthority(),
         description: ""
       },
       law: {
@@ -121,6 +136,15 @@ export function createDefaultSettlement(overrides = {}) {
   };
 
   return deepMerge(base, overrides);
+}
+
+export function createAuthority(overrides = {}) {
+  return {
+    name: "",
+    title: "",
+    uuid: null,
+    ...structuredCloneSafe(overrides)
+  };
 }
 
 export function deepMerge(target, source) {

@@ -1,104 +1,140 @@
 
-> pf2e-city-forge@0.1.2 test
+> pf2e-city-forge@0.2.0 test
 > node --test tests/*.test.js
 
 TAP version 13
 # Subtest: settlement browser uses structured identity cards
 ok 1 - settlement browser uses structured identity cards
   ---
-  duration_ms: 1.000085
+  duration_ms: 0.685759
   type: 'test'
   ...
 # Subtest: market consumers receive a derived copy rather than mutable settlement data
 ok 2 - market consumers receive a derived copy rather than mutable settlement data
   ---
-  duration_ms: 4.087581
+  duration_ms: 3.116179
   type: 'test'
   ...
 # Subtest: economy context uses settlement level by default
 ok 3 - economy context uses settlement level by default
   ---
-  duration_ms: 3.06337
+  duration_ms: 2.712228
   type: 'test'
   ...
 # Subtest: fixed economy level overrides settlement level
 ok 4 - fixed economy level overrides settlement level
   ---
-  duration_ms: 0.412753
+  duration_ms: 1.258629
   type: 'test'
   ...
 # Subtest: virtual default market exists without stored market entry
 ok 5 - virtual default market exists without stored market entry
   ---
-  duration_ms: 1.543573
+  duration_ms: 0.820288
   type: 'test'
   ...
 # Subtest: spell rank derivation follows settlement-level progression
 ok 6 - spell rank derivation follows settlement-level progression
   ---
-  duration_ms: 0.104905
+  duration_ms: 0.09385
   type: 'test'
   ...
-# Subtest: schema 0-ish data migrates to schema 1
-ok 7 - schema 0-ish data migrates to schema 1
+# Subtest: full settlement editor provides six compact tabs
+ok 7 - full settlement editor provides six compact tabs
   ---
-  duration_ms: 3.188887
+  duration_ms: 0.597878
   type: 'test'
   ...
-# Subtest: future schema is rejected
-ok 8 - future schema is rejected
+# Subtest: population and threats use structured repeatable editors
+ok 8 - population and threats use structured repeatable editors
   ---
-  duration_ms: 0.40393
+  duration_ms: 0.150854
   type: 'test'
   ...
-# Subtest: module manifest exposes 0.1.2 Foundry 13 PF2e package
-ok 9 - module manifest exposes 0.1.2 Foundry 13 PF2e package
+# Subtest: editor exposes geography, authorities, imports exports and spellcasting services
+ok 9 - editor exposes geography, authorities, imports exports and spellcasting services
   ---
-  duration_ms: 0.867949
+  duration_ms: 0.19527
   type: 'test'
   ...
-# Subtest: both localizations contain Regions control label
-ok 10 - both localizations contain Regions control label
+# Subtest: migration upgrades v1 settlements to schema v2 without losing core values
+ok 10 - migration upgrades v1 settlements to schema v2 without losing core values
   ---
-  duration_ms: 1.495952
+  duration_ms: 3.484725
+  type: 'test'
+  ...
+# Subtest: migration rejects future schemas
+ok 11 - migration rejects future schemas
+  ---
+  duration_ms: 0.324522
+  type: 'test'
+  ...
+# Subtest: module manifest exposes 0.2.0 Foundry 13 PF2e package
+ok 12 - module manifest exposes 0.2.0 Foundry 13 PF2e package
+  ---
+  duration_ms: 0.650767
+  type: 'test'
+  ...
+# Subtest: both localizations contain full editor navigation
+ok 13 - both localizations contain full editor navigation
+  ---
+  duration_ms: 1.597764
   type: 'test'
   ...
 # Subtest: templates do not depend on project-specific handlebars helpers
-ok 11 - templates do not depend on project-specific handlebars helpers
+ok 14 - templates do not depend on project-specific handlebars helpers
   ---
-  duration_ms: 0.204454
+  duration_ms: 0.15444
   type: 'test'
   ...
-# Subtest: default settlement uses schema v1 and separates definition/state/links
-ok 12 - default settlement uses schema v1 and separates definition/state/links
+# Subtest: default settlement uses schema v2 and separates definition/state/links
+ok 15 - default settlement uses schema v2 and separates definition/state/links
   ---
-  duration_ms: 2.153028
+  duration_ms: 2.527844
   type: 'test'
   ...
 # Subtest: normalizer clamps level and normalizes CSV-compatible arrays
-ok 13 - normalizer clamps level and normalizes CSV-compatible arrays
+ok 16 - normalizer clamps level and normalizes CSV-compatible arrays
   ---
-  duration_ms: 1.032123
+  duration_ms: 0.657366
+  type: 'test'
+  ...
+# Subtest: full editor demographics preserve structured ancestry and religion fields
+ok 17 - full editor demographics preserve structured ancestry and religion fields
+  ---
+  duration_ms: 0.501184
+  type: 'test'
+  ...
+# Subtest: full editor geography and authority values normalize safely
+ok 18 - full editor geography and authority values normalize safely
+  ---
+  duration_ms: 0.291142
   type: 'test'
   ...
 # Subtest: validation warns but does not reject unusual settlement level
-ok 14 - validation warns but does not reject unusual settlement level
+ok 19 - validation warns but does not reject unusual settlement level
   ---
-  duration_ms: 0.265294
+  duration_ms: 0.281097
+  type: 'test'
+  ...
+# Subtest: validation warns if ancestry percentages exceed 100
+ok 20 - validation warns if ancestry percentages exceed 100
+  ---
+  duration_ms: 0.546512
   type: 'test'
   ...
 # Subtest: validation requires a name
-ok 15 - validation requires a name
+ok 21 - validation requires a name
   ---
-  duration_ms: 0.166818
+  duration_ms: 0.241599
   type: 'test'
   ...
-1..15
-# tests 15
+1..21
+# tests 21
 # suites 0
-# pass 15
+# pass 21
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 109.092171
+# duration_ms 150.988203

@@ -13,7 +13,16 @@
     },
     "Editor": {
       "Title": "City Forge · Settlement",
-      "Eyebrow": "Settlement definition"
+      "Eyebrow": "Settlement definition",
+      "Navigation": "Settlement definition sections"
+    },
+    "Tabs": {
+      "Overview": "Overview",
+      "Geography": "Geography",
+      "Population": "Population",
+      "Governance": "Government",
+      "Economy": "Economy",
+      "Threats": "Threats"
     },
     "Actions": {
       "New": "New settlement",
@@ -21,7 +30,9 @@
       "Export": "Export",
       "ExportAll": "Export all",
       "Delete": "Delete",
-      "Save": "Save"
+      "Save": "Save",
+      "Add": "Add",
+      "Remove": "Remove"
     },
     "Labels": {
       "Level": "Level",
@@ -34,34 +45,99 @@
       "metropolis": "Metropolis"
     },
     "Sections": {
-      "Identity": "Identity",
+      "Identity": "Identity & description",
+      "Geography": "Region & environment",
       "Population": "Population",
-      "Governance": "Government & threats",
-      "Economy": "Economy"
+      "Governance": "Government & power",
+      "Economy": "Economy",
+      "Threats": "Threats"
+    },
+    "Help": {
+      "Identity": "The core values by which the settlement is identified in the game world.",
+      "Geography": "Describes where the settlement lies and the natural environment that shapes it.",
+      "Population": "Total population plus important ancestries, languages, and religions.",
+      "Governance": "The visible government and, when appropriate, the power that actually holds influence behind it.",
+      "Economy": "The settlement's economic definition from which other modules can derive a read-only context.",
+      "Threats": "Persistent or recurring dangers that are part of the settlement's profile."
     },
     "Fields": {
       "Name": "Name",
       "Level": "Level",
       "Type": "Settlement type",
+      "Aliases": "Other names / aliases",
       "Traits": "Traits / tags",
+      "Image": "Image path",
       "Description": "Description",
+      "Region": "Region / area",
+      "Terrain": "Terrain",
+      "Climate": "Climate",
+      "GeographyNotes": "Geography notes",
       "PopulationTotal": "Population",
       "Languages": "Languages",
-      "Religions": "Religions",
+      "PopulationNotes": "Population notes",
+      "Ancestry": "Ancestry",
+      "Percentage": "Share (%)",
+      "Religion": "Religion / faith",
+      "Status": "Status",
       "GovernanceForm": "Government form",
       "GovernanceDescription": "Government description",
-      "Threats": "Threats",
+      "TitleRole": "Title / role",
+      "ThreatName": "Threat",
+      "ThreatDescription": "Description",
       "EconomyBaseMode": "Economic baseline",
       "EconomyBaseValue": "Fixed market level",
       "Wealth": "Wealth",
-      "Industries": "Industries"
+      "Industries": "Industries",
+      "Imports": "Important imports",
+      "Exports": "Important exports",
+      "EconomyNotes": "Economy notes",
+      "SpellcastingEnabled": "Spellcasting services available",
+      "SpellcastingMode": "Maximum spell rank",
+      "SpellcastingMaxRank": "Fixed spell rank"
+    },
+    "Placeholders": {
+      "Csv": "Separate multiple entries with commas",
+      "Traits": "e.g. trade, logging, frontier"
+    },
+    "Population": {
+      "Ancestries": "Ancestries",
+      "AncestriesHelp": "Shares are optional. Unlisted residents can be represented by the remaining percentage.",
+      "Religions": "Religions",
+      "ReligionsHelp": "Records important faiths and their standing within the settlement."
+    },
+    "ReligionStatus": {
+      "prominent": "Prominent",
+      "common": "Common",
+      "minor": "Minority",
+      "forbidden": "Forbidden"
+    },
+    "Governance": {
+      "PublicAuthority": "Official authority",
+      "HiddenAuthority": "Actual / hidden power",
+      "FutureNote": "Laws, city watch, fortifications, and factions will be added as dedicated structured sections in a later expansion."
     },
     "Economy": {
       "ContractTitle": "Settlement Economy Contract",
       "ContractText": "These data remain owned by City Forge. Other modules, such as Market Forge, can derive a read-only economy context through the public API.",
       "BaseSettlement": "Use settlement level",
       "BaseFixed": "Fixed market level",
-      "RarityHeading": "Rarity availability"
+      "RarityHeading": "Rarity availability",
+      "Spellcasting": "Spellcasting services",
+      "SpellcastingHelp": "By default, maximum spell rank is derived from the economic baseline level.",
+      "SpellcastingDerived": "Derive from level",
+      "SpellcastingFixed": "Use fixed rank",
+      "FutureNote": "Category rules, access rules, and special sub-markets arrive with the Economy & Features expansion."
+    },
+    "Wealth": {
+      "poor": "Poor",
+      "modest": "Modest",
+      "normal": "Average",
+      "prosperous": "Prosperous",
+      "wealthy": "Very wealthy"
+    },
+    "Threats": {
+      "Heading": "Settlement-defining threats",
+      "Help": "These entries describe dangers in the settlement definition. Temporary campaign states remain separate."
     },
     "Rarity": {
       "common": "Common",
@@ -75,7 +151,8 @@
       "unavailable": "Unavailable"
     },
     "Validation": {
-      "UnusualLevel": "The selected level is outside the usual range for this settlement type. This is allowed."
+      "UnusualLevel": "The selected level is outside the usual range for this settlement type. This is allowed.",
+      "AncestryPercentOver100": "The listed ancestry shares add up to {total}%. Values above 100% are probably unintended."
     },
     "Defaults": {
       "NewSettlement": "New Settlement"

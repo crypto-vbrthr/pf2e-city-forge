@@ -3,16 +3,25 @@ import assert from "node:assert/strict";
 import { MigrationRunner } from "../scripts/migrations/migration-runner.js";
 
 
-test("schema 0-ish data migrates to schema 1", () => {
-  const result = MigrationRunner.migrate({
-    definition: { identity: { name: "Old Town", level: 5, type: "town" } }
+test("migration upgrades v1 settlements to schema v2 without losing core values", () => {
+  const migrated = MigrationRunner.migrate({
+    schemaVersion: 1,
+    id: "legacy",
+    revision: 4,
+    definition: {
+      identity: { name: "Legacy Town", level: 5, type: "town" },
+      population: { religions: ["Abadar"] },
+      governance: { publicAuthority: null }
+    }
   });
-  assert.equal(result.schemaVersion, 1);
-  assert.equal(result.definition.identity.name, "Old Town");
-  assert.ok(result.definition.economy);
-  assert.ok(result.state);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.id, "legacy");
+  assert.equal(migrated.revision, 4);
+  assert.equal(migrated.definition.identity.name, "Legacy Town");
+  assert.equal(migrated.definition.population.religions[0].status, "common");
+  assert.deepEqual(migrated.definition.governance.publicAuthority, { name: "", title: "", uuid: null });
 });
 
-test("future schema is rejected", () => {
-  assert.throws(() => MigrationRunner.migrate({ schemaVersion: 999 }), /newer than supported/);
+test("migration rejects future schemas", () => {
+  assert.throws(() => MigrationRunner.migrate({ schemaVersion: 999 }), /newer than supported schema/);
 });

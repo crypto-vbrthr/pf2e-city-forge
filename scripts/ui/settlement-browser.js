@@ -5,6 +5,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2) {
   static #instance = null;
+  static #hooksBound = false;
 
   static DEFAULT_OPTIONS = {
     id: "pf2e-city-forge-browser",
@@ -33,9 +34,24 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
   };
 
   static open(options = {}) {
+    this.#bindRefreshHooks();
     if (!this.#instance) this.#instance = new this(options);
     this.#instance.render({ force: true });
     return this.#instance;
+  }
+
+  static refresh() {
+    if (this.#instance?.rendered) this.#instance.render({ force: true });
+  }
+
+  static #bindRefreshHooks() {
+    if (this.#hooksBound) return;
+    this.#hooksBound = true;
+    for (const hook of [
+      "pf2eCityForge.settlementCreated",
+      "pf2eCityForge.settlementUpdated",
+      "pf2eCityForge.settlementDeleted"
+    ]) Hooks.on(hook, () => this.refresh());
   }
 
   async _prepareContext(options) {
