@@ -1,0 +1,98 @@
+{
+  "CITYFORGE": {
+    "Controls": {
+      "CityForge": "City Forge"
+    },
+    "Browser": {
+      "Title": "City Forge",
+      "Heading": "Settlements",
+      "Subtitle": "Manage persistent Pathfinder settlements as structured world data.",
+      "RuleNote": "Settlement level is the economic baseline. Exceptions remain valid and are warned about rather than blocked.",
+      "EmptyTitle": "No settlements yet",
+      "EmptyText": "Create the first settlement. It is stored as a City Forge journal and can later be consumed through the public API."
+    },
+    "Editor": {
+      "Title": "City Forge · Settlement",
+      "Eyebrow": "Settlement definition"
+    },
+    "Actions": {
+      "New": "New settlement",
+      "Import": "Import",
+      "Export": "Export",
+      "ExportAll": "Export all",
+      "Delete": "Delete",
+      "Save": "Save"
+    },
+    "Labels": {
+      "Level": "Level",
+      "Population": "Population"
+    },
+    "Types": {
+      "hamlet": "Hamlet",
+      "village": "Village",
+      "town": "Town",
+      "metropolis": "Metropolis"
+    },
+    "Sections": {
+      "Identity": "Identity",
+      "Population": "Population",
+      "Governance": "Government & threats",
+      "Economy": "Economy"
+    },
+    "Fields": {
+      "Name": "Name",
+      "Level": "Level",
+      "Type": "Settlement type",
+      "Traits": "Traits / tags",
+      "Description": "Description",
+      "PopulationTotal": "Population",
+      "Languages": "Languages",
+      "Religions": "Religions",
+      "GovernanceForm": "Government form",
+      "GovernanceDescription": "Government description",
+      "Threats": "Threats",
+      "EconomyBaseMode": "Economic baseline",
+      "EconomyBaseValue": "Fixed market level",
+      "Wealth": "Wealth",
+      "Industries": "Industries"
+    },
+    "Economy": {
+      "ContractTitle": "Settlement Economy Contract",
+      "ContractText": "These data remain owned by City Forge. Other modules, such as Market Forge, can derive a read-only economy context through the public API.",
+      "BaseSettlement": "Use settlement level",
+      "BaseFixed": "Fixed market level",
+      "RarityHeading": "Rarity availability"
+    },
+    "Rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "unique": "Unique"
+    },
+    "Availability": {
+      "available": "Available",
+      "restricted": "Restricted",
+      "unavailable": "Unavailable"
+    },
+    "Validation": {
+      "UnusualLevel": "The selected level is outside the usual range for this settlement type. This is allowed."
+    },
+    "Defaults": {
+      "NewSettlement": "New Settlement"
+    },
+    "Confirm": {
+      "Delete": "Really delete settlement “{name}”? Its City Forge journal will be removed."
+    },
+    "Notifications": {
+      "Saved": "Settlement saved.",
+      "Deleted": "Settlement deleted.",
+      "Imported": "Imported {count} settlement(s)."
+    },
+    "Errors": {
+      "GMOnly": "Only the Game Master can modify City Forge settlements.",
+      "InvalidSettlement": "The settlement data are invalid.",
+      "NotFound": "The settlement could not be found.",
+      "InvalidImport": "The file is not a valid City Forge import."
+    }
+  }
+}

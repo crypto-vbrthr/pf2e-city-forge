@@ -1,0 +1,55 @@
+import { API_VERSION } from "../constants.js";
+import { EconomyService } from "../services/economy-service.js";
+import { SettlementService } from "../services/settlement-service.js";
+import { ValidationService } from "../services/validation-service.js";
+import { SettlementBrowser } from "../ui/settlement-browser.js";
+import { SettlementEditor } from "../ui/settlement-editor.js";
+
+export function createPublicAPI() {
+  return Object.freeze({
+    version: API_VERSION,
+    schemaVersion: 1,
+    capabilities: Object.freeze({
+      economy: true,
+      locations: false,
+      state: true,
+      embeddedEditor: false
+    }),
+    settlements: Object.freeze({
+      async list() {
+        return (await SettlementService.list()).map(({ settlement }) => structuredClone(settlement));
+      },
+      async get(id) {
+        const row = await SettlementService.get(id);
+        return row ? structuredClone(row.settlement) : null;
+      },
+      async getByUuid(uuid) {
+        const row = await SettlementService.getByUuid(uuid);
+        return row ? structuredClone(row.settlement) : null;
+      }
+    }),
+    economy: Object.freeze({
+      async getContext(settlementId, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? EconomyService.getContext(row.settlement, options) : null;
+      },
+      async getMarkets(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? EconomyService.listMarkets(row.settlement) : [];
+      }
+    }),
+    validation: Object.freeze({
+      validate(settlement) {
+        return ValidationService.validate(settlement);
+      }
+    }),
+    ui: Object.freeze({
+      openBrowser(options = {}) {
+        return SettlementBrowser.open(options);
+      },
+      async openEditor(settlementId, options = {}) {
+        return SettlementEditor.open(settlementId, options);
+      }
+    })
+  });
+}

@@ -1,0 +1,78 @@
+<section class="cf-editor-shell">
+  <header class="cf-editor-header">
+    <div>
+      <span class="cf-eyebrow">{{localize "CITYFORGE.Editor.Eyebrow"}}</span>
+      <h2>{{name}}</h2>
+      <span class="cf-idline">{{id}} · r{{revision}}</span>
+    </div>
+    <button type="submit" class="cf-primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "CITYFORGE.Actions.Save"}}</button>
+  </header>
+
+  {{#if warning}}
+  <div class="cf-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{warning}}</div>
+  {{/if}}
+
+  <div class="cf-editor-body">
+    <fieldset>
+      <legend>{{localize "CITYFORGE.Sections.Identity"}}</legend>
+      <div class="cf-grid cf-grid-3">
+        <label class="span-2">{{localize "CITYFORGE.Fields.Name"}}<input name="name" type="text" value="{{name}}" required></label>
+        <label>{{localize "CITYFORGE.Fields.Level"}}<input name="level" type="number" min="0" max="25" value="{{level}}"></label>
+        <label>{{localize "CITYFORGE.Fields.Type"}}
+          <select name="type">
+            {{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <label class="span-2">{{localize "CITYFORGE.Fields.Traits"}}<input name="traits" type="text" value="{{traits}}" placeholder="trade, logging"></label>
+        <label class="span-3">{{localize "CITYFORGE.Fields.Description"}}<textarea name="description" rows="5">{{description}}</textarea></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{localize "CITYFORGE.Sections.Population"}}</legend>
+      <div class="cf-grid cf-grid-3">
+        <label>{{localize "CITYFORGE.Fields.PopulationTotal"}}<input name="populationTotal" type="number" min="0" value="{{populationTotal}}"></label>
+        <label>{{localize "CITYFORGE.Fields.Languages"}}<input name="languages" type="text" value="{{languages}}"></label>
+        <label>{{localize "CITYFORGE.Fields.Religions"}}<input name="religions" type="text" value="{{religions}}"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{localize "CITYFORGE.Sections.Governance"}}</legend>
+      <div class="cf-grid cf-grid-2">
+        <label>{{localize "CITYFORGE.Fields.GovernanceForm"}}<input name="governanceForm" type="text" value="{{governanceForm}}"></label>
+        <label>{{localize "CITYFORGE.Fields.Threats"}}<input name="threats" type="text" value="{{threats}}"></label>
+        <label class="span-2">{{localize "CITYFORGE.Fields.GovernanceDescription"}}<textarea name="governanceDescription" rows="4">{{governanceDescription}}</textarea></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{localize "CITYFORGE.Sections.Economy"}}</legend>
+      <div class="cf-market-callout">
+        <i class="fa-solid fa-store"></i>
+        <div><strong>{{localize "CITYFORGE.Economy.ContractTitle"}}</strong><br>{{localize "CITYFORGE.Economy.ContractText"}}</div>
+      </div>
+      <div class="cf-grid cf-grid-3">
+        <label>{{localize "CITYFORGE.Fields.EconomyBaseMode"}}
+          <select name="economyBaseMode">
+            {{#each economyBaseModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <label>{{localize "CITYFORGE.Fields.EconomyBaseValue"}}<input name="economyBaseValue" type="number" min="0" max="25" value="{{economy.baseValue}}"></label>
+        <label>{{localize "CITYFORGE.Fields.Wealth"}}<input name="economyWealth" type="text" value="{{economy.wealth}}"></label>
+        <label class="span-3">{{localize "CITYFORGE.Fields.Industries"}}<input name="industries" type="text" value="{{economy.industries}}"></label>
+      </div>
+
+      <h3 class="cf-subheading">{{localize "CITYFORGE.Economy.RarityHeading"}}</h3>
+      <div class="cf-grid cf-grid-4">
+        {{#each rarityFields}}
+        <label>{{label}}
+          <select name="{{name}}">
+            {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        {{/each}}
+      </div>
+    </fieldset>
+  </div>
+</section>

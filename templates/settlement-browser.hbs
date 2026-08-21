@@ -1,0 +1,57 @@
+<section class="cf-browser-shell">
+  <header class="cf-toolbar">
+    <div>
+      <h2>{{localize "CITYFORGE.Browser.Heading"}}</h2>
+      <p>{{localize "CITYFORGE.Browser.Subtitle"}}</p>
+    </div>
+    {{#if isGM}}
+    <div class="cf-toolbar-actions">
+      <button type="button" data-action="create"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.New"}}</button>
+      <button type="button" data-action="import"><i class="fa-solid fa-file-import"></i> {{localize "CITYFORGE.Actions.Import"}}</button>
+      <button type="button" data-action="exportAll"><i class="fa-solid fa-file-export"></i> {{localize "CITYFORGE.Actions.ExportAll"}}</button>
+      <input data-role="import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+    {{/if}}
+  </header>
+
+  <div class="cf-rule-note">
+    <i class="fa-solid fa-scale-balanced"></i>
+    <span>{{localize "CITYFORGE.Browser.RuleNote"}}</span>
+  </div>
+
+  <div class="cf-settlement-list">
+    {{#if empty}}
+      <div class="cf-empty-state">
+        <i class="fa-solid fa-city"></i>
+        <h3>{{localize "CITYFORGE.Browser.EmptyTitle"}}</h3>
+        <p>{{localize "CITYFORGE.Browser.EmptyText"}}</p>
+      </div>
+    {{else}}
+      {{#each settlements}}
+      <article class="cf-settlement-card" data-settlement-id="{{id}}">
+        <div class="cf-settlement-icon" aria-hidden="true">
+          <i class="fa-solid {{icon}}"></i>
+        </div>
+
+        <button type="button" class="cf-settlement-main" data-action="open" data-settlement-id="{{id}}">
+          <span class="cf-settlement-titleline">
+            <span class="cf-settlement-name">{{name}}</span>
+            <span class="cf-type-badge">{{type}}</span>
+          </span>
+          <span class="cf-settlement-stats">
+            <span class="cf-stat-chip"><i class="fa-solid fa-signal"></i> {{localize "CITYFORGE.Labels.Level"}} {{level}}</span>
+            <span class="cf-stat-chip"><i class="fa-solid fa-users"></i> {{population}} {{localize "CITYFORGE.Labels.Population"}}</span>
+          </span>
+        </button>
+
+        {{#if canEdit}}
+        <div class="cf-card-actions">
+          <button type="button" class="icon" data-action="exportOne" data-settlement-id="{{id}}" title="{{localize "CITYFORGE.Actions.Export"}}"><i class="fa-solid fa-download"></i></button>
+          <button type="button" class="icon danger" data-action="remove" data-settlement-id="{{id}}" title="{{localize "CITYFORGE.Actions.Delete"}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        {{/if}}
+      </article>
+      {{/each}}
+    {{/if}}
+  </div>
+</section>
