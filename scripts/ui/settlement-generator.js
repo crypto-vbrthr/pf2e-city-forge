@@ -126,15 +126,24 @@ export class SettlementGenerator extends HandlebarsApplicationMixin(ApplicationV
       this.render({ force: true });
     }, { signal });
 
-    for (const selector of [
+    const liveInputs = [
       "[name='name']",
       "[name='region']",
-      "[name='type']",
       "[name='level']",
       "[name='population']",
-      "[name='climate']",
       "[name='terrain']",
-      "[name='seed']",
+      "[name='seed']"
+    ];
+
+    for (const selector of liveInputs) {
+      const input = root.querySelector(selector);
+      input?.addEventListener("input", () => this.#captureForm(), { signal });
+      input?.addEventListener("change", () => this.#captureForm(), { signal });
+    }
+
+    for (const selector of [
+      "[name='type']",
+      "[name='climate']",
       "[name='includePlaces']",
       "[name='includePolitics']",
       "[name='includeEconomy']",

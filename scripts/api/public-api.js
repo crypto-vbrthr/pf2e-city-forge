@@ -1,4 +1,4 @@
-import { API_VERSION, SCHEMA_VERSION } from "../constants.js";
+import { API_STABILITY, API_VERSION, CONTRACT_VERSIONS, PUBLIC_HOOKS, SCHEMA_VERSION } from "../constants.js";
 import { EconomyService } from "../services/economy-service.js";
 import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
@@ -17,7 +17,13 @@ import { SettlementGenerator } from "../ui/settlement-generator.js";
 export function createPublicAPI() {
   return Object.freeze({
     version: API_VERSION,
+    stability: API_STABILITY,
     schemaVersion: SCHEMA_VERSION,
+    contracts: CONTRACT_VERSIONS,
+    hooks: PUBLIC_HOOKS,
+    supports(capability) {
+      return this.capabilities?.[capability] === true;
+    },
     capabilities: Object.freeze({
       economy: true,
       economyRules: true,
@@ -44,6 +50,10 @@ export function createPublicAPI() {
       weatherIntegration: true,
       atmosphereIntegration: true,
       statePatch: true,
+      optimisticRevisions: true,
+      noOpStatePatches: true,
+      sceneResolutionDetails: true,
+      stablePublicApi: true,
       generator: true,
       generatorTemplates: true,
       customTemplates: true,
@@ -187,6 +197,13 @@ export function createPublicAPI() {
       async resolveScene(sceneUuid) {
         const rows = await SettlementService.list();
         return IntegrationContextService.resolveScene(
+          rows.map(({ settlement }) => settlement),
+          sceneUuid
+        );
+      },
+      async getSceneResolution(sceneUuid) {
+        const rows = await SettlementService.list();
+        return IntegrationContextService.getSceneResolution(
           rows.map(({ settlement }) => settlement),
           sceneUuid
         );

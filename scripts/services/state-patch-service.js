@@ -1,4 +1,4 @@
-import { STATE_PATCH_VERSION } from "../constants.js";
+import { PUBLIC_HOOKS, STATE_PATCH_VERSION } from "../constants.js";
 import {
   normalizeAccessRules,
   normalizeFactionStateModifiers,
@@ -14,12 +14,21 @@ import { StateService } from "./state-service.js";
 export class StatePatchService {
   static async apply(settlementId, patch, {
     source = { type: "campaign", id: null, label: "" },
-    dryRun = false
+    dryRun = false,
+    expectedRevision = null
   } = {}) {
     const row = await SettlementService.get(settlementId);
     if (!row) throw new Error(localize("CITYFORGE.Errors.NotFound", "Settlement not found."));
 
     const previous = normalizeSettlement(row.settlement);
+    if (expectedRevision != null && Number(expectedRevision) !== Number(previous.revision)) {
+      const error = new Error(localize("CITYFORGE.Errors.RevisionConflict", "Settlement was changed by another operation."));
+      error.name = "CityForgeRevisionConflictError";
+      error.code = "CITY_FORGE_REVISION_CONFLICT";
+      error.expectedRevision = Number(expectedRevision);
+      error.actualRevision = Number(previous.revision);
+      throw error;
+    }
     const next = structuredClone(previous);
     const normalizedSource = normalizePatchSource(source);
 
@@ -42,6 +51,7 @@ export class StatePatchService {
         schema: "pf2e-city-forge/state-patch-result",
         version: STATE_PATCH_VERSION,
         dryRun: true,
+        noop: changedPaths.length === 0,
         settlementId,
         revision: previous.revision,
         changedPaths,
@@ -50,11 +60,28 @@ export class StatePatchService {
       });
     }
 
-    const updated = await SettlementService.update(settlementId, normalized);
+    if (changedPaths.length === 0) {
+      return Object.freeze({
+        schema: "pf2e-city-forge/state-patch-result",
+        version: STATE_PATCH_VERSION,
+        dryRun: false,
+        noop: true,
+        settlementId,
+        revision: previous.revision,
+        changedPaths,
+        source: normalizedSource,
+        state: StateService.getContext(previous)
+      });
+    }
+
+    const updated = await SettlementService.update(settlementId, normalized, {
+      expectedRevision: previous.revision
+    });
     const result = Object.freeze({
       schema: "pf2e-city-forge/state-patch-result",
       version: STATE_PATCH_VERSION,
       dryRun: false,
+      noop: false,
       settlementId,
       revision: updated.settlement.revision,
       changedPaths,
@@ -62,7 +89,7 @@ export class StatePatchService {
       state: StateService.getContext(updated.settlement)
     });
 
-    globalThis.Hooks?.callAll?.("pf2eCityForge.statePatched", result);
+    globalThis.Hooks?.callAll?.(PUBLIC_HOOKS.statePatched, result);
     return result;
   }
 }

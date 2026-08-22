@@ -205,7 +205,7 @@
         <label>{{localize "CITYFORGE.Fields.TitleRole"}}<input name="publicAuthorityTitle" type="text" value="{{governance.publicAuthority.title}}"></label>
         <label class="span-2">{{localize "CITYFORGE.Fields.ActorUuid"}}
           <span class="cf-linked-field">
-            <input name="publicAuthorityUuid" data-cf-drop-kind="Actor" type="text" value="{{governance.publicAuthority.uuid}}" placeholder="Actor.…">
+            <input name="publicAuthorityUuid" data-cf-drop-kind="Actor" data-cf-authority-name-field="publicAuthorityName" type="text" value="{{governance.publicAuthority.uuid}}" placeholder="Actor.…">
             <button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </span>
         </label>
@@ -219,7 +219,7 @@
         <label>{{localize "CITYFORGE.Fields.TitleRole"}}<input name="hiddenAuthorityTitle" type="text" value="{{governance.hiddenAuthority.title}}"></label>
         <label class="span-2">{{localize "CITYFORGE.Fields.ActorUuid"}}
           <span class="cf-linked-field">
-            <input name="hiddenAuthorityUuid" data-cf-drop-kind="Actor" type="text" value="{{governance.hiddenAuthority.uuid}}" placeholder="Actor.…">
+            <input name="hiddenAuthorityUuid" data-cf-drop-kind="Actor" data-cf-authority-name-field="hiddenAuthorityName" type="text" value="{{governance.hiddenAuthority.uuid}}" placeholder="Actor.…">
             <button type="button" data-cf-open-link-input><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </span>
         </label>

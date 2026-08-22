@@ -4,7 +4,9 @@ import {
   FLAG_KEY,
   FLAG_SCOPE,
   FOLDER_NAME,
-  MODULE_ID
+  MODULE_ID,
+  EXPORT_FORMAT_VERSION,
+  PUBLIC_HOOKS
 } from "../constants.js";
 import { createDefaultSettlement } from "../schema/settlement-schema.js";
 import { MigrationRunner } from "../migrations/migration-runner.js";
@@ -72,16 +74,24 @@ export class SettlementRepository {
     });
     settlement.links.journalUuid = journal.uuid;
     await journal.setFlag(FLAG_SCOPE, FLAG_KEY, settlement);
-    Hooks.callAll("pf2eCityForge.settlementCreated", this.#eventPayload(journal, settlement));
+    Hooks.callAll(PUBLIC_HOOKS.settlementCreated, this.#eventPayload(journal, settlement));
     return { journal, settlement };
   }
 
-  static async update(id, data) {
+  static async update(id, data, { expectedRevision = null } = {}) {
     this.#requireGM();
     const row = await this.get(id);
     if (!row) throw new Error(game.i18n.localize("CITYFORGE.Errors.NotFound"));
 
     const previous = row.settlement;
+    if (expectedRevision != null && Number(expectedRevision) !== Number(previous.revision)) {
+      const error = new Error(game.i18n.localize("CITYFORGE.Errors.RevisionConflict"));
+      error.name = "CityForgeRevisionConflictError";
+      error.code = "CITY_FORGE_REVISION_CONFLICT";
+      error.expectedRevision = Number(expectedRevision);
+      error.actualRevision = Number(previous.revision);
+      throw error;
+    }
     const next = MigrationRunner.migrate(data);
     next.id = previous.id;
     next.revision = previous.revision + 1;
@@ -96,7 +106,7 @@ export class SettlementRepository {
     });
 
     const changedPaths = foundry.utils.flattenObject(foundry.utils.diffObject(previous, validation.settlement));
-    Hooks.callAll("pf2eCityForge.settlementUpdated", {
+    Hooks.callAll(PUBLIC_HOOKS.settlementUpdated, {
       ...this.#eventPayload(row.journal, validation.settlement),
       changedPaths: Object.keys(changedPaths)
     });
@@ -109,7 +119,7 @@ export class SettlementRepository {
     if (!row) return false;
     const payload = this.#eventPayload(row.journal, row.settlement);
     await row.journal.delete();
-    Hooks.callAll("pf2eCityForge.settlementDeleted", payload);
+    Hooks.callAll(PUBLIC_HOOKS.settlementDeleted, payload);
     return true;
   }
 
@@ -118,7 +128,7 @@ export class SettlementRepository {
     if (!row) throw new Error(game.i18n.localize("CITYFORGE.Errors.NotFound"));
     return {
       format: "pf2e-city-forge",
-      formatVersion: 1,
+      formatVersion: EXPORT_FORMAT_VERSION,
       settlement: row.settlement
     };
   }
@@ -127,7 +137,7 @@ export class SettlementRepository {
     const rows = await this.list();
     return {
       format: "pf2e-city-forge",
-      formatVersion: 1,
+      formatVersion: EXPORT_FORMAT_VERSION,
       settlements: rows.map(({ settlement }) => settlement)
     };
   }
@@ -135,6 +145,10 @@ export class SettlementRepository {
   static async importData(payload) {
     this.#requireGM();
     if (payload?.format !== "pf2e-city-forge") throw new Error(game.i18n.localize("CITYFORGE.Errors.InvalidImport"));
+    const formatVersion = Number(payload?.formatVersion ?? 1);
+    if (!Number.isFinite(formatVersion) || formatVersion > EXPORT_FORMAT_VERSION) {
+      throw new Error(game.i18n.localize("CITYFORGE.Errors.UnsupportedImportVersion"));
+    }
     const incoming = Array.isArray(payload.settlements) ? payload.settlements : payload.settlement ? [payload.settlement] : [];
     if (!incoming.length) throw new Error(game.i18n.localize("CITYFORGE.Errors.InvalidImport"));
 

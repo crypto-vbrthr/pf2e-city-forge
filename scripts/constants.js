@@ -15,3 +15,31 @@ export const DOCUMENT_TYPE_FLAG = "documentType";
 export const DOCUMENT_TYPE = "settlement";
 export const FOLDER_NAME = "City Forge";
 export const DEFAULT_MARKET_ID = "default";
+
+
+export const API_STABILITY = "stable";
+export const EXPORT_FORMAT_VERSION = 1;
+
+export const PUBLIC_HOOKS = Object.freeze({
+  ready: "pf2eCityForge.ready",
+  integrationReady: "pf2eCityForge.integrationReady",
+  settlementCreated: "pf2eCityForge.settlementCreated",
+  settlementUpdated: "pf2eCityForge.settlementUpdated",
+  settlementDeleted: "pf2eCityForge.settlementDeleted",
+  statePatched: "pf2eCityForge.statePatched",
+  templateChanged: "pf2eCityForge.templateChanged"
+});
+
+export const CONTRACT_VERSIONS = Object.freeze({
+  api: API_VERSION,
+  settlementSchema: SCHEMA_VERSION,
+  economyContext: ECONOMY_CONTEXT_VERSION,
+  marketRuleSchema: MARKET_RULE_SCHEMA_VERSION,
+  marketSubjectSchema: MARKET_SUBJECT_SCHEMA_VERSION,
+  politicsContext: POLITICS_CONTEXT_VERSION,
+  stateContext: STATE_CONTEXT_VERSION,
+  integrationContext: INTEGRATION_CONTEXT_VERSION,
+  statePatch: STATE_PATCH_VERSION,
+  exportFormat: EXPORT_FORMAT_VERSION,
+  generatorPreview: 1
+});

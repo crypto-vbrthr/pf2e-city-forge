@@ -1,4 +1,16 @@
-# PF2e City Forge 0.9.0
+# PF2e City Forge 1.0.1
+
+1.0.1 is a focused usability hotfix on top of the stable 1.0.0 API.
+
+It restores reliable editing of name/region in the Settlement Generator and makes Actor drops on Official Authority / Actual or Hidden Power automatically populate the corresponding authority name.
+
+Public API v1, settlement schema v7, and all stable 1.0.0 integration contracts remain unchanged.
+
+City Forge 1.0.0 is the stable release of the structured PF2e settlement framework for Foundry VTT.
+
+The settlement schema remains v7 and the Public API remains v1. 1.0.0 freezes the meanings of the existing public contracts for the 1.x line, hardens concurrent state writes, documents integration ownership, and adds explicit Scene-ambiguity reporting without breaking existing consumers.
+
+See `STABLE-API-CONTRACT.md` for the compatibility promise.
 
 City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable contracts to the Forge suite.
 

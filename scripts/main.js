@@ -1,4 +1,4 @@
-import { MODULE_ID, MODULE_TITLE } from "./constants.js";
+import { MODULE_ID, MODULE_TITLE, PUBLIC_HOOKS } from "./constants.js";
 import { createPublicAPI } from "./api/public-api.js";
 import { SettlementRepository } from "./repository/settlement-repository.js";
 import { MigrationRunner } from "./migrations/migration-runner.js";
@@ -61,18 +61,18 @@ function relayRemoteSettlementHook(eventName, document, userId) {
 }
 
 Hooks.on("createJournalEntry", (document, _options, userId) => {
-  relayRemoteSettlementHook("pf2eCityForge.settlementCreated", document, userId);
+  relayRemoteSettlementHook(PUBLIC_HOOKS.settlementCreated, document, userId);
 });
 
 Hooks.on("updateJournalEntry", (document, _changes, _options, userId) => {
-  relayRemoteSettlementHook("pf2eCityForge.settlementUpdated", document, userId);
+  relayRemoteSettlementHook(PUBLIC_HOOKS.settlementUpdated, document, userId);
 });
 
 Hooks.on("deleteJournalEntry", (document, _options, userId) => {
-  relayRemoteSettlementHook("pf2eCityForge.settlementDeleted", document, userId);
+  relayRemoteSettlementHook(PUBLIC_HOOKS.settlementDeleted, document, userId);
 });
 
 Hooks.once("ready", () => {
-  Hooks.callAll("pf2eCityForge.ready", api);
-  Hooks.callAll("pf2eCityForge.integrationReady", api?.integrations ?? null);
+  Hooks.callAll(PUBLIC_HOOKS.ready, api);
+  Hooks.callAll(PUBLIC_HOOKS.integrationReady, api?.integrations ?? null);
 });

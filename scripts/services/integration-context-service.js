@@ -234,6 +234,22 @@ export class IntegrationContextService {
   static bestSceneMatch(settlements, sceneUuid) {
     return this.resolveScene(settlements, sceneUuid)[0] ?? null;
   }
+
+  static getSceneResolution(settlements, sceneUuid) {
+    const matches = this.resolveScene(settlements, sceneUuid);
+    const best = matches[0] ?? null;
+    const bestSpecificity = best?.specificity ?? 0;
+    const equallySpecific = matches.filter((entry) => entry.specificity === bestSpecificity);
+    return deepFreeze({
+      schema: "pf2e-city-forge/scene-resolution",
+      version: INTEGRATION_CONTEXT_VERSION,
+      sceneUuid: sceneUuid ?? null,
+      matches,
+      best,
+      ambiguous: equallySpecific.length > 1,
+      equallySpecific
+    });
+  }
 }
 
 function resolveScope(settlement, graph, { districtId = null, locationId = null, sceneUuid = null } = {}) {

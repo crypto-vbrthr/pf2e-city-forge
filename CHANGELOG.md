@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+- Generator name and region fields now persist their draft values immediately while typing.
+- This prevents ApplicationV2 rerenders from restoring the previous generator state before the text field loses focus.
+- Name, region, level, population, terrain, and seed now synchronize on both `input` and `change`.
+
+### Improved
+- Dropping an Actor onto **Official Authority** now fills both the Actor UUID and the authority name.
+- Dropping an Actor onto **Actual / Hidden Power** now fills both the Actor UUID and the authority name.
+- Manually changing either authority Actor UUID also attempts to resolve and update the paired name field.
+- Authority titles remain untouched so the GM can keep a role/title independent of the Actor name.
+
+### Compatibility
+- Public API remains stable v1.
+- Settlement schema remains v7.
+- No migration is required from 1.0.0.
+
+## 1.0.0
+
+### Stable Public API
+- Declared Public API v1 stable for the City Forge 1.x line.
+- Added `api.stability`, `api.contracts`, `api.hooks`, and `api.supports(capability)`.
+- Centralized canonical public hook names.
+- Added stable-contract documentation covering compatibility and ownership boundaries.
+
+### Integration review
+- Reviewed Market Forge, Weather Forge, Atmosphere Forge, and Campaign Forge integration boundaries.
+- Added detailed Scene resolution with explicit ambiguity reporting while preserving existing `getContextForScene()` behavior.
+- Existing Economy, Weather, Atmosphere, Campaign, Location, Politics, and State contracts remain version 1.
+
+### Concurrency and state hardening
+- Added optimistic settlement revision checks to protected writes.
+- State Patch v1 now protects against stale read-modify-write overwrites.
+- State Patch v1 accepts optional `expectedRevision`.
+- No-op State Patches no longer rewrite settlement Journals or increment revision.
+- State Patch results now expose `noop`.
+
+### Import/export hardening
+- Export format remains v1.
+- Future unsupported export versions now fail closed instead of being silently interpreted as v1.
+- Missing legacy `formatVersion` remains accepted as v1.
+
+### Compatibility
+- Settlement schema remains v7.
+- No settlement migration is required from 0.9.0.
+- Generator/templates remain normal City Forge settlement authoring paths.
+- Public API remains v1.
+- All changes are additive or hardening changes within existing contracts.
+
 ## 0.9.0
 
 ### Generator

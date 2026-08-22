@@ -26,8 +26,8 @@ test("public API exposes optional integration and state-patch capabilities", () 
   assert.ok(api.includes("async applyStatePatch(settlementId, patch"));
 });
 
-test("City Forge announces the optional integration surface separately from normal readiness", () => {
-  assert.ok(main.includes('Hooks.callAll("pf2eCityForge.integrationReady"'));
+test("City Forge announces the optional integration surface through the canonical stable hook registry", () => {
+  assert.ok(main.includes("Hooks.callAll(PUBLIC_HOOKS.integrationReady"));
 });
 
 test("overview exposes compact active/inactive integration status without adding another tab", () => {

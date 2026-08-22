@@ -5,11 +5,11 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-test("module manifest exposes 0.9.0 Foundry 13 PF2e package", () => {
+test("module manifest exposes stable 1.0.1 Foundry 13 PF2e package", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "module.json"), "utf8"));
   assert.equal(manifest.id, "pf2e-city-forge");
-  assert.equal(manifest.version, "0.9.0");
-  assert.equal(manifest.compatibility.minimum, "13");
+  assert.equal(manifest.version, "1.0.1");
+  assert.equal(manifest.compatibility.minimum, "14");
   assert.equal(manifest.relationships.systems[0].id, "pf2e");
   assert.ok(manifest.esmodules.includes("scripts/main.js"));
 });

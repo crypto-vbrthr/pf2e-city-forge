@@ -1,11 +1,11 @@
 {
   "id": "pf2e-city-forge",
   "title": "PF2e City Forge",
-  "description": "Structured Pathfinder 2e settlements for Foundry VTT with generator templates, economy, locations, politics, dynamic state, and optional Forge integrations.",
-  "version": "0.9.0",
+  "description": "Stable Pathfinder 2e settlement framework for Foundry VTT with generator/templates, economy, places, politics, dynamic state, and versioned Forge-suite integration APIs.",
+  "version": "1.0.1",
   "compatibility": {
-    "minimum": "13",
-    "verified": "13"
+    "minimum": "14",
+    "verified": "14"
   },
   "relationships": {
     "systems": [
@@ -35,5 +35,8 @@
       "name": "English",
       "path": "lang/en.json"
     }
-  ]
+  ],
+  "url": "https://github.com/crypto-vbrthr/pf2e-city-forge",
+  "manifest": "https://raw.githubusercontent.com/crypto-vbrthr/pf2e-city-forge/main/module.json",
+  "download": "https://github.com/crypto-vbrthr/pf2e-city-forge/releases/download/v1.0.1/pf2e-city-forge.zip"
 }

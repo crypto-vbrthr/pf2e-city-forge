@@ -273,7 +273,9 @@
       "InvalidSettlement": "The settlement data are invalid.",
       "NotFound": "The settlement could not be found.",
       "InvalidImport": "The file is not a valid City Forge import.",
-      "StaleEditorTemplate": "The installed City Forge editor template is incomplete. Please replace the entire module folder with the current version."
+      "StaleEditorTemplate": "The installed City Forge editor template is incomplete. Please replace the entire module folder with the current version.",
+      "RevisionConflict": "The settlement changed in the meantime. Reload the current state and apply the change again.",
+      "UnsupportedImportVersion": "This City Forge export version is newer than the installed version supports."
     },
     "RuleEffects": {
       "levelModifier": "Level Modifier",

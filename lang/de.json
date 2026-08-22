@@ -273,7 +273,9 @@
       "InvalidSettlement": "Die Siedlungsdaten sind ungültig.",
       "NotFound": "Die Siedlung wurde nicht gefunden.",
       "InvalidImport": "Die Datei ist kein gültiger City-Forge-Import.",
-      "StaleEditorTemplate": "Die installierte City-Forge-Editorvorlage ist unvollständig. Bitte den Modulordner vollständig durch die aktuelle Version ersetzen."
+      "StaleEditorTemplate": "Die installierte City-Forge-Editorvorlage ist unvollständig. Bitte den Modulordner vollständig durch die aktuelle Version ersetzen.",
+      "RevisionConflict": "Die Siedlung wurde zwischenzeitlich geändert. Bitte den aktuellen Stand neu laden und die Änderung erneut anwenden.",
+      "UnsupportedImportVersion": "Diese City-Forge-Exportversion ist neuer als die installierte Version unterstützt."
     },
     "RuleEffects": {
       "levelModifier": "Stufenmodifikator",

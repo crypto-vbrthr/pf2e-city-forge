@@ -23,7 +23,9 @@ test("State Patch changes only dynamic state and records campaign provenance", a
   let persisted = null;
 
   SettlementService.get = async () => ({ settlement });
-  SettlementService.update = async (_id, next) => {
+  let updateOptions = null;
+  SettlementService.update = async (_id, next, options) => {
+    updateOptions = options;
     persisted = structuredClone(next);
     persisted.revision = settlement.revision + 1;
     return { settlement: persisted };
@@ -77,6 +79,8 @@ test("State Patch changes only dynamic state and records campaign provenance", a
     assert.equal(result.version, 1);
     assert.equal(result.dryRun, false);
     assert.equal(result.revision, 5);
+    assert.equal(result.noop, false);
+    assert.deepEqual(updateOptions, { expectedRevision: 4 });
     assert.equal(persisted.definition.identity.name, "Patchtown");
     assert.equal(persisted.state.supply, "poor");
     assert.equal(persisted.state.conditions[0].source.type, "campaign");

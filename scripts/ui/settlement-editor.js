@@ -463,6 +463,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
       const npcActorUuid = event.target.closest("[data-cf-npc-actor-uuid]");
       if (npcActorUuid) await this._hydrateNpcRow(npcActorUuid.closest(".cf-npc-row"), npcActorUuid.value);
+
+      const authorityActorUuid = event.target.closest("[data-cf-authority-name-field]");
+      if (authorityActorUuid) await this._hydrateAuthorityField(authorityActorUuid, authorityActorUuid.value);
     }, { signal });
 
     for (const selector of ["[name='name']", "[name='level']", "[name='type']", "[name='populationTotal']"]) {
@@ -493,7 +496,13 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       const expected = target.dataset.cfDropKind;
       if (!isUuidKind(data, expected)) return;
       target.value = data.uuid;
-      if (expected === "Actor") await this._hydrateNpcRow(target.closest(".cf-npc-row"), data.uuid);
+      if (expected === "Actor") {
+        const npcRow = target.closest(".cf-npc-row");
+        if (npcRow) await this._hydrateNpcRow(npcRow, data.uuid);
+        if (target.matches("[data-cf-authority-name-field]")) {
+          await this._hydrateAuthorityField(target, data.uuid);
+        }
+      }
     }, { signal });
 
     root.querySelector("[name='economyBaseMode']")?.addEventListener("change", () => this._syncConditionalFields(), { signal });
@@ -717,6 +726,22 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       if (image && actor?.img) image.src = actor.img;
     } catch {
       if (name) name.textContent = actorUuid;
+    }
+  }
+
+  async _hydrateAuthorityField(uuidInput, actorUuid) {
+    if (!uuidInput || !actorUuid) return;
+    const nameFieldName = String(uuidInput.dataset.cfAuthorityNameField ?? "").trim();
+    if (!nameFieldName) return;
+
+    const nameInput = this.element?.querySelector(`[name="${nameFieldName}"]`);
+    if (!nameInput) return;
+
+    try {
+      const actor = await foundry.utils.fromUuid(actorUuid);
+      if (actor?.name) nameInput.value = actor.name;
+    } catch {
+      // Keep the existing manually entered authority name when the UUID cannot be resolved.
     }
   }
 

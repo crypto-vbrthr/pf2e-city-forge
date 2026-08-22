@@ -1,4 +1,5 @@
 import { createId, createDefaultSettlement, structuredCloneSafe } from "../schema/settlement-schema.js";
+import { PUBLIC_HOOKS } from "../constants.js";
 import { normalizeSettlement } from "../schema/normalizer.js";
 import {
   GENERATOR_TEMPLATE_IDS,
@@ -73,7 +74,7 @@ export class SettlementTemplateService {
     const templates = this.#readCustom();
     templates.push(template);
     await this.#writeCustom(templates);
-    globalThis.Hooks?.callAll?.("pf2eCityForge.templateChanged", { action: "created", id: template.id });
+    globalThis.Hooks?.callAll?.(PUBLIC_HOOKS.templateChanged, { action: "created", id: template.id });
     return structuredCloneSafe(template);
   }
 
@@ -86,7 +87,7 @@ export class SettlementTemplateService {
     if (next.length === templates.length) return false;
 
     await this.#writeCustom(next);
-    globalThis.Hooks?.callAll?.("pf2eCityForge.templateChanged", { action: "deleted", id });
+    globalThis.Hooks?.callAll?.(PUBLIC_HOOKS.templateChanged, { action: "deleted", id });
     return true;
   }
 

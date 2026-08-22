@@ -19,8 +19,8 @@ export class SettlementService {
     return SettlementRepository.create(createDefaultSettlement(data));
   }
 
-  static update(id, data) {
-    return SettlementRepository.update(id, normalizeSettlement(data));
+  static update(id, data, options = {}) {
+    return SettlementRepository.update(id, normalizeSettlement(data), options);
   }
 
   static delete(id) {
