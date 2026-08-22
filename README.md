@@ -1,6 +1,16 @@
 # PF2e City Forge 1.0.1
 
-1.0.1 is a focused usability hotfix on top of the stable 1.0.0 API.
+
+## Part of the Forge Suite
+
+City Forge is part of the **Forge Suite**, a growing collection of Foundry VTT modules and add-ons built for the busy Game Master. The suite is designed to reduce preparation and bookkeeping, make common GM tasks easier, and add useful tools that help make running and playing campaigns smoother and more enjoyable.
+
+An overview of the Forge Suite, its modules, add-ons, and shared documentation is available here:
+
+**Forge Suite:** https://github.com/crypto-vbrthr/pf2e-forge-suite
+
+
+## 1.0.1 is a focused usability hotfix on top of the stable 1.0.0 API.
 
 It restores reliable editing of name/region in the Settlement Generator and makes Actor drops on Official Authority / Actual or Hidden Power automatically populate the corresponding authority name.
 
