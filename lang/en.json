@@ -9,7 +9,16 @@
       "Subtitle": "Manage persistent Pathfinder settlements as structured world data.",
       "RuleNote": "Settlement level is the economic baseline. Exceptions remain valid and are warned about rather than blocked.",
       "EmptyTitle": "No settlements yet",
-      "EmptyText": "Create the first settlement. It is stored as a City Forge journal and can later be consumed through the public API."
+      "EmptyText": "Create the first settlement. It is stored as a City Forge journal and can later be consumed through the public API.",
+      "SearchPlaceholder": "Search settlements …",
+      "TypeFilter": "Filter by settlement type",
+      "AllTypes": "All types",
+      "Sort": "Sort",
+      "SortName": "Name A–Z",
+      "SortLevel": "Highest level first",
+      "SortPopulation": "Largest population first",
+      "ResultCount": "{count} of {total} settlements",
+      "ActiveConditions": "active states"
     },
     "Editor": {
       "Title": "City Forge · Settlement",
@@ -260,7 +269,7 @@
       "Imported": "Imported {count} settlement(s)."
     },
     "Errors": {
-      "GMOnly": "Only the Game Master can modify City Forge settlements.",
+      "GMOnly": "Only the GM can change City Forge templates.",
       "InvalidSettlement": "The settlement data are invalid.",
       "NotFound": "The settlement could not be found.",
       "InvalidImport": "The file is not a valid City Forge import.",
@@ -303,6 +312,10 @@
       "DebugLogging": {
         "Name": "Debug Logging",
         "Hint": "Writes detailed ancestry-percentage diagnostics to the browser console. Enable only while troubleshooting."
+      },
+      "CustomTemplates": {
+        "Name": "Custom settlement templates",
+        "Hint": "Internal storage for user-created City Forge templates."
       }
     },
     "MarketProvider": {
@@ -591,6 +604,171 @@
       "mountain": "Mountain / Alpine",
       "swamp": "Swamp / Wetland",
       "magical": "Magical / Anomalous"
+    },
+    "Generator": {
+      "Title": "City Forge · Generator",
+      "Heading": "Settlement Generator",
+      "Subtitle": "Create an editable settlement from a template. Generated content becomes normal City Forge data afterwards.",
+      "Open": "Generate settlement",
+      "TemplateHeading": "Template",
+      "TemplateHelp": "Templates provide useful starting values and optional structures. They are not rigid rules packages.",
+      "Template": "Settlement template",
+      "CustomTemplate": "Custom template",
+      "CustomDescription": "Custom template created from {name}.",
+      "Reroll": "Reroll values",
+      "UpdatePreview": "Update preview",
+      "Create": "Create settlement",
+      "DeleteTemplate": "Delete template",
+      "DeleteTemplateConfirm": "Really delete the template “{name}”?",
+      "Basics": "Basics",
+      "NamePlaceholder": "Name of the new settlement",
+      "Seed": "Generator seed",
+      "ContentHeading": "Starter content",
+      "IncludePlaces": "Include districts and locations",
+      "IncludePolitics": "Include government, security, and factions",
+      "IncludeEconomy": "Include economy profile",
+      "IncludeFeatures": "Include special features",
+      "ContentHelp": "The generator creates starting data only. It never invents links to Actors, Scenes, or Journals.",
+      "Preview": "Preview",
+      "Unnamed": "Unnamed settlement",
+      "Districts": "districts",
+      "Locations": "locations",
+      "Factions": "factions",
+      "Features": "features",
+      "AfterCreation": "After creation",
+      "AfterCreationHelp": "The generated settlement opens immediately in the normal editor, where every value remains editable.",
+      "FlowTemplate": "Template",
+      "FlowSettlement": "Settlement data",
+      "FlowEditor": "City Forge editor",
+      "NameRequired": "Give the settlement a name before creating it.",
+      "Created": "Settlement “{name}” was created.",
+      "SaveAsTemplate": "Save as template",
+      "TemplateNameDefault": "{name} · Template",
+      "TemplateNamePrompt": "Name of the new City Forge template:",
+      "TemplateSaved": "Template “{name}” was saved.",
+      "Terrains": {
+        "plains": "Plains / grassland",
+        "forest": "Forest",
+        "hills": "Hills",
+        "mountain": "Mountains",
+        "coast": "Coast",
+        "river": "Riverlands",
+        "swamp": "Swamp / wetland",
+        "desert": "Desert",
+        "tundra": "Tundra / polar",
+        "urban": "Highly urbanized",
+        "other": "Other"
+      },
+      "Templates": {
+        "balanced": {
+          "Label": "Balanced settlement",
+          "Description": "Neutral village structure with a center, market, inn, and simple administration."
+        },
+        "frontier": {
+          "Label": "Frontier settlement",
+          "Description": "Small, sturdy settlement with a trading post, volunteer watch, and raw-material economy."
+        },
+        "agricultural": {
+          "Label": "Agricultural village",
+          "Description": "Village with fields, granary, market, and an agricultural focus."
+        },
+        "trade": {
+          "Label": "Trade town",
+          "Description": "Prosperous town with a market district, warehouses, and a mercantile faction."
+        },
+        "fortified": {
+          "Label": "Fortified town",
+          "Description": "Town with a professional watch, military district, gatehouse, and fortifications."
+        },
+        "port": {
+          "Label": "Port town",
+          "Description": "Coastal town with harbor district, warehouses, fish market, and shipping."
+        },
+        "religious": {
+          "Label": "Religious center",
+          "Description": "Settlement with a temple district, pilgrim hostel, and strong religious institution."
+        },
+        "arcane": {
+          "Label": "Arcane center",
+          "Description": "Town with an academy district, workshops, and an influential arcane faction."
+        },
+        "mining": {
+          "Label": "Mining settlement",
+          "Description": "Mountain settlement with mining, smithing, and a miners’ guild."
+        },
+        "metropolis": {
+          "Label": "Metropolis",
+          "Description": "Large urban foundation with several districts, more complex administration, and multiple power groups."
+        }
+      },
+      "Starters": {
+        "FrontierCenter": "Frontier center",
+        "VillageCenter": "Settlement center",
+        "FarmDistrict": "Farm district",
+        "MarketDistrict": "Market district",
+        "CivicDistrict": "Civic district",
+        "MilitaryDistrict": "Military district",
+        "HarborDistrict": "Harbor district",
+        "TempleDistrict": "Temple district",
+        "AcademyDistrict": "Academy district",
+        "MiningDistrict": "Mining district",
+        "CommonInn": "Inn",
+        "TradingPost": "Trading post",
+        "MarketSquare": "Market square",
+        "Granary": "Granary",
+        "MarketHall": "Market hall",
+        "WarehouseRow": "Warehouses",
+        "TownHall": "Town hall",
+        "Gatehouse": "Gatehouse",
+        "Barracks": "Barracks",
+        "Docks": "Docks",
+        "HarborWarehouse": "Harbor warehouse",
+        "FishMarket": "Fish market",
+        "GreatTemple": "Great temple",
+        "PilgrimHostel": "Pilgrim hostel",
+        "ArcaneAcademy": "Arcane academy",
+        "ArcaneWorkshop": "Arcane workshop",
+        "MineOffice": "Mine office",
+        "Smithy": "Smithy",
+        "GovernmentPalace": "Government palace",
+        "GrandMarket": "Grand market",
+        "MerchantsGuild": "Merchants’ guild",
+        "CityWatch": "City watch",
+        "DockworkersGuild": "Dockworkers’ guild",
+        "TempleHierarchy": "Temple hierarchy",
+        "ArcaneCircle": "Arcane circle",
+        "MinersGuild": "Miners’ guild"
+      },
+      "Governments": {
+        "ElderCouncil": "Council of elders",
+        "Council": "Council",
+        "MerchantCouncil": "Merchant council",
+        "Magistrate": "Magistrate",
+        "Theocracy": "Theocratic administration",
+        "CityCouncil": "City council"
+      },
+      "Industries": {
+        "Forestry": "Forestry",
+        "FinishedGoods": "Finished goods",
+        "RawMaterials": "Raw materials",
+        "Agriculture": "Agriculture",
+        "Food": "Food",
+        "Trade": "Trade",
+        "MixedGoods": "Mixed goods",
+        "Fishing": "Fishing",
+        "Shipping": "Shipping",
+        "Seafood": "Seafood",
+        "Mining": "Mining",
+        "Metalworking": "Metalworking",
+        "Ore": "Ore",
+        "Crafts": "Crafts",
+        "Services": "Services",
+        "LocalCrafts": "Local crafts"
+      },
+      "Fortifications": {
+        "Walls": "City walls",
+        "Gates": "Fortified gates"
+      }
     }
   }
 }

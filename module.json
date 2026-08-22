@@ -1,8 +1,8 @@
 {
   "id": "pf2e-city-forge",
   "title": "PF2e City Forge",
-  "description": "Define Pathfinder 2e settlements as reusable world data with economy, locations, politics, dynamic state, and optional Campaign Forge, Weather Forge, and Atmosphere Forge integration contexts.",
-  "version": "0.8.2",
+  "description": "Structured Pathfinder 2e settlements for Foundry VTT with generator templates, economy, locations, politics, dynamic state, and optional Forge integrations.",
+  "version": "0.9.0",
   "compatibility": {
     "minimum": "13",
     "verified": "13"

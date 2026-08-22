@@ -3,10 +3,13 @@ import { createPublicAPI } from "./api/public-api.js";
 import { SettlementRepository } from "./repository/settlement-repository.js";
 import { MigrationRunner } from "./migrations/migration-runner.js";
 import { FLAG_KEY, FLAG_SCOPE } from "./constants.js";
+import { SettlementTemplateService } from "./services/settlement-template-service.js";
 
 let api = null;
 
 Hooks.once("init", () => {
+  SettlementTemplateService.registerSettings();
+
   game.settings.register(MODULE_ID, "debugLogging", {
     name: "CITYFORGE.Settings.DebugLogging.Name",
     hint: "CITYFORGE.Settings.DebugLogging.Hint",

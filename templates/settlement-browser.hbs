@@ -6,6 +6,7 @@
     </div>
     {{#if isGM}}
     <div class="cf-toolbar-actions">
+      <button type="button" class="cf-primary" data-action="generate"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "CITYFORGE.Generator.Open"}}</button>
       <button type="button" data-action="create"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.New"}}</button>
       <button type="button" data-action="import"><i class="fa-solid fa-file-import"></i> {{localize "CITYFORGE.Actions.Import"}}</button>
       <button type="button" data-action="exportAll"><i class="fa-solid fa-file-export"></i> {{localize "CITYFORGE.Actions.ExportAll"}}</button>
@@ -19,6 +20,30 @@
     <span>{{localize "CITYFORGE.Browser.RuleNote"}}</span>
   </div>
 
+
+  <div class="cf-browser-filters">
+    <label class="cf-browser-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input data-role="browser-search" type="search" placeholder="{{localize "CITYFORGE.Browser.SearchPlaceholder"}}">
+    </label>
+
+    <select data-role="browser-type" aria-label="{{localize "CITYFORGE.Browser.TypeFilter"}}">
+      <option value="">{{localize "CITYFORGE.Browser.AllTypes"}}</option>
+      <option value="hamlet">{{localize "CITYFORGE.Types.hamlet"}}</option>
+      <option value="village">{{localize "CITYFORGE.Types.village"}}</option>
+      <option value="town">{{localize "CITYFORGE.Types.town"}}</option>
+      <option value="metropolis">{{localize "CITYFORGE.Types.metropolis"}}</option>
+    </select>
+
+    <select data-role="browser-sort" aria-label="{{localize "CITYFORGE.Browser.Sort"}}">
+      <option value="name">{{localize "CITYFORGE.Browser.SortName"}}</option>
+      <option value="level-desc">{{localize "CITYFORGE.Browser.SortLevel"}}</option>
+      <option value="population-desc">{{localize "CITYFORGE.Browser.SortPopulation"}}</option>
+    </select>
+
+    <span class="cf-browser-count" data-role="browser-count"></span>
+  </div>
+
   <div class="cf-settlement-list">
     {{#if empty}}
       <div class="cf-empty-state">
@@ -28,7 +53,13 @@
       </div>
     {{else}}
       {{#each settlements}}
-      <article class="cf-settlement-card" data-settlement-id="{{id}}">
+      <article class="cf-settlement-card"
+        data-settlement-id="{{id}}"
+        data-name="{{name}}"
+        data-type="{{typeId}}"
+        data-level="{{level}}"
+        data-population="{{population}}"
+        data-search="{{searchText}}">
         <div class="cf-settlement-icon" aria-hidden="true">
           <i class="fa-solid {{icon}}"></i>
         </div>
@@ -41,11 +72,15 @@
           <span class="cf-settlement-stats">
             <span class="cf-stat-chip"><i class="fa-solid fa-signal"></i> {{localize "CITYFORGE.Labels.Level"}} {{level}}</span>
             <span class="cf-stat-chip"><i class="fa-solid fa-users"></i> {{population}} {{localize "CITYFORGE.Labels.Population"}}</span>
+            {{#if region}}<span class="cf-stat-chip"><i class="fa-solid fa-map"></i> {{region}}</span>{{/if}}
+            {{#if climate}}<span class="cf-stat-chip"><i class="fa-solid fa-cloud-sun"></i> {{climate}}</span>{{/if}}
+            {{#if activeConditions}}<span class="cf-stat-chip cf-active-state-chip"><i class="fa-solid fa-bolt"></i> {{activeConditions}} {{localize "CITYFORGE.Browser.ActiveConditions"}}</span>{{/if}}
           </span>
         </button>
 
         {{#if canEdit}}
         <div class="cf-card-actions">
+          <button type="button" class="icon" data-action="saveTemplate" data-settlement-id="{{id}}" title="{{localize "CITYFORGE.Generator.SaveAsTemplate"}}"><i class="fa-solid fa-bookmark"></i></button>
           <button type="button" class="icon" data-action="exportOne" data-settlement-id="{{id}}" title="{{localize "CITYFORGE.Actions.Export"}}"><i class="fa-solid fa-download"></i></button>
           <button type="button" class="icon danger" data-action="remove" data-settlement-id="{{id}}" title="{{localize "CITYFORGE.Actions.Delete"}}"><i class="fa-solid fa-trash"></i></button>
         </div>

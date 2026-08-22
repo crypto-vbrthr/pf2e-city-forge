@@ -10,6 +10,9 @@ import { PoliticsService } from "../services/politics-service.js";
 import { StateService } from "../services/state-service.js";
 import { IntegrationContextService } from "../services/integration-context-service.js";
 import { StatePatchService } from "../services/state-patch-service.js";
+import { SettlementTemplateService } from "../services/settlement-template-service.js";
+import { SettlementGeneratorService } from "../services/settlement-generator-service.js";
+import { SettlementGenerator } from "../ui/settlement-generator.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -41,6 +44,10 @@ export function createPublicAPI() {
       weatherIntegration: true,
       atmosphereIntegration: true,
       statePatch: true,
+      generator: true,
+      generatorTemplates: true,
+      customTemplates: true,
+      browserFilters: true,
       embeddedEditor: false
     }),
     settlements: Object.freeze({
@@ -204,6 +211,32 @@ export function createPublicAPI() {
         return IntegrationContextService.getAtmosphereContext(settlement, options);
       }
     }),
+    generator: Object.freeze({
+      async listTemplates() {
+        return structuredClone(await SettlementTemplateService.list());
+      },
+      async getTemplate(templateId) {
+        const template = await SettlementTemplateService.get(templateId);
+        return template ? structuredClone(template) : null;
+      },
+      async getDefaults(templateId = "builtin:balanced", seed = "city-forge") {
+        return structuredClone(await SettlementGeneratorService.getDefaults(templateId, seed));
+      },
+      async preview(options = {}) {
+        return SettlementGeneratorService.generate(options);
+      },
+      async create(options = {}) {
+        return SettlementGeneratorService.create(options);
+      },
+      async saveTemplateFromSettlement(settlementId, label = "") {
+        const row = await SettlementService.get(settlementId);
+        if (!row) return null;
+        return SettlementTemplateService.saveFromSettlement(row.settlement, label);
+      },
+      async deleteTemplate(templateId) {
+        return SettlementTemplateService.delete(templateId);
+      }
+    }),
     validation: Object.freeze({
       validate(settlement) {
         return ValidationService.validate(settlement);
@@ -212,6 +245,9 @@ export function createPublicAPI() {
     ui: Object.freeze({
       openBrowser(options = {}) {
         return SettlementBrowser.open(options);
+      },
+      openGenerator(options = {}) {
+        return SettlementGenerator.open(options);
       },
       async openEditor(settlementId, options = {}) {
         return SettlementEditor.open(settlementId, options);

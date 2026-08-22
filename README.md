@@ -1,4 +1,42 @@
-# PF2e City Forge 0.8.2
+# PF2e City Forge 0.9.0
+
+City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable contracts to the Forge suite.
+
+## 0.9.0: Generator, Templates & Polish
+
+0.9.0 adds a dedicated Settlement Generator without introducing a second settlement format.
+
+Choose a built-in or custom template, adjust the basic data, inspect the preview, and create the result. The generated settlement immediately becomes an ordinary City Forge settlement and opens in the standard editor.
+
+### Built-in templates
+
+Ten convenience archetypes cover common starting points from frontier hamlets to ports, fortified towns, arcane/religious centers, and metropolises.
+
+They are authoring aids, not new official PF2e settlement rules.
+
+### Custom templates
+
+Any existing settlement can be saved as a reusable template from the Settlement Browser.
+
+Custom templates preserve reusable structure while removing world/campaign-specific UUID links and Dynamic Settlement State.
+
+### Browser polish
+
+The browser now supports search, type filtering, sorting, richer context chips, direct generator launch, and save-as-template.
+
+### Contracts
+
+- Settlement schema: v7, unchanged
+- Public API: v1, additive generator/template methods
+- Generator Preview: v1
+- Economy Context: v1
+- Location Graph: v1
+- Politics Context: v1
+- State Context: v1
+- Integration Context: v1
+- State Patch: v1
+
+See `GENERATOR-CONTRACT.md` for the generator/template boundary.
 
 City Forge stores Pathfinder 2e settlements as structured Foundry world data and exposes stable contracts to other Forge modules.
 

@@ -1,0 +1,152 @@
+<section class="cf-generator-shell">
+  <header class="cf-generator-header">
+    <div>
+      <h2><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "CITYFORGE.Generator.Heading"}}</h2>
+      <p>{{localize "CITYFORGE.Generator.Subtitle"}}</p>
+    </div>
+    <div class="cf-generator-header-actions">
+      <button type="button" data-action="reroll"><i class="fa-solid fa-dice"></i> {{localize "CITYFORGE.Generator.Reroll"}}</button>
+      <button type="button" data-action="preview"><i class="fa-solid fa-eye"></i> {{localize "CITYFORGE.Generator.UpdatePreview"}}</button>
+      <button type="button" class="cf-primary" data-action="create"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Generator.Create"}}</button>
+    </div>
+  </header>
+
+  <div class="cf-generator-body">
+    <aside class="cf-generator-controls">
+      <section class="cf-panel-card">
+        <div class="cf-card-heading">
+          <div>
+            <h3>{{localize "CITYFORGE.Generator.TemplateHeading"}}</h3>
+            <p>{{localize "CITYFORGE.Generator.TemplateHelp"}}</p>
+          </div>
+        </div>
+
+        <label class="cf-block-label">
+          {{localize "CITYFORGE.Generator.Template"}}
+          <select name="templateId">
+            {{#each templates}}
+              <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </label>
+
+        {{#if selectedTemplate}}
+          <div class="cf-template-description">
+            <i class="{{selectedTemplate.icon}}"></i>
+            <div>
+              <strong>{{selectedTemplate.label}}</strong>
+              <p>{{selectedTemplate.description}}</p>
+            </div>
+          </div>
+        {{/if}}
+
+        {{#if canDeleteTemplate}}
+          <button type="button" class="danger cf-small-button" data-action="deleteTemplate">
+            <i class="fa-solid fa-trash"></i> {{localize "CITYFORGE.Generator.DeleteTemplate"}}
+          </button>
+        {{/if}}
+      </section>
+
+      <section class="cf-panel-card">
+        <h3>{{localize "CITYFORGE.Generator.Basics"}}</h3>
+        <div class="cf-grid cf-grid-2">
+          <label class="span-2">{{localize "CITYFORGE.Fields.Name"}}<input name="name" type="text" value="{{formState.name}}" placeholder="{{localize "CITYFORGE.Generator.NamePlaceholder"}}"></label>
+          <label class="span-2">{{localize "CITYFORGE.Fields.Region"}}<input name="region" type="text" value="{{formState.region}}"></label>
+
+          <label>{{localize "CITYFORGE.Fields.Type"}}
+            <select name="type">{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+
+          <label>{{localize "CITYFORGE.Labels.Level"}}<input name="level" type="number" min="0" max="25" value="{{formState.level}}"></label>
+          <label>{{localize "CITYFORGE.Labels.Population"}}<input name="population" type="number" min="0" step="1" value="{{formState.population}}"></label>
+
+          <label>{{localize "CITYFORGE.Fields.Climate"}}
+            <select name="climate">{{#each climates}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+
+          <label>{{localize "CITYFORGE.Fields.Terrain"}}
+            <input name="terrain" type="text" list="cf-generator-terrain-options" value="{{formState.terrain}}">
+            <datalist id="cf-generator-terrain-options">{{#each terrains}}<option value="{{value}}">{{label}}</option>{{/each}}</datalist>
+          </label>
+
+          <label>{{localize "CITYFORGE.Generator.Seed"}}<input name="seed" type="text" value="{{formState.seed}}"></label>
+        </div>
+      </section>
+
+      <section class="cf-panel-card">
+        <h3>{{localize "CITYFORGE.Generator.ContentHeading"}}</h3>
+        <div class="cf-generator-checks">
+          <label><input name="includePlaces" type="checkbox" {{#if formState.includePlaces}}checked{{/if}}> {{localize "CITYFORGE.Generator.IncludePlaces"}}</label>
+          <label><input name="includePolitics" type="checkbox" {{#if formState.includePolitics}}checked{{/if}}> {{localize "CITYFORGE.Generator.IncludePolitics"}}</label>
+          <label><input name="includeEconomy" type="checkbox" {{#if formState.includeEconomy}}checked{{/if}}> {{localize "CITYFORGE.Generator.IncludeEconomy"}}</label>
+          <label><input name="includeFeatures" type="checkbox" {{#if formState.includeFeatures}}checked{{/if}}> {{localize "CITYFORGE.Generator.IncludeFeatures"}}</label>
+        </div>
+        <p class="cf-help-text">{{localize "CITYFORGE.Generator.ContentHelp"}}</p>
+      </section>
+    </aside>
+
+    <main class="cf-generator-preview">
+      <section class="cf-panel-card cf-generator-preview-card">
+        <div class="cf-generator-preview-heading">
+          <div>
+            <span class="cf-eyebrow">{{localize "CITYFORGE.Generator.Preview"}}</span>
+            <h2>{{preview.name}}</h2>
+          </div>
+          <span class="cf-type-badge">{{preview.type}}</span>
+        </div>
+
+        <div class="cf-generator-summary-grid">
+          <div><small>{{localize "CITYFORGE.Labels.Level"}}</small><strong>{{preview.level}}</strong></div>
+          <div><small>{{localize "CITYFORGE.Labels.Population"}}</small><strong>{{preview.population}}</strong></div>
+          <div><small>{{localize "CITYFORGE.Fields.Climate"}}</small><strong>{{preview.climate}}</strong></div>
+          <div><small>{{localize "CITYFORGE.Fields.Terrain"}}</small><strong>{{preview.terrain}}</strong></div>
+        </div>
+
+        {{#if preview.region}}
+          <div class="cf-generator-line"><i class="fa-solid fa-map"></i> {{preview.region}}</div>
+        {{/if}}
+        {{#if preview.government}}
+          <div class="cf-generator-line"><i class="fa-solid fa-landmark"></i> {{preview.government}}</div>
+        {{/if}}
+
+        <div class="cf-generator-counts">
+          <span class="cf-stat-chip"><i class="fa-solid fa-border-all"></i> {{preview.districts}} {{localize "CITYFORGE.Generator.Districts"}}</span>
+          <span class="cf-stat-chip"><i class="fa-solid fa-location-dot"></i> {{preview.locations}} {{localize "CITYFORGE.Generator.Locations"}}</span>
+          <span class="cf-stat-chip"><i class="fa-solid fa-people-group"></i> {{preview.factions}} {{localize "CITYFORGE.Generator.Factions"}}</span>
+          <span class="cf-stat-chip"><i class="fa-solid fa-star"></i> {{preview.features}} {{localize "CITYFORGE.Generator.Features"}}</span>
+        </div>
+
+        {{#if preview.industries.length}}
+          <div class="cf-generator-industries">
+            <strong>{{localize "CITYFORGE.Fields.Industries"}}</strong>
+            <span>{{#each preview.industries}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</span>
+          </div>
+        {{/if}}
+      </section>
+
+      <section class="cf-panel-card">
+        <div class="cf-card-heading">
+          <div>
+            <h3>{{localize "CITYFORGE.Generator.AfterCreation"}}</h3>
+            <p>{{localize "CITYFORGE.Generator.AfterCreationHelp"}}</p>
+          </div>
+        </div>
+        <div class="cf-generator-flow">
+          <span><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "CITYFORGE.Generator.FlowTemplate"}}</span>
+          <i class="fa-solid fa-arrow-right"></i>
+          <span><i class="fa-solid fa-city"></i> {{localize "CITYFORGE.Generator.FlowSettlement"}}</span>
+          <i class="fa-solid fa-arrow-right"></i>
+          <span><i class="fa-solid fa-pen-to-square"></i> {{localize "CITYFORGE.Generator.FlowEditor"}}</span>
+        </div>
+      </section>
+
+      {{#if hasWarnings}}
+        <section class="cf-warning-stack">
+          {{#each preview.warnings}}
+            <div class="cf-warning"><i class="fa-solid fa-triangle-exclamation"></i><span>{{message}}</span></div>
+          {{/each}}
+        </section>
+      {{/if}}
+    </main>
+  </div>
+</section>

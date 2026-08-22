@@ -1,5 +1,7 @@
 import { SettlementService } from "../services/settlement-service.js";
 import { SettlementEditor } from "./settlement-editor.js";
+import { SettlementGenerator } from "./settlement-generator.js";
+import { SettlementTemplateService } from "../services/settlement-template-service.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -18,9 +20,11 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
     },
     actions: {
       create: this._onCreate,
+      generate: this._onGenerate,
       open: this._onOpen,
       remove: this._onRemove,
       exportOne: this._onExportOne,
+      saveTemplate: this._onSaveTemplate,
       exportAll: this._onExportAll,
       import: this._onImport
     }
@@ -64,11 +68,27 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
       settlements: rows.map(({ settlement }) => ({
         id: settlement.id,
         name: settlement.definition.identity.name,
+        typeId: settlement.definition.identity.type,
         type: game.i18n.localize(`CITYFORGE.Types.${settlement.definition.identity.type}`),
         icon: settlementTypeIcon(settlement.definition.identity.type),
         level: settlement.definition.identity.level,
         population: settlement.definition.population.total,
         revision: settlement.revision,
+        region: settlement.definition.geography.region,
+        climate: settlement.definition.geography.climate
+          ? game.i18n.localize(`CITYFORGE.ClimateZones.${settlement.definition.geography.climate}`)
+          : "",
+        activeConditions: settlement.state.conditions.filter((entry) => entry.enabled !== false).length,
+        searchText: [
+          settlement.definition.identity.name,
+          settlement.definition.geography.region,
+          settlement.definition.identity.type,
+          game.i18n.localize(`CITYFORGE.Types.${settlement.definition.identity.type}`),
+          settlement.definition.geography.climate,
+          settlement.definition.geography.climate
+            ? game.i18n.localize(`CITYFORGE.ClimateZones.${settlement.definition.geography.climate}`)
+            : ""
+        ].filter(Boolean).join(" ").toLocaleLowerCase(),
         canEdit: game.user.isGM
       }))
     };
@@ -96,6 +116,54 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
         }
       });
     }
+
+    this.#bindFilters();
+  }
+
+  #bindFilters() {
+    const root = this.element;
+    if (!root) return;
+
+    const search = root.querySelector("[data-role='browser-search']");
+    const type = root.querySelector("[data-role='browser-type']");
+    const sort = root.querySelector("[data-role='browser-sort']");
+    const cards = [...root.querySelectorAll(".cf-settlement-card")];
+    const count = root.querySelector("[data-role='browser-count']");
+
+    const apply = () => {
+      const query = String(search?.value ?? "").trim().toLocaleLowerCase();
+      const typeFilter = String(type?.value ?? "");
+      const sortMode = String(sort?.value ?? "name");
+
+      const visible = cards.filter((card) => {
+        const matchesText = !query || String(card.dataset.search ?? "").includes(query);
+        const matchesType = !typeFilter || card.dataset.type === typeFilter;
+        card.hidden = !(matchesText && matchesType);
+        return matchesText && matchesType;
+      });
+
+      const list = root.querySelector(".cf-settlement-list");
+      if (list) {
+        const sorted = [...visible].sort((a, b) => {
+          if (sortMode === "level-desc") return Number(b.dataset.level) - Number(a.dataset.level);
+          if (sortMode === "population-desc") return Number(b.dataset.population) - Number(a.dataset.population);
+          return String(a.dataset.name ?? "").localeCompare(String(b.dataset.name ?? ""), game.i18n.lang);
+        });
+        for (const card of sorted) list.append(card);
+      }
+
+      if (count) {
+        count.textContent = game.i18n.format("CITYFORGE.Browser.ResultCount", {
+          count: visible.length,
+          total: cards.length
+        });
+      }
+    };
+
+    search?.addEventListener("input", apply);
+    type?.addEventListener("change", apply);
+    sort?.addEventListener("change", apply);
+    apply();
   }
 
   static async _onCreate() {
@@ -108,6 +176,10 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
     });
     await this.render({ force: true });
     return SettlementEditor.open(row.settlement.id);
+  }
+
+  static async _onGenerate() {
+    return SettlementGenerator.open();
   }
 
   static async _onOpen(_event, target) {
@@ -124,6 +196,24 @@ export class SettlementBrowser extends HandlebarsApplicationMixin(ApplicationV2)
     await SettlementService.delete(id);
     ui.notifications.info(game.i18n.localize("CITYFORGE.Notifications.Deleted"));
     await this.render({ force: true });
+  }
+
+  static async _onSaveTemplate(_event, target) {
+    const id = target.dataset.settlementId;
+    const row = id ? await SettlementService.get(id) : null;
+    if (!row) return;
+
+    const defaultName = game.i18n.format("CITYFORGE.Generator.TemplateNameDefault", {
+      name: row.settlement.definition.identity.name
+    });
+    const name = window.prompt(game.i18n.localize("CITYFORGE.Generator.TemplateNamePrompt"), defaultName);
+    if (!name?.trim()) return;
+
+    const template = await SettlementTemplateService.saveFromSettlement(row.settlement, name.trim());
+    ui.notifications.info(game.i18n.format("CITYFORGE.Generator.TemplateSaved", {
+      name: template.label
+    }));
+    SettlementGenerator.refresh();
   }
 
   static async _onExportOne(_event, target) {

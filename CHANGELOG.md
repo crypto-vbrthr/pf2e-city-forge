@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.9.0
+
+### Generator
+- Added a dedicated ApplicationV2 Settlement Generator.
+- Added deterministic seed-based level/population suggestions.
+- Added live normalized settlement preview and normal City Forge validation.
+- Generated settlements are created through the normal SettlementService and open directly in the standard editor.
+- Added optional generation switches for places, politics, economy, and features.
+- Terrain remains homebrew-friendly free text with common datalist suggestions.
+- Climate continues to use the canonical City Forge / Weather Forge ids.
+
+### Built-in templates
+- Added ten built-in authoring templates:
+  - Balanced settlement
+  - Frontier settlement
+  - Agricultural village
+  - Trade town
+  - Fortified town
+  - Port town
+  - Religious center
+  - Arcane center
+  - Mining settlement
+  - Metropolis
+- Built-ins create useful starter districts/locations/economy/politics where appropriate.
+- Built-ins intentionally avoid generating Actor/Scene/Journal links, ancestry percentages, named religions, active crises, or unresolved rules-bearing mechanics.
+
+### Custom templates
+- Existing settlements can be saved as reusable world templates from the Settlement Browser.
+- Custom templates appear in the Generator and can be deleted there.
+- Foundry UUID links and Dynamic Settlement State are stripped from templates.
+- Internal ids are regenerated and references remapped on instantiation.
+
+### Browser polish
+- Added text search.
+- Added settlement-type filter.
+- Added name/level/population sorting.
+- Added region, climate, and active-state summary chips.
+- Added direct Generator launch.
+- Added save-as-template card action.
+
+### API
+- Public API remains v1 with additive generator/template capabilities and methods.
+- Added `api.generator.*`.
+- Added `api.ui.openGenerator()`.
+
+### Compatibility
+- Settlement schema remains v7.
+- Economy, Location, Politics, State, Integration, and State Patch contracts remain unchanged.
+- Market Forge / Weather Forge / Atmosphere Forge / Campaign Forge compatibility is preserved.
+- No persistent settlement migration is required.
+
 ## 0.8.2
 
 ### Weather integration hardening

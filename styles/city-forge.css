@@ -600,3 +600,292 @@
   opacity: .78;
   line-height: 1.3;
 }
+
+
+/* 0.9.0: browser polish */
+.pf2e-city-forge .cf-browser-filters {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(9rem, auto) minmax(11rem, auto) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .75rem 1rem 0;
+}
+
+.pf2e-city-forge .cf-browser-search {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 8px;
+  padding: .22rem .55rem;
+  background: var(--cf-panel);
+}
+
+.pf2e-city-forge .cf-browser-search input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pf2e-city-forge .cf-browser-count {
+  white-space: nowrap;
+  opacity: .62;
+  font-size: .82rem;
+  text-align: right;
+}
+
+.pf2e-city-forge .cf-active-state-chip {
+  border-color: color-mix(in srgb, var(--cf-accent) 50%, var(--cf-border));
+  color: var(--cf-accent);
+}
+
+.pf2e-city-forge .cf-settlement-card[hidden] {
+  display: none !important;
+}
+
+/* 0.9.0: generator */
+.pf2e-city-forge .cf-generator-shell {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf2e-city-forge .cf-generator-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--cf-border);
+  background: linear-gradient(135deg, var(--cf-panel), transparent);
+}
+
+.pf2e-city-forge .cf-generator-header h2 {
+  margin: 0;
+}
+
+.pf2e-city-forge .cf-generator-header p {
+  margin: .2rem 0 0;
+  opacity: .68;
+  max-width: 44rem;
+}
+
+.pf2e-city-forge .cf-generator-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .45rem;
+}
+
+.pf2e-city-forge .cf-generator-body {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(360px, .9fr) minmax(0, 1.35fr);
+  gap: .9rem;
+  padding: 1rem;
+}
+
+.pf2e-city-forge .cf-generator-controls,
+.pf2e-city-forge .cf-generator-preview {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: .8rem;
+}
+
+.pf2e-city-forge .cf-generator-controls .cf-panel-card h3,
+.pf2e-city-forge .cf-generator-preview .cf-panel-card h3 {
+  margin: 0 0 .7rem;
+}
+
+.pf2e-city-forge .cf-template-description {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: .65rem;
+  align-items: start;
+  margin: .7rem 0;
+  padding: .65rem;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 72%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cf-soft) 62%, transparent);
+}
+
+.pf2e-city-forge .cf-template-description > i {
+  color: var(--cf-accent);
+  font-size: 1.2rem;
+  text-align: center;
+  margin-top: .1rem;
+}
+
+.pf2e-city-forge .cf-template-description p {
+  margin: .18rem 0 0;
+  opacity: .68;
+  line-height: 1.35;
+}
+
+.pf2e-city-forge .cf-generator-checks {
+  display: grid;
+  gap: .4rem;
+}
+
+.pf2e-city-forge .cf-generator-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+}
+
+.pf2e-city-forge .cf-generator-checks input {
+  flex: 0 0 auto;
+  margin-top: .12rem;
+}
+
+.pf2e-city-forge .cf-help-text {
+  margin: .65rem 0 0;
+  opacity: .6;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+
+.pf2e-city-forge .cf-generator-preview-card {
+  padding: 1rem;
+}
+
+.pf2e-city-forge .cf-generator-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--cf-border) 72%, transparent);
+}
+
+.pf2e-city-forge .cf-generator-preview-heading h2 {
+  margin: .1rem 0 0;
+}
+
+.pf2e-city-forge .cf-generator-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .55rem;
+  margin: .85rem 0;
+}
+
+.pf2e-city-forge .cf-generator-summary-grid > div {
+  min-width: 0;
+  display: grid;
+  gap: .15rem;
+  padding: .6rem;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 68%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cf-soft) 52%, transparent);
+}
+
+.pf2e-city-forge .cf-generator-summary-grid small {
+  opacity: .58;
+}
+
+.pf2e-city-forge .cf-generator-summary-grid strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf2e-city-forge .cf-generator-line {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .4rem 0;
+}
+
+.pf2e-city-forge .cf-generator-line i {
+  color: var(--cf-accent);
+  width: 1.2rem;
+  text-align: center;
+}
+
+.pf2e-city-forge .cf-generator-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .75rem;
+}
+
+.pf2e-city-forge .cf-generator-industries {
+  display: grid;
+  gap: .2rem;
+  margin-top: .8rem;
+  padding-top: .75rem;
+  border-top: 1px solid color-mix(in srgb, var(--cf-border) 72%, transparent);
+}
+
+.pf2e-city-forge .cf-generator-industries span {
+  opacity: .72;
+}
+
+.pf2e-city-forge .cf-generator-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  padding: .7rem;
+}
+
+.pf2e-city-forge .cf-generator-flow span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  padding: .35rem .6rem;
+}
+
+.pf2e-city-forge .cf-generator-flow span i {
+  color: var(--cf-accent);
+}
+
+@media (max-width: 900px) {
+  .pf2e-city-forge .cf-browser-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pf2e-city-forge .cf-browser-search {
+    grid-column: 1 / -1;
+  }
+
+  .pf2e-city-forge .cf-browser-count {
+    text-align: left;
+  }
+
+  .pf2e-city-forge .cf-generator-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .pf2e-city-forge .cf-browser-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .pf2e-city-forge .cf-generator-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pf2e-city-forge .cf-generator-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .pf2e-city-forge .cf-generator-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf2e-city-forge .cf-generator-flow > .fa-arrow-right {
+    transform: rotate(90deg);
+  }
+}

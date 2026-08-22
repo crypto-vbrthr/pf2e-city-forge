@@ -9,7 +9,16 @@
       "Subtitle": "Dauerhafte Pathfinder-Ortschaften als strukturierte Weltdaten verwalten.",
       "RuleNote": "Die Ortschaftsstufe dient als wirtschaftliche Basis. Abweichungen bleiben erlaubt und werden nur plausibilisiert, nicht erzwungen.",
       "EmptyTitle": "Noch keine Siedlungen",
-      "EmptyText": "Lege die erste Siedlung an. Sie wird als City-Forge-Journal gespeichert und kann später über die öffentliche API verwendet werden."
+      "EmptyText": "Lege die erste Siedlung an. Sie wird als City-Forge-Journal gespeichert und kann später über die öffentliche API verwendet werden.",
+      "SearchPlaceholder": "Siedlungen durchsuchen …",
+      "TypeFilter": "Nach Siedlungstyp filtern",
+      "AllTypes": "Alle Typen",
+      "Sort": "Sortierung",
+      "SortName": "Name A–Z",
+      "SortLevel": "Höchste Stufe zuerst",
+      "SortPopulation": "Größte Bevölkerung zuerst",
+      "ResultCount": "{count} von {total} Siedlungen",
+      "ActiveConditions": "aktive Zustände"
     },
     "Editor": {
       "Title": "City Forge · Siedlung",
@@ -260,7 +269,7 @@
       "Imported": "{count} Siedlung(en) importiert."
     },
     "Errors": {
-      "GMOnly": "Nur die Spielleitung kann City-Forge-Siedlungen verändern.",
+      "GMOnly": "Nur die Spielleitung kann City-Forge-Vorlagen verändern.",
       "InvalidSettlement": "Die Siedlungsdaten sind ungültig.",
       "NotFound": "Die Siedlung wurde nicht gefunden.",
       "InvalidImport": "Die Datei ist kein gültiger City-Forge-Import.",
@@ -303,6 +312,10 @@
       "DebugLogging": {
         "Name": "Debug-Protokollierung",
         "Hint": "Schreibt detaillierte Diagnoseinformationen für Abstammungsanteile in die Browser-Konsole. Nur zur Fehlersuche aktivieren."
+      },
+      "CustomTemplates": {
+        "Name": "Benutzerdefinierte Siedlungsvorlagen",
+        "Hint": "Interner Speicher für selbst erstellte City-Forge-Vorlagen."
       }
     },
     "MarketProvider": {
@@ -591,6 +604,171 @@
       "mountain": "Gebirge / Alpin",
       "swamp": "Sumpf / Feuchtgebiet",
       "magical": "Magisch / Anomal"
+    },
+    "Generator": {
+      "Title": "City Forge · Generator",
+      "Heading": "Siedlungsgenerator",
+      "Subtitle": "Erzeuge eine bearbeitbare Siedlung aus einer Vorlage. Alle erzeugten Daten bleiben anschließend normale City-Forge-Daten.",
+      "Open": "Siedlung generieren",
+      "TemplateHeading": "Vorlage",
+      "TemplateHelp": "Vorlagen liefern sinnvolle Startwerte und optionale Grundstrukturen. Sie sind keine starren Regelpakete.",
+      "Template": "Siedlungsvorlage",
+      "CustomTemplate": "Benutzerdefinierte Vorlage",
+      "CustomDescription": "Benutzerdefinierte Vorlage aus {name}.",
+      "Reroll": "Werte neu würfeln",
+      "UpdatePreview": "Vorschau aktualisieren",
+      "Create": "Siedlung erstellen",
+      "DeleteTemplate": "Vorlage löschen",
+      "DeleteTemplateConfirm": "Die Vorlage „{name}“ wirklich löschen?",
+      "Basics": "Grunddaten",
+      "NamePlaceholder": "Name der neuen Siedlung",
+      "Seed": "Generator-Seed",
+      "ContentHeading": "Startinhalte",
+      "IncludePlaces": "Viertel und Orte übernehmen",
+      "IncludePolitics": "Regierung, Sicherheit und Fraktionen übernehmen",
+      "IncludeEconomy": "Wirtschaftsprofil übernehmen",
+      "IncludeFeatures": "Besondere Merkmale übernehmen",
+      "ContentHelp": "Der Generator erzeugt nur Ausgangsdaten. Verknüpfungen zu Actors, Scenes und Journals werden niemals erfunden.",
+      "Preview": "Vorschau",
+      "Unnamed": "Unbenannte Siedlung",
+      "Districts": "Viertel",
+      "Locations": "Orte",
+      "Factions": "Fraktionen",
+      "Features": "Merkmale",
+      "AfterCreation": "Nach der Erstellung",
+      "AfterCreationHelp": "Die erzeugte Siedlung wird sofort im normalen Editor geöffnet. Dort kann jeder Wert frei verändert werden.",
+      "FlowTemplate": "Vorlage",
+      "FlowSettlement": "Siedlungsdaten",
+      "FlowEditor": "City-Forge-Editor",
+      "NameRequired": "Bitte gib der Siedlung vor dem Erstellen einen Namen.",
+      "Created": "Siedlung „{name}“ wurde erstellt.",
+      "SaveAsTemplate": "Als Vorlage speichern",
+      "TemplateNameDefault": "{name} · Vorlage",
+      "TemplateNamePrompt": "Name der neuen City-Forge-Vorlage:",
+      "TemplateSaved": "Vorlage „{name}“ wurde gespeichert.",
+      "Terrains": {
+        "plains": "Ebene / Grasland",
+        "forest": "Wald",
+        "hills": "Hügelland",
+        "mountain": "Gebirge",
+        "coast": "Küste",
+        "river": "Flussland",
+        "swamp": "Sumpf / Feuchtgebiet",
+        "desert": "Wüste",
+        "tundra": "Tundra / Polarland",
+        "urban": "Stark urbanisiert",
+        "other": "Sonstiges"
+      },
+      "Templates": {
+        "balanced": {
+          "Label": "Ausgewogene Siedlung",
+          "Description": "Neutrale Dorfstruktur mit Zentrum, Markt, Gasthaus und einfacher Verwaltung."
+        },
+        "frontier": {
+          "Label": "Grenzland-Siedlung",
+          "Description": "Kleine, robuste Ansiedlung mit Handelsposten, freiwilliger Wache und Rohstoffwirtschaft."
+        },
+        "agricultural": {
+          "Label": "Landwirtschaftliches Dorf",
+          "Description": "Dorf mit Feldern, Speicher, Markt und landwirtschaftlichem Schwerpunkt."
+        },
+        "trade": {
+          "Label": "Handelsstadt",
+          "Description": "Wohlhabendere Stadt mit Marktviertel, Lagerhäusern und merkantiler Fraktion."
+        },
+        "fortified": {
+          "Label": "Befestigte Stadt",
+          "Description": "Stadt mit professioneller Wache, Militärviertel, Torhaus und Befestigungen."
+        },
+        "port": {
+          "Label": "Hafenstadt",
+          "Description": "Küstenstadt mit Hafenviertel, Lagerhäusern, Fischmarkt und Schifffahrt."
+        },
+        "religious": {
+          "Label": "Religiöses Zentrum",
+          "Description": "Siedlung mit Tempelviertel, Pilgerunterkunft und starker religiöser Institution."
+        },
+        "arcane": {
+          "Label": "Arkanes Zentrum",
+          "Description": "Stadt mit Akademieviertel, Werkstätten und einflussreicher arkaner Fraktion."
+        },
+        "mining": {
+          "Label": "Bergbau-Siedlung",
+          "Description": "Gebirgssiedlung mit Bergbau, Schmiede und Bergarbeiterzunft."
+        },
+        "metropolis": {
+          "Label": "Metropole",
+          "Description": "Große urbane Grundstruktur mit mehreren Vierteln, komplexerer Verwaltung und mehreren Machtgruppen."
+        }
+      },
+      "Starters": {
+        "FrontierCenter": "Grenzland-Zentrum",
+        "VillageCenter": "Siedlungszentrum",
+        "FarmDistrict": "Feld- und Hofbezirk",
+        "MarketDistrict": "Marktviertel",
+        "CivicDistrict": "Regierungsviertel",
+        "MilitaryDistrict": "Militärviertel",
+        "HarborDistrict": "Hafenviertel",
+        "TempleDistrict": "Tempelviertel",
+        "AcademyDistrict": "Akademieviertel",
+        "MiningDistrict": "Bergbauviertel",
+        "CommonInn": "Gasthaus",
+        "TradingPost": "Handelsposten",
+        "MarketSquare": "Marktplatz",
+        "Granary": "Kornspeicher",
+        "MarketHall": "Markthalle",
+        "WarehouseRow": "Lagerhäuser",
+        "TownHall": "Rathaus",
+        "Gatehouse": "Torhaus",
+        "Barracks": "Kaserne",
+        "Docks": "Kaianlagen",
+        "HarborWarehouse": "Hafenlager",
+        "FishMarket": "Fischmarkt",
+        "GreatTemple": "Großer Tempel",
+        "PilgrimHostel": "Pilgerherberge",
+        "ArcaneAcademy": "Arkane Akademie",
+        "ArcaneWorkshop": "Arkane Werkstatt",
+        "MineOffice": "Bergwerksverwaltung",
+        "Smithy": "Schmiede",
+        "GovernmentPalace": "Regierungspalast",
+        "GrandMarket": "Großer Markt",
+        "MerchantsGuild": "Händlergilde",
+        "CityWatch": "Stadtwache",
+        "DockworkersGuild": "Hafenarbeiterzunft",
+        "TempleHierarchy": "Tempelorganisation",
+        "ArcaneCircle": "Arkaner Zirkel",
+        "MinersGuild": "Bergarbeiterzunft"
+      },
+      "Governments": {
+        "ElderCouncil": "Ältestenrat",
+        "Council": "Rat",
+        "MerchantCouncil": "Händlerrat",
+        "Magistrate": "Magistrat",
+        "Theocracy": "Theokratische Verwaltung",
+        "CityCouncil": "Stadtrat"
+      },
+      "Industries": {
+        "Forestry": "Forstwirtschaft",
+        "FinishedGoods": "Fertigwaren",
+        "RawMaterials": "Rohstoffe",
+        "Agriculture": "Landwirtschaft",
+        "Food": "Lebensmittel",
+        "Trade": "Handel",
+        "MixedGoods": "Gemischte Waren",
+        "Fishing": "Fischerei",
+        "Shipping": "Schifffahrt",
+        "Seafood": "Fisch und Meeresprodukte",
+        "Mining": "Bergbau",
+        "Metalworking": "Metallverarbeitung",
+        "Ore": "Erze",
+        "Crafts": "Handwerk",
+        "Services": "Dienstleistungen",
+        "LocalCrafts": "Lokales Handwerk"
+      },
+      "Fortifications": {
+        "Walls": "Stadtmauern",
+        "Gates": "Befestigte Tore"
+      }
     }
   }
 }
