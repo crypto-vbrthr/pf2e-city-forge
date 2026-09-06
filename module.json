@@ -37,6 +37,6 @@
     }
   ],
   "url": "https://github.com/crypto-vbrthr/pf2e-city-forge",
-  "manifest": "https://raw.githubusercontent.com/crypto-vbrthr/pf2e-city-forge/main/module.json",
+  "manifest": "https://raw.githubusercontent.com/crypto-vbrthr/pf2e-city-forge/refs/heads/main/module.json",
   "download": "https://github.com/crypto-vbrthr/pf2e-city-forge/releases/download/v1.1.0/pf2e-city-forge.zip"
 }
