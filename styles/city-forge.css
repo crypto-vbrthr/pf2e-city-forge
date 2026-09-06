@@ -889,3 +889,45 @@
     transform: rotate(90deg);
   }
 }
+
+
+/* 1.1.0 structured population */
+.pf2e-city-forge .cf-ancestry-row label:first-of-type {
+  min-width: 0;
+}
+
+.pf2e-city-forge .cf-ancestry-row [data-cf-ancestry-choice] {
+  width: 100%;
+}
+
+.pf2e-city-forge .cf-ancestry-custom-name {
+  width: 100%;
+  margin-top: .35rem;
+}
+
+.pf2e-city-forge .cf-population-allocation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .9rem;
+  align-items: center;
+  margin: .2rem 0 .75rem;
+  padding: .5rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 75%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cf-soft) 52%, transparent);
+  font-size: .85rem;
+}
+
+.pf2e-city-forge .cf-population-allocation > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.pf2e-city-forge .cf-population-allocation.is-warning {
+  border-color: var(--cf-danger);
+}
+
+.pf2e-city-forge .cf-population-allocation.is-warning [data-cf-ancestry-allocated] {
+  color: var(--cf-danger);
+}

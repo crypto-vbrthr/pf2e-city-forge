@@ -3,7 +3,12 @@ import { SettlementService } from "../services/settlement-service.js";
 import { ValidationService } from "../services/validation-service.js";
 
 import { createId } from "../schema/settlement-schema.js";
-import { ancestriesFromDraft, ancestryDraftFromEntries } from "../schema/population-utils.js";
+import {
+  ancestriesFromDraft,
+  ancestryDraftFromEntries,
+  normalizeAncestrySlug,
+  summarizeAncestryPercentages
+} from "../schema/population-utils.js";
 import { debugLog } from "../utils/debug.js";
 import { SETTLEMENT_CLIMATE_ZONES } from "../schema/climate-schema.js";
 import {
@@ -16,6 +21,7 @@ import {
 } from "../schema/state-schema.js";
 import { StateService } from "../services/state-service.js";
 import { IntegrationContextService } from "../services/integration-context-service.js";
+import { AncestryCatalogService } from "../services/ancestry-catalog-service.js";
 
 import { DISTRICT_TYPES, LOCATION_TYPES, NPC_IMPORTANCE } from "../schema/location-schema.js";
 import {
@@ -91,7 +97,9 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
 
     this._loaded = row.settlement;
     const settlement = row.settlement;
-    this._ancestryDraft = ancestryDraftFromEntries(settlement.definition.population.ancestries);
+    const ancestryCatalog = await AncestryCatalogService.list();
+    this._ancestryDraft = ancestryDraftFromEntries(settlement.definition.population.ancestries)
+      .map((entry) => identifyAncestryDraft(entry, ancestryCatalog));
 
     debugLog("prepare-context", {
       settlementId: this.settlementId,
@@ -174,11 +182,10 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
         total: population.total,
         languages: population.languages.join(", "),
         notes: population.notes,
-        ancestries: this._ancestryDraft.map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          percentageValue: entry.percentage
-        })),
+        ancestryCatalogAvailable: ancestryCatalog.length > 0,
+        ancestryPercentageSummary: summarizeAncestryPercentages(this._ancestryDraft),
+        ancestries: this._ancestryDraft.map((entry) => prepareAncestryEditorRow(entry, ancestryCatalog)),
+        ancestryChoiceOptions: ancestryChoiceOptions("__custom__", ancestryCatalog),
         religions: population.religions.map((entry) => ({
           id: entry.id,
           name: entry.name,
@@ -423,7 +430,11 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     }, { signal });
 
     root.addEventListener("change", async (event) => {
-      if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
+      const ancestryChoice = event.target.closest("[data-cf-ancestry-choice]");
+      if (ancestryChoice) {
+        this._syncAncestryRow(ancestryChoice.closest(".cf-ancestry-row"));
+        this._syncAncestryDraftFromDOM("choice-change");
+      } else if (event.target.closest("[data-cf-ancestry-name], [data-cf-ancestry-percentage]")) {
         this._syncAncestryDraftFromDOM("change");
       }
 
@@ -549,6 +560,7 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     if (kind === "ancestry") {
       const id = row?.querySelector("[data-cf-ancestry-id]");
       if (id) id.value = createId("ancestry");
+      this._syncAncestryRow(row);
       this._syncAncestryDraftFromDOM("add-row");
       debugLog("add-result", {
         renderSequence: this._renderSequence,
@@ -680,6 +692,40 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     }
   }
 
+  _syncAncestryRow(row) {
+    if (!row) return;
+
+    const select = row.querySelector("[data-cf-ancestry-choice]");
+    const option = select?.selectedOptions?.[0];
+    const nameInput = row.querySelector("[data-cf-ancestry-name]");
+    const sourceInput = row.querySelector("[data-cf-ancestry-source]");
+    const slugInput = row.querySelector("[data-cf-ancestry-slug]");
+    const uuidInput = row.querySelector("[data-cf-ancestry-uuid]");
+    if (!select || !option || !nameInput) return;
+
+    const source = option.dataset.source || "custom";
+    const previousSource = sourceInput?.value || "custom";
+    const custom = source === "custom";
+
+    if (custom) {
+      if (previousSource !== "custom") nameInput.value = "";
+      nameInput.classList.remove("is-hidden");
+      nameInput.disabled = false;
+      if (sourceInput) sourceInput.value = "custom";
+      if (slugInput) slugInput.value = "";
+      if (uuidInput) uuidInput.value = "";
+      nameInput.focus();
+      return;
+    }
+
+    nameInput.classList.add("is-hidden");
+    nameInput.disabled = false;
+    nameInput.value = option.dataset.name || option.textContent?.trim() || "";
+    if (sourceInput) sourceInput.value = source;
+    if (slugInput) slugInput.value = option.dataset.slug || (source === "other" ? "other" : "");
+    if (uuidInput) uuidInput.value = source === "pf2e" ? (option.dataset.uuid || "") : "";
+  }
+
   _syncAncestryDraftFromDOM(stage = "sync") {
     const root = this.element;
     if (!root) return;
@@ -687,10 +733,14 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     const domRows = [...root.querySelectorAll(".cf-ancestry-row")].map((row) => ({
       id: row.querySelector("[data-cf-ancestry-id]")?.value || createId("ancestry"),
       name: row.querySelector("[data-cf-ancestry-name]")?.value ?? "",
-      percentage: row.querySelector("[data-cf-ancestry-percentage]")?.value ?? ""
+      percentage: row.querySelector("[data-cf-ancestry-percentage]")?.value ?? "",
+      source: row.querySelector("[data-cf-ancestry-source]")?.value ?? "custom",
+      slug: row.querySelector("[data-cf-ancestry-slug]")?.value ?? "",
+      uuid: row.querySelector("[data-cf-ancestry-uuid]")?.value ?? ""
     }));
 
     this._ancestryDraft = domRows;
+    this._syncAncestryPercentageSummary();
 
     debugLog(`draft-${stage}`, {
       settlementId: this.settlementId,
@@ -698,6 +748,20 @@ export class SettlementEditor extends HandlebarsApplicationMixin(ApplicationV2) 
       domRows,
       draft: this._ancestryDraft
     });
+  }
+
+  _syncAncestryPercentageSummary() {
+    const root = this.element;
+    if (!root) return;
+    const summary = summarizeAncestryPercentages(this._ancestryDraft ?? []);
+
+    const allocated = root.querySelector("[data-cf-ancestry-allocated]");
+    const unallocated = root.querySelector("[data-cf-ancestry-unallocated]");
+    const status = root.querySelector("[data-cf-ancestry-allocation-status]");
+
+    if (allocated) allocated.textContent = formatPercentage(summary.allocatedPercentage);
+    if (unallocated) unallocated.textContent = formatPercentage(summary.unallocatedPercentage);
+    if (status) status.classList.toggle("is-warning", summary.overAllocated);
   }
 
   async _openUuid(uuid) {
@@ -1664,6 +1728,110 @@ function readDropData(dataTransfer) {
 function isUuidKind(data, expected) {
   if (!data?.uuid || !expected) return false;
   return data.type === expected || data.uuid.startsWith(`${expected}.`);
+}
+
+function identifyAncestryDraft(entry, catalog) {
+  if (entry.source === "other") {
+    return {
+      ...entry,
+      source: "other",
+      slug: "other",
+      uuid: ""
+    };
+  }
+
+  const bySlug = catalog.find((option) =>
+    option.slug === normalizeAncestrySlug(entry.slug)
+    || option.slug === normalizeAncestrySlug(entry.id)
+  );
+  const byDisplayName = catalog.find((option) =>
+    normalizeAncestrySlug(option.name) === normalizeAncestrySlug(entry.name)
+  );
+  const match = bySlug ?? byDisplayName;
+
+  if (!match && entry.source === "pf2e" && entry.slug) return { ...entry };
+  if (!match) return { ...entry, source: "custom", uuid: "" };
+
+  return {
+    ...entry,
+    name: match.name,
+    source: "pf2e",
+    slug: match.slug,
+    uuid: match.uuid ?? ""
+  };
+}
+
+function prepareAncestryEditorRow(entry, catalog) {
+  const choice = entry.source === "pf2e" && entry.slug
+    ? `pf2e:${entry.slug}`
+    : entry.source === "other"
+      ? "__other__"
+      : "__custom__";
+
+  return {
+    id: entry.id,
+    name: entry.name,
+    percentageValue: entry.percentage,
+    source: entry.source,
+    slug: entry.slug,
+    uuid: entry.uuid,
+    customNameVisible: choice === "__custom__",
+    choices: ancestryChoiceOptions(choice, catalog, entry)
+  };
+}
+
+function ancestryChoiceOptions(selectedKey, catalog, currentEntry = null) {
+  const known = catalog.map((entry) => ({
+    key: entry.key,
+    name: entry.name,
+    source: "pf2e",
+    slug: entry.slug,
+    uuid: entry.uuid ?? "",
+    selected: selectedKey === entry.key
+  }));
+
+  if (
+    selectedKey.startsWith("pf2e:")
+    && !known.some((entry) => entry.key === selectedKey)
+    && currentEntry?.slug
+  ) {
+    known.unshift({
+      key: selectedKey,
+      name: currentEntry.name || currentEntry.slug,
+      source: "pf2e",
+      slug: currentEntry.slug,
+      uuid: currentEntry.uuid ?? "",
+      selected: true
+    });
+  }
+
+  const options = [
+    {
+      key: "__other__",
+      name: game.i18n.localize("CITYFORGE.Population.OtherAncestries"),
+      source: "other",
+      slug: "other",
+      uuid: "",
+      selected: selectedKey === "__other__"
+    },
+    ...known,
+    {
+      key: "__custom__",
+      name: game.i18n.localize("CITYFORGE.Population.CustomAncestry"),
+      source: "custom",
+      slug: "",
+      uuid: "",
+      selected: selectedKey === "__custom__"
+    }
+  ];
+
+  return options;
+}
+
+function formatPercentage(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "0";
+  return Number.isInteger(number) ? String(number) : String(number).replace(".", ",");
 }
 
 function localizeWarning(warning) {

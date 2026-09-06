@@ -7,6 +7,7 @@ export const MARKET_RULE_SCHEMA_VERSION = 1;
 export const MARKET_SUBJECT_SCHEMA_VERSION = 1;
 export const POLITICS_CONTEXT_VERSION = 1;
 export const STATE_CONTEXT_VERSION = 1;
+export const POPULATION_CONTEXT_VERSION = 1;
 export const INTEGRATION_CONTEXT_VERSION = 1;
 export const STATE_PATCH_VERSION = 1;
 export const FLAG_SCOPE = MODULE_ID;
@@ -38,6 +39,7 @@ export const CONTRACT_VERSIONS = Object.freeze({
   marketSubjectSchema: MARKET_SUBJECT_SCHEMA_VERSION,
   politicsContext: POLITICS_CONTEXT_VERSION,
   stateContext: STATE_CONTEXT_VERSION,
+  populationContext: POPULATION_CONTEXT_VERSION,
   integrationContext: INTEGRATION_CONTEXT_VERSION,
   statePatch: STATE_PATCH_VERSION,
   exportFormat: EXPORT_FORMAT_VERSION,

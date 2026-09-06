@@ -195,7 +195,14 @@
       "Ancestries": "Ancestries",
       "AncestriesHelp": "Shares are optional. Unlisted residents can be represented by the remaining percentage.",
       "Religions": "Religions",
-      "ReligionsHelp": "Records important faiths and their standing within the settlement."
+      "ReligionsHelp": "Records important faiths and their standing within the settlement.",
+      "AncestriesStructuredHelp": "Choose known PF2e ancestries from the system catalog or use a custom ancestry. Unallocated percentage points are treated as “Other / unspecified” by crowd integrations.",
+      "OtherAncestries": "Other / unspecified",
+      "CustomAncestry": "Custom ancestry …",
+      "CustomAncestryPlaceholder": "Ancestry name",
+      "Allocated": "Allocated",
+      "UnallocatedAsOther": "Unallocated, treated as Other",
+      "CatalogUnavailable": "The PF2e ancestry catalog could not be loaded. Existing values are preserved and custom entries remain available."
     },
     "ReligionStatus": {
       "prominent": "Prominent",

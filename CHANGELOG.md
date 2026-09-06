@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.1.0
+
+### Structured Population
+- Reworked ancestry distribution editing around structured ancestry identities while preserving free-form/homebrew support.
+- Known ancestries are discovered dynamically from the PF2e system ancestry compendium instead of being hard-coded in City Forge.
+- Each ancestry row can now be:
+  - a known PF2e ancestry,
+  - `Other / unspecified`, or
+  - a custom/homebrew ancestry.
+- Structured ancestry rows store additive `source`, `slug`, and optional PF2e compendium `uuid` metadata alongside the existing row id, display name, and percentage.
+- Existing 1.0.x ancestry rows remain compatible. The settlement schema stays v7.
+- Legacy free-text ancestry rows are matched to the current PF2e ancestry catalog when possible when the settlement is edited and saved.
+
+### Crowd Integration
+- Added Population Context v1 for read-only settlement population consumption.
+- Added `api.population.getContext(settlementId)`.
+- Added `api.population.listAncestries(settlementId)`.
+- Added `api.population.getAncestryCatalog()`.
+- Added `api.integrations.crowd.getContext(settlementId)`.
+- `api.integrations.getContextForScene(sceneUuid, "crowd")` and `"population"` resolve the active settlement and return Population Context v1.
+- Duplicate semantic ancestry rows are aggregated in Population Context.
+- The context explicitly reports allocated, unallocated, explicit-other, and effective-other percentages so Crowd Forge does not need to interpret City Forge storage directly.
+
+### UI
+- Added a live ancestry percentage summary.
+- Percentages below 100 remain valid; the remainder is explicitly described as `Other / unspecified`.
+- Custom ancestry names remain fully editable.
+- If the PF2e ancestry compendium is unavailable, existing structured data is preserved instead of being downgraded.
+
+### Compatibility
+- Public API remains stable v1.
+- Settlement schema remains v7; no migration is required.
+- Population Context is a new additive v1 contract.
+- Existing Market, Weather, Atmosphere, Campaign, Generator, and State contracts are unchanged.
+
 ## 1.0.1
 
 ### Fixed

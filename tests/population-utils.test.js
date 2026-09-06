@@ -4,7 +4,9 @@ import {
   ancestriesFromDraft,
   ancestryDraftFromEntries,
   formatPopulationPercentage,
-  parsePopulationPercentage
+  parsePopulationPercentage,
+  ancestrySemanticKey,
+  summarizeAncestryPercentages
 } from "../scripts/schema/population-utils.js";
 
 test("population percentage parser accepts German and JSON decimals", () => {
@@ -40,9 +42,9 @@ test("ancestry edit draft preserves row alignment until persistence", () => {
 
   const persisted = ancestriesFromDraft(draft, () => "generated");
   assert.deepEqual(persisted, [
-    { id: "human", name: "Menschen", percentage: 50 },
-    { id: "elf", name: "Elfen", percentage: 30.5 },
-    { id: "orc", name: "Orks", percentage: 19.5 }
+    { id: "human", name: "Menschen", percentage: 50, source: "custom", slug: "menschen", uuid: null },
+    { id: "elf", name: "Elfen", percentage: 30.5, source: "custom", slug: "elfen", uuid: null },
+    { id: "orc", name: "Orks", percentage: 19.5, source: "custom", slug: "orks", uuid: null }
   ]);
 });
 
@@ -53,8 +55,47 @@ test("ancestry draft renders invalid legacy percentages blank before editing", (
   ]);
 
   assert.deepEqual(draft, [
-    { id: "human", name: "Menschen", percentage: "" },
-    { id: "elf", name: "Elfen", percentage: "25" }
+    { id: "human", name: "Menschen", percentage: "", source: "custom", slug: "", uuid: "" },
+    { id: "elf", name: "Elfen", percentage: "25", source: "custom", slug: "", uuid: "" }
   ]);
 });
 
+
+
+test("structured ancestry drafts preserve PF2e semantic metadata", () => {
+  const persisted = ancestriesFromDraft([{
+    id: "row-1",
+    name: "Mensch",
+    percentage: "80",
+    source: "pf2e",
+    slug: "human",
+    uuid: "Compendium.pf2e.ancestries.Item.human"
+  }]);
+
+  assert.deepEqual(persisted, [{
+    id: "row-1",
+    name: "Mensch",
+    percentage: 80,
+    source: "pf2e",
+    slug: "human",
+    uuid: "Compendium.pf2e.ancestries.Item.human"
+  }]);
+  assert.equal(ancestrySemanticKey(persisted[0]), "pf2e:human");
+});
+
+test("unallocated ancestry percentage is available as effective Other population", () => {
+  const summary = summarizeAncestryPercentages([
+    { source: "pf2e", percentage: 80 },
+    { source: "pf2e", percentage: 10 },
+    { source: "pf2e", percentage: 6 }
+  ]);
+
+  assert.deepEqual(summary, {
+    allocatedPercentage: 96,
+    explicitOtherPercentage: 0,
+    unallocatedPercentage: 4,
+    effectiveOtherPercentage: 4,
+    overAllocated: false,
+    complete: false
+  });
+});

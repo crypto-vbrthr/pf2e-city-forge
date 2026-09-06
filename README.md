@@ -1,4 +1,12 @@
-# PF2e City Forge 1.0.1
+# PF2e City Forge 1.1.0
+
+City Forge 1.1.0 adds structured ancestry distribution and a read-only Population Context designed for consumers such as Crowd Forge.
+
+Known ancestries are read from the active PF2e system ancestry compendium at runtime, while custom/homebrew ancestries and an explicit `Other / unspecified` category remain available. The existing settlement schema remains v7; the structured source/slug/UUID fields are additive.
+
+Crowd-style consumers can use `api.population.getContext(settlementId)` or resolve a Scene through `api.integrations.getContextForScene(sceneUuid, "crowd")` without knowing City Forge's internal settlement storage.
+
+See `POPULATION-CONTRACT.md` for the integration boundary.
 
 
 ## Part of the Forge Suite

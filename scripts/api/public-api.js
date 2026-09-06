@@ -13,6 +13,8 @@ import { StatePatchService } from "../services/state-patch-service.js";
 import { SettlementTemplateService } from "../services/settlement-template-service.js";
 import { SettlementGeneratorService } from "../services/settlement-generator-service.js";
 import { SettlementGenerator } from "../ui/settlement-generator.js";
+import { PopulationService } from "../services/population-service.js";
+import { AncestryCatalogService } from "../services/ancestry-catalog-service.js";
 
 export function createPublicAPI() {
   return Object.freeze({
@@ -39,6 +41,10 @@ export function createPublicAPI() {
       security: true,
       factions: true,
       politicsContext: true,
+      structuredPopulation: true,
+      populationContext: true,
+      ancestryCatalog: true,
+      crowdIntegration: true,
       state: true,
       dynamicState: true,
       stateContext: true,
@@ -126,6 +132,19 @@ export function createPublicAPI() {
         return row ? structuredClone(LocationService.getLocation(row.settlement, locationId)) : null;
       }
     }),
+    population: Object.freeze({
+      async getContext(settlementId, options = {}) {
+        const row = await SettlementService.get(settlementId);
+        return row ? PopulationService.getContext(row.settlement, options) : null;
+      },
+      async listAncestries(settlementId) {
+        const row = await SettlementService.get(settlementId);
+        return row ? structuredClone(PopulationService.listAncestries(row.settlement)) : [];
+      },
+      async getAncestryCatalog(options = {}) {
+        return structuredClone(await AncestryCatalogService.list(options));
+      }
+    }),
     politics: Object.freeze({
       async getContext(settlementId) {
         const row = await SettlementService.get(settlementId);
@@ -188,6 +207,12 @@ export function createPublicAPI() {
           return row ? IntegrationContextService.getWeatherContext(row.settlement, options) : null;
         }
       }),
+      crowd: Object.freeze({
+        async getContext(settlementId, options = {}) {
+          const row = await SettlementService.get(settlementId);
+          return row ? PopulationService.getContext(row.settlement, options) : null;
+        }
+      }),
       atmosphere: Object.freeze({
         async getContext(settlementId, options = {}) {
           const row = await SettlementService.get(settlementId);
@@ -225,6 +250,7 @@ export function createPublicAPI() {
 
         if (consumer === "campaign") return IntegrationContextService.getCampaignContext(settlement);
         if (consumer === "weather") return IntegrationContextService.getWeatherContext(settlement, options);
+        if (consumer === "crowd" || consumer === "population") return PopulationService.getContext(settlement, options);
         return IntegrationContextService.getAtmosphereContext(settlement, options);
       }
     }),

@@ -19,7 +19,11 @@ import {
   createSpecialMarket
 } from "./economy-rules.js";
 import { SCHEMA_VERSION } from "../constants.js";
-import { parsePopulationPercentage } from "./population-utils.js";
+import {
+  normalizeAncestrySlug,
+  normalizeAncestrySource,
+  parsePopulationPercentage
+} from "./population-utils.js";
 import {
   DISTRICT_TYPES,
   LOCATION_TYPES,
@@ -359,16 +363,34 @@ function normalizeAncestries(entries) {
     .map((entry) => {
       if (typeof entry === "string") {
         const name = entry.trim();
-        return { id: slugOrId(name, "ancestry"), name, percentage: null };
+        return {
+          id: slugOrId(name, "ancestry"),
+          name,
+          percentage: null,
+          source: "custom",
+          slug: normalizeAncestrySlug(name),
+          uuid: null
+        };
       }
 
       const name = string(entry?.name || entry?.id).trim();
       const percentage = parsePopulationPercentage(entry?.percentage);
+      const source = normalizeAncestrySource(entry?.source);
+      const slug = source === "other"
+        ? "other"
+        : normalizeAncestrySlug(entry?.slug || name || entry?.id);
+      const uuid = source === "pf2e" && entry?.uuid
+        ? string(entry.uuid).trim() || null
+        : null;
+
       return {
         ...entry,
-        id: string(entry?.id).trim() || slugOrId(name, "ancestry"),
+        id: string(entry?.id).trim() || slugOrId(name || slug || source, "ancestry"),
         name,
-        percentage
+        percentage,
+        source,
+        slug,
+        uuid
       };
     })
     .filter((entry) => entry.id || entry.name);

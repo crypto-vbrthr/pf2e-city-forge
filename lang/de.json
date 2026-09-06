@@ -195,7 +195,14 @@
       "Ancestries": "Abstammungen",
       "AncestriesHelp": "Anteile sind optional. Nicht aufgeführte Bewohner können im Restanteil enthalten sein.",
       "Religions": "Religionen",
-      "ReligionsHelp": "Erfasst wichtige Glaubensrichtungen und ihre Stellung in der Ortschaft."
+      "ReligionsHelp": "Erfasst wichtige Glaubensrichtungen und ihre Stellung in der Ortschaft.",
+      "AncestriesStructuredHelp": "Wähle bekannte PF2e-Abstammungen aus der Systemliste oder verwende eine benutzerdefinierte Abstammung. Nicht verteilte Prozentpunkte gelten für Crowd-Integrationen als „Andere / nicht näher definiert“.",
+      "OtherAncestries": "Andere / nicht näher definiert",
+      "CustomAncestry": "Benutzerdefinierte Abstammung …",
+      "CustomAncestryPlaceholder": "Name der Abstammung",
+      "Allocated": "Verteilt",
+      "UnallocatedAsOther": "Nicht verteilt, gilt als Andere",
+      "CatalogUnavailable": "Die PF2e-Abstammungsliste konnte nicht geladen werden. Bereits gespeicherte Werte bleiben erhalten; benutzerdefinierte Einträge können weiterhin verwendet werden."
     },
     "ReligionStatus": {
       "prominent": "Vorherrschend",

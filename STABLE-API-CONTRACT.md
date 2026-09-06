@@ -37,6 +37,7 @@ city.contracts
   marketSubjectSchema: 1,
   politicsContext: 1,
   stateContext: 1,
+  populationContext: 1,
   integrationContext: 1,
   statePatch: 1,
   exportFormat: 1,
@@ -193,3 +194,20 @@ The following are frozen unless a new contract version is introduced:
 - public hook names
 
 New optional fields are allowed. Consumers should ignore unknown fields.
+
+
+## 1.1 additive Population Context
+
+City Forge 1.1.0 adds Population Context v1 without changing Public API v1 or settlement schema v7.
+
+```js
+await city.population.getContext(settlementId);
+await city.population.listAncestries(settlementId);
+await city.population.getAncestryCatalog();
+await city.integrations.crowd.getContext(settlementId);
+await city.integrations.getContextForScene(sceneUuid, "crowd");
+```
+
+The Population Context contract is documented in `POPULATION-CONTRACT.md`.
+
+Structured ancestry `source`, `slug`, and `uuid` fields are additive settlement fields. Existing `id`, `name`, and `percentage` meanings are unchanged.

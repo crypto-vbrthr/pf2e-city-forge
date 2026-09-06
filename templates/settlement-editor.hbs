@@ -113,23 +113,59 @@
 
       <div class="cf-panel-card">
         <div class="cf-card-heading">
-          <div><h4>{{localize "CITYFORGE.Population.Ancestries"}}</h4><p>{{localize "CITYFORGE.Population.AncestriesHelp"}}</p></div>
+          <div>
+            <h4>{{localize "CITYFORGE.Population.Ancestries"}}</h4>
+            <p>{{localize "CITYFORGE.Population.AncestriesStructuredHelp"}}</p>
+          </div>
           <button type="button" class="cf-small-button" data-cf-add-row="ancestry"><i class="fa-solid fa-plus"></i> {{localize "CITYFORGE.Actions.Add"}}</button>
         </div>
+
+        <div class="cf-population-allocation" data-cf-ancestry-allocation-status>
+          <span><i class="fa-solid fa-chart-pie"></i> {{localize "CITYFORGE.Population.Allocated"}}: <strong data-cf-ancestry-allocated>{{population.ancestryPercentageSummary.allocatedPercentage}}</strong>%</span>
+          <span>{{localize "CITYFORGE.Population.UnallocatedAsOther"}}: <strong data-cf-ancestry-unallocated>{{population.ancestryPercentageSummary.unallocatedPercentage}}</strong>%</span>
+        </div>
+
+        {{#unless population.ancestryCatalogAvailable}}
+          <p class="cf-help-text"><i class="fa-solid fa-circle-info"></i> {{localize "CITYFORGE.Population.CatalogUnavailable"}}</p>
+        {{/unless}}
+
         <div class="cf-repeat-list" data-cf-list="ancestry">
           {{#each population.ancestries}}
           <div class="cf-repeat-row cf-ancestry-row cf-repeat-grid-ancestry">
             <input type="hidden" data-cf-ancestry-id value="{{id}}">
-            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input data-cf-ancestry-name type="text" value="{{name}}"></label>
+            <input type="hidden" data-cf-ancestry-source value="{{source}}">
+            <input type="hidden" data-cf-ancestry-slug value="{{slug}}">
+            <input type="hidden" data-cf-ancestry-uuid value="{{uuid}}">
+            <label>
+              {{localize "CITYFORGE.Fields.Ancestry"}}
+              <select data-cf-ancestry-choice>
+                {{#each choices}}
+                  <option value="{{key}}" data-source="{{source}}" data-slug="{{slug}}" data-uuid="{{uuid}}" data-name="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+                {{/each}}
+              </select>
+              <input data-cf-ancestry-name class="cf-ancestry-custom-name {{#unless customNameVisible}}is-hidden{{/unless}}" type="text" value="{{name}}" placeholder="{{localize "CITYFORGE.Population.CustomAncestryPlaceholder"}}">
+            </label>
             <label>{{localize "CITYFORGE.Fields.Percentage"}}<input data-cf-ancestry-percentage type="text" inputmode="decimal" value="{{percentageValue}}"></label>
             <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
           </div>
           {{/each}}
         </div>
+
         <template data-cf-template="ancestry">
           <div class="cf-repeat-row cf-ancestry-row cf-repeat-grid-ancestry">
             <input type="hidden" data-cf-ancestry-id value="">
-            <label>{{localize "CITYFORGE.Fields.Ancestry"}}<input data-cf-ancestry-name type="text" value=""></label>
+            <input type="hidden" data-cf-ancestry-source value="custom">
+            <input type="hidden" data-cf-ancestry-slug value="">
+            <input type="hidden" data-cf-ancestry-uuid value="">
+            <label>
+              {{localize "CITYFORGE.Fields.Ancestry"}}
+              <select data-cf-ancestry-choice>
+                {{#each population.ancestryChoiceOptions}}
+                  <option value="{{key}}" data-source="{{source}}" data-slug="{{slug}}" data-uuid="{{uuid}}" data-name="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+                {{/each}}
+              </select>
+              <input data-cf-ancestry-name class="cf-ancestry-custom-name" type="text" value="" placeholder="{{localize "CITYFORGE.Population.CustomAncestryPlaceholder"}}">
+            </label>
             <label>{{localize "CITYFORGE.Fields.Percentage"}}<input data-cf-ancestry-percentage type="text" inputmode="decimal" value=""></label>
             <button type="button" class="cf-icon-button danger" data-cf-remove-row title="{{localize "CITYFORGE.Actions.Remove"}}"><i class="fa-solid fa-trash"></i></button>
           </div>
